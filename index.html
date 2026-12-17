@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1e3a8a"><link rel="apple-touch-icon" href="icon-192.png"><title>પરિણામ પત્રક (પરિશિષ્ટ-ક) - પત્રક-B અને CTS Excel Import</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+// ===== Multi-class + Individual print =====
+let currentClass = Number(localStorage.getItem('parinam_current_class')||6);
+function classKey(c){return 'parinam_class_'+c+'_v1';}
+function snapshot(){return {meta:{schoolName:val('schoolName'),talukaDist:val('talukaDist'),stdPreset:val('stdPreset'),stdClass:val('stdClass'),acadYear:val('acadYear'),totalWorkDays:val('totalWorkDays'),patrakBMax:val('patrakBMax')},activeSubjects,students};}
+function val(id){return document.getElementById(id).value;}
+function saveClass(){try{localStorage.setItem(classKey(currentClass),JSON.stringify(snapshot()));localStorage.setItem('parinam_current_class',currentClass);}catch(e){}}
+const _origSave=saveState; saveState=function(){updateBanner();saveClass();};
+function markClassBtns(){document.querySelectorAll('.cls-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.cls)===currentClass));}
+function switchClass(c){
+  saveClass(); currentClass=c; localStorage.setItem('parinam_current_class',c);
+  const saved=localStorage.getItem(classKey(c));
+  if(saved){try{const d=JSON.parse(saved);Object.keys(d.meta||{}).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d.meta[k];});
+    if(d.activeSubjects?.length)activeSubjects=d.activeSubjects; students=d.students||[];}catch(e){students=[];}}
+  else{ // new class: preset by standard, blank rows
+    document.getElementById('stdPreset').value=c>=6?'std6_8':c>=3?'std3_5':'std1_2';
+    activeSubjects=JSON.parse(JSON.stringify(PRESETS[document.getElementById('stdPreset').value]));
+    students=[]; for(let i=0;i<15;i++)students.push({name:'',grNo:'',dob:'',d1:'',d2:'',patrakB:'',scores:{}});
+  }
+  document.getElementById('stdClass').value=c;
+  markClassBtns(); switchTab('sheet'); renderTable();
+}
+function reportHTML(st,idx){
+  const c=calcStudent(st); const pbMax=val('patrakBMax');
+  let rows=activeSubjects.map(s=>{const sc=c.subCalc[s.key];const sem1=(+sc.f1||0)+(+sc.t1||0)+(+sc.s1||0),sem2=(+sc.f2||0)+(+sc.t2||0)+(+sc.s2||0);
+    return `<tr><td>${s.label}</td><td>${sem1} / 100</td><td>${sem2} / 100</td><td><b>${sc.subTotal} / 200</b></td><td><b>${sc.grade}</b></td></tr>`;}).join('');
+  return `<div class="report"><h2>${val('schoolName')}</h2><div style="text-align:center">${val('talukaDist')}</div>
+  <h3>વ્યક્તિગત પરિણામ પત્રક — શૈક્ષણિક વર્ષ ${val('acadYear')}</h3>
+  <p><b>વિદ્યાર્થીનું નામ:</b> ${st.name||'-'} &nbsp; <b>ધોરણ:</b> ${val('stdClass')} &nbsp; <b>હાજરી નં.:</b> ${idx+1}<br>
+  <b>વ.પ. નંબર:</b> ${st.grNo||'-'} &nbsp; <b>જન્મ તારીખ:</b> ${st.dob||'-'} &nbsp; <b>હાજરી:</b> સત્ર-1 ${c.d1}, સત્ર-2 ${c.d2} (${c.attPct}%)</p>
+  <table><tr><th>વિષય</th><th>સત્ર-1</th><th>સત્ર-2</th><th>કુલ</th><th>ગ્રેડ</th></tr>${rows}
+  <tr><td>પત્રક-B વ્યક્તિત્વ વિકાસ</td><td colspan="2">—</td><td><b>${c.pbScore} / ${pbMax}</b></td><td><b>${c.pbGrade}</b></td></tr>
+  <tr><td><b>કુલ ગુણ</b></td><td colspan="2"><b>${c.pct}%</b></td><td><b>${c.grandTotal} / ${c.maxGrand}</b></td><td><b>${c.avgGrade}</b></td></tr></table>
+  <div class="signs"><span>વર્ગ શિક્ષકની સહી</span><span>વાલીની સહી</span><span>આચાર્યની સહી</span></div></div>`;
+}
+function doIndividualPrint(html){document.getElementById('individualPrint').innerHTML=html;document.body.classList.add('print-individual');
+  setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('print-individual'),500);},150);}
+function printStudent(idx){if(!students[idx].name){alert('પહેલા વિદ્યાર્થીનું નામ અને માર્ક્સ ભરો.');return;}doIndividualPrint(reportHTML(students[idx],idx));}
+function printAllStudents(){const list=students.map((s,i)=>[s,i]).filter(([s])=>s.name.trim());
+  if(!list.length){alert('કોઈ વિદ્યાર્થીનું નામ ભરેલું નથી.');return;}
+  doIndividualPrint(list.map(([s,i])=>reportHTML(s,i)).join(''));}
+// init selected class on load (after original onload)
+window.addEventListener('load',()=>setTimeout(()=>{ // migrate old single-class data to its class if new storage empty
+  if(!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
+  switchClass(currentClass);},50));
+</script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --sem1-bg: #dcfce7;
+    --sem2-bg: #fef9c3;
+    --patrakb-bg: #f3e8ff;
+    --border: #cbd5e1;
+    --border-dark: #1e293b;
+    --bg: #f8fafc;
+    --text: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Hind Vadodara', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 0;
+  }
+  .num, input[type="number"] {
+    font-family: 'Roboto', sans-serif;
+  }
+  header {
+    background: #fff;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .header-sub {
+    font-size: 0.84rem;
+    color: #475569;
+    margin-top: 2px;
+  }
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 10px 18px;
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+  .btn {
+    padding: 6px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font-family: 'Hind Vadodara', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn-dark:hover { background: #1e293b; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-success { background: #15803d; color: #fff; border-color: #15803d; }
+  .btn-success:hover { background: #166534; }
+  .btn-danger { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+  .btn-sm { padding: 3px 8px; font-size: 0.78rem; }
+
+  .panel-box {
+    background: #fff;
+    margin: 10px 18px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .school-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    gap: 8px;
+  }
+  .field-group { display: flex; flex-direction: column; gap: 2px; }
+  .field-group label { font-size: 0.76rem; font-weight: 600; color: #475569; }
+  .field-group input, .field-group select {
+    padding: 5px 7px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.85rem;
+    font-family: inherit;
+  }
+
+  .subject-manager {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .subject-manager-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .subject-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .sub-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--primary-light);
+    border: 1px solid #bfdbfe;
+    color: var(--primary);
+    padding: 2px 9px;
+    border-radius: 16px;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+  .sub-chip button {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    font-size: 0.68rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+  .add-sub-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .add-sub-controls select, .add-sub-controls input {
+    padding: 4px 7px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.84rem;
+    font-family: inherit;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    padding: 0 18px;
+    margin-bottom: -1px;
+  }
+  .tab {
+    padding: 7px 14px;
+    background: #e2e8f0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    color: #334155;
+  }
+  .tab.active {
+    background: #fff;
+    color: var(--primary);
+    border-bottom: 2px solid #fff;
+  }
+
+  .card {
+    background: #fff;
+    margin: 0 18px 20px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 0 8px 8px 8px;
+    overflow-x: auto;
+  }
+
+  .print-sheet-banner {
+    display: none;
+    text-align: center;
+    margin-bottom: 4px;
+    border-bottom: 1.5px solid #000;
+    padding-bottom: 3px;
+  }
+  .print-sheet-banner h2 {
+    margin: 0;
+    font-size: 11.5pt;
+    color: #000;
+  }
+  .print-sheet-banner .meta-line {
+    font-size: 8pt;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  table.patrak-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+  table.patrak-table th, table.patrak-table td {
+    border: 1px solid var(--border-dark);
+    padding: 2px 3px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  table.patrak-table thead th {
+    background: #fff;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  .th-vert {
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    height: 128px;
+    padding: 4px 2px !important;
+    font-size: 0.74rem;
+    font-weight: 700;
+    vertical-align: middle !important;
+  }
+  .vert-sem1 { background: #e8fce8 !important; }
+  .vert-sem2 { background: #fffde0 !important; }
+  .vert-tot  { background: #f8fafc !important; font-family: 'Roboto', sans-serif; font-size: 0.84rem; }
+  .vert-grd  { background: #f8fafc !important; font-size: 0.8rem; }
+  .vert-pb   { background: #f3e8ff !important; color: #4c1d95 !important; }
+  .vert-grand { background: #fef3c7 !important; color: #78350f !important; }
+
+  .max-row td, .max-row th {
+    background: #f8fafc !important;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+    font-size: 0.76rem;
+    color: #0f172a;
+  }
+  .colnum-row td, .colnum-row th {
+    background: #64748b !important;
+    color: #fff !important;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 2px !important;
+  }
+
+  .c-sem1 { background: rgba(220, 252, 231, 0.55); }
+  .c-sem2 { background: rgba(254, 249, 195, 0.65); }
+  .c-tot  { background: #f1f5f9; font-family: 'Roboto', sans-serif; font-weight: 700; }
+  .c-pb   { background: rgba(243, 232, 255, 0.6); font-family: 'Roboto', sans-serif; font-weight: 600; }
+  .c-grand { background: rgba(254, 243, 199, 0.7); font-family: 'Roboto', sans-serif; font-weight: 700; }
+  .c-grd  { font-family: 'Roboto', sans-serif; font-weight: 700; }
+
+  table.patrak-table tbody tr:hover {
+    filter: brightness(0.97);
+  }
+  table.patrak-table input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 0.78rem;
+    padding: 1px;
+    color: #0f172a;
+  }
+  table.patrak-table input.name-inp {
+    text-align: left;
+    min-width: 150px;
+    font-family: 'Hind Vadodara', sans-serif;
+    font-weight: 500;
+  }
+  table.patrak-table input.score-inp {
+    width: 30px;
+    font-family: 'Roboto', sans-serif;
+    font-weight: 500;
+  }
+  table.patrak-table input:focus {
+    outline: 2px solid var(--primary);
+    background: #fff;
+    border-radius: 2px;
+  }
+
+  .print-footer-signs {
+    display: none;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding: 0 20px;
+    font-weight: 700;
+    font-size: 8.5pt;
+  }
+
+  /* Summary Tab */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat-box {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+    background: #f8fafc;
+  }
+  .stat-box .val {
+    font-family: 'Roboto', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .stat-box .lbl {
+    font-size: 0.8rem;
+    color: #475569;
+    font-weight: 600;
+  }
+
+  .hidden { display: none !important; }
+
+  /* A4 LANDSCAPE PRINT */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 4mm 5mm;
+    }
+    body {
+      background: #fff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    header, .toolbar, .panel-box, .tabs, .no-print {
+      display: none !important;
+    }
+    .card {
+      margin: 0 !important;
+      padding: 0 !important;
+      border: none !important;
+      overflow: visible !important;
+    }
+    .print-sheet-banner, .print-footer-signs {
+      display: block !important;
+    }
+    .print-footer-signs {
+      display: flex !important;
+    }
+    table.patrak-table {
+      width: 100% !important;
+      font-size: 5.8pt !important;
+      border: 1.2px solid #000 !important;
+    }
+    table.patrak-table th, table.patrak-table td {
+      padding: 1px 1px !important;
+      border: 0.8px solid #000 !important;
+    }
+    .th-vert {
+      height: 82px !important;
+      font-size: 5.6pt !important;
+      padding: 1px !important;
+    }
+    .max-row td, .max-row th, .colnum-row td, .colnum-row th {
+      font-size: 5.6pt !important;
+      padding: 1px !important;
+    }
+    table.patrak-table input {
+      font-size: 5.8pt !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+    table.patrak-table input.name-inp {
+      min-width: 80px !important;
+    }
+    table.patrak-table input.score-inp {
+      width: 15px !important;
+    }
+    tr { page-break-inside: avoid; }
+  }
+
+.class-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 18px;background:#1e3a8a;color:#fff}
+.class-bar b{margin-right:4px}.cls-btn{padding:6px 14px;border:2px solid #fff;background:transparent;color:#fff;border-radius:20px;font-weight:700;cursor:pointer;font-family:inherit}
+.cls-btn.active{background:#facc15;color:#000;border-color:#facc15}
+#individualPrint{display:none}
+.report{border:2px solid #000;padding:18px;margin:0 auto;max-width:760px;background:#fff;color:#000}
+.report h2,.report h3{text-align:center;margin:2px}.report table{width:100%;border-collapse:collapse;margin-top:10px;font-size:11pt}
+.report th,.report td{border:1px solid #000;padding:5px;text-align:center}.report td:first-child{text-align:left;font-weight:600}
+.signs{display:flex;justify-content:space-between;margin-top:45px;font-weight:600}
+@media print{body.print-individual>*{display:none!important}body.print-individual #individualPrint{display:block!important}
+body.print-individual @page{size:A4 portrait} .report{page-break-after:always;border:none;max-width:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
+    <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
+  </div>
+  <div class="tabs" style="padding:0; margin:0;">
+    <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
+    <div class="tab" id="tab-summary" onclick="switchTab('summary')">૨. ગ્રેડવાર સારાંશ</div>
+  </div>
+</header>
+
+<div class="class-bar no-print"><b>👩‍🏫 તમારું ધોરણ પસંદ કરો:</b><button class="cls-btn" data-cls="1" onclick="switchClass(1)">ધોરણ 1</button><button class="cls-btn" data-cls="2" onclick="switchClass(2)">ધોરણ 2</button><button class="cls-btn" data-cls="3" onclick="switchClass(3)">ધોરણ 3</button><button class="cls-btn" data-cls="4" onclick="switchClass(4)">ધોરણ 4</button><button class="cls-btn" data-cls="5" onclick="switchClass(5)">ધોરણ 5</button><button class="cls-btn" data-cls="6" onclick="switchClass(6)">ધોરણ 6</button><button class="cls-btn" data-cls="7" onclick="switchClass(7)">ધોરણ 7</button><button class="cls-btn" data-cls="8" onclick="switchClass(8)">ધોરણ 8</button><span style="font-size:.82rem">દરેક ધોરણનો ડેટા અલગ સેવ થશે</span></div><div class="toolbar">
+  <label class="btn btn-success" style="margin:0;">
+    📥 CTS Excel અપલોડ કરો (.xlsx/.xls/.csv)
+    <input type="file" accept=".xlsx,.xls,.csv" onchange="importCTSExcel(event)" hidden>
+  </label>
+  <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
+  <button class="btn" onclick="loadSampleData()">નમૂના ડેટા ભરો</button>
+  <button class="btn" onclick="exportExcel()">Excel (.xlsx) ડાઉનલોડ</button>
+  <button class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
+  <label class="btn" style="margin:0;">
+    JSON રીસ્ટોર <input type="file" accept=".json" onchange="importJSON(event)" hidden>
+  </label>
+  <button class="btn btn-primary" onclick="printSheet()">🖨️ આ ધોરણનું પરિણામ પત્રક પ્રિન્ટ</button>
+  <button class="btn btn-success" onclick="printAllStudents()">🖨️ બધા વિદ્યાર્થીઓનું વ્યક્તિગત પરિણામ પ્રિન્ટ</button>
+  <button class="btn btn-danger" onclick="clearAll()">બધો ડેટા સાફ કરો</button>
+</div>
+
+<div class="panel-box">
+  <div class="school-meta">
+    <div class="field-group">
+      <label>શાળાનું નામ</label>
+      <input type="text" id="schoolName" value="ઝાણું પ્રાથમિક શાળા" oninput="recalcAll()">
+    </div>
+    <div class="field-group">
+      <label>તાલુકો / જિલ્લો</label>
+      <input type="text" id="talukaDist" value="તા. દસ્ક્રોઈ, જિ. અમદાવાદ" oninput="recalcAll()">
+    </div>
+    <div class="field-group">
+      <label>ધોરણ પ્રીસેટ</label>
+      <select id="stdPreset" onchange="applyClassPreset()">
+        <option value="std6_8" selected>ધોરણ ૬ થી ૮ (ગુજ, ગણિત, હિન્દી, સા.વિ., અંગ્રેજી, વિજ્ઞાન, સંસ્કૃત - 7 વિષય + પત્રક-B)</option>
+        <option value="std3_5">ધોરણ ૩ થી ૫ (ગુજ, ગણિત, પર્યાવરણ, અંગ્રેજી, હિન્દી + પત્રક-B)</option>
+        <option value="std1_2">ધોરણ ૧ અને ૨ (ગુજરાતી, ગણિત, અંગ્રેજી + પત્રક-B)</option>
+        <option value="custom">કસ્ટમ વિષયો</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label>ધોરણ / વર્ગ</label>
+      <input type="text" id="stdClass" value="6-અ" oninput="recalcAll()">
+    </div>
+    <div class="field-group">
+      <label>શૈક્ષણિક વર્ષ</label>
+      <input type="text" id="acadYear" value="2026-27" oninput="recalcAll()">
+    </div>
+    <div class="field-group">
+      <label>સત્ર દીઠ કામકાજ દિવસ</label>
+      <input type="number" id="totalWorkDays" value="120" min="1" oninput="recalcAll()">
+    </div>
+    <div class="field-group">
+      <label>પત્રક-B (વ્યક્તિત્વ વિકાસ) કુલ ગુણ</label>
+      <input type="number" id="patrakBMax" value="400" min="1" oninput="recalcAll()">
+    </div>
+  </div>
+
+  <!-- SUBJECT ADD / DELETE CONTROLS -->
+  <div class="subject-manager">
+    <div class="subject-manager-header">
+      <span style="font-weight:700; color:var(--primary); font-size:0.86rem;">📚 વિષય પસંદગી અને ડિલીટ (દૂર કરવા ✕ પર ક્લિક કરો):</span>
+      <div class="add-sub-controls">
+        <select id="availableSubjectSelect">
+          <option value="">-- વિષય પસંદ કરો --</option>
+          <option value="ગુજરાતી">ગુજરાતી</option>
+          <option value="ગણિત">ગણિત</option>
+          <option value="હિન્દી">હિન્દી</option>
+          <option value="સામાજિક વિજ્ઞાન">સામાજિક વિજ્ઞાન</option>
+          <option value="અંગ્રેજી">અંગ્રેજી</option>
+          <option value="વિજ્ઞાન">વિજ્ઞાન</option>
+          <option value="સંસ્કૃત">સંસ્કૃત</option>
+          <option value="પર્યાવરણ">પર્યાવરણ</option>
+          <option value="ચિત્રકામ">ચિત્રકામ</option>
+        </select>
+        <button class="btn btn-primary btn-sm" onclick="addSelectedSubject()">+ વિષય ઉમેરો</button>
+        <input type="text" id="customSubjectInput" placeholder="નવો વિષય..." style="width:120px;">
+        <button class="btn btn-sm" onclick="addCustomSubject()">+ ઉમેરો</button>
+      </div>
+    </div>
+    <div class="subject-chips" id="subjectChipsContainer"></div>
+  </div>
+</div>
+
+<!-- TAB 1: MAIN RESULT SHEET -->
+<div class="card" id="view-sheet">
+  <div class="print-sheet-banner" id="printBanner"></div>
+  <table class="patrak-table" id="patrakTable">
+    <thead id="theadPatrak"></thead>
+    <tbody id="tbodyPatrak"></tbody>
+  </table>
+  <div class="print-footer-signs">
+    <div>વર્ગ શિક્ષકની સહી</div>
+    <div>પરીક્ષા કન્વીનરની સહી</div>
+    <div>આચાર્યશ્રીની સહી અને સિક્કો</div>
+  </div>
+</div>
+
+<!-- TAB 2: SUMMARY -->
+<div class="card hidden" id="view-summary">
+  <div class="summary-grid" id="overallStats"></div>
+  <h3 style="margin:8px 0; color:var(--primary);">વિષયવાર ગ્રેડ વિશ્લેષણ (A1 થી E)</h3>
+  <table class="patrak-table">
+    <thead>
+      <tr>
+        <th>વિષય / પત્રક-B</th>
+        <th>A1 (91-100%)</th>
+        <th>A2 (81-90%)</th>
+        <th>B1 (71-80%)</th>
+        <th>B2 (61-70%)</th>
+        <th>C1 (51-60%)</th>
+        <th>C2 (41-50%)</th>
+        <th>D (33-40%)</th>
+        <th>E (&lt;33%)</th>
+        <th>કુલ</th>
+      </tr>
+    </thead>
+    <tbody id="summaryTbody"></tbody>
+  </table>
+</div>
+
+<script>
+// 7 main subjects for Std 6-8 so 7*200 + 400 (Patrak-B) = 1800 exact!
+const PRESETS = {
+  std6_8: [
+    { key: 'guj', label: 'વિષય-ગુજરાતી' },
+    { key: 'maths', label: 'વિષય-ગણિત' },
+    { key: 'hindi', label: 'વિષય-હિન્દી' },
+    { key: 'ss', label: 'વિષય-સામાજિક વિજ્ઞાન' },
+    { key: 'eng', label: 'વિષય-અંગ્રેજી' },
+    { key: 'sci', label: 'વિષય-વિજ્ઞાન' },
+    { key: 'sans', label: 'વિષય-સંસ્કૃત' }
+  ],
+  std3_5: [
+    { key: 'guj', label: 'વિષય-ગુજરાતી' },
+    { key: 'maths', label: 'વિષય-ગણિત' },
+    { key: 'env', label: 'વિષય-પર્યાવરણ' },
+    { key: 'eng', label: 'વિષય-અંગ્રેજી' },
+    { key: 'hindi', label: 'વિષય-હિન્દી' }
+  ],
+  std1_2: [
+    { key: 'guj', label: 'વિષય-ગુજરાતી' },
+    { key: 'maths', label: 'વિષય-ગણિત' },
+    { key: 'eng', label: 'વિષય-અંગ્રેજી' }
+  ]
+};
+
+let activeSubjects = JSON.parse(JSON.stringify(PRESETS.std6_8));
+let students = [];
+
+function slugKey(name) {
+  const clean = name.replace(/^વિષય\s*-\s*/, '').trim();
+  const map = {
+    'ગુજરાતી': 'guj', 'ગણિત': 'maths', 'વિજ્ઞાન': 'sci',
+    'સામાજિક વિજ્ઞાન': 'ss', 'હિન્દી': 'hindi', 'અંગ્રેજી': 'eng',
+    'સંસ્કૃત': 'sans', 'પર્યાવરણ': 'env', 'ચિત્રકામ': 'art'
+  };
+  return map[clean] || ('sub_' + clean.replace(/\s+/g, '_'));
+}
+
+function renderSubjectChips() {
+  const el = document.getElementById('subjectChipsContainer');
+  el.innerHTML = activeSubjects.map((s, i) => `
+    <span class="sub-chip">
+      <span>${i + 1}. ${s.label}</span>
+      <button type="button" onclick="removeSubject(${i})" title="દૂર કરો">✕</button>
+    </span>
+  `).join('');
+}
+
+function applyClassPreset() {
+  const p = document.getElementById('stdPreset').value;
+  if (PRESETS[p]) {
+    activeSubjects = JSON.parse(JSON.stringify(PRESETS[p]));
+    recalcAll();
+  }
+}
+
+function addSelectedSubject() {
+  const sel = document.getElementById('availableSubjectSelect');
+  if (!sel.value) return;
+  addSubjectName('વિષય-' + sel.value);
+  sel.value = '';
+}
+
+function addCustomSubject() {
+  const inp = document.getElementById('customSubjectInput');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  addSubjectName(txt.startsWith('વિષય') ? txt : 'વિષય-' + txt);
+  inp.value = '';
+}
+
+function addSubjectName(label) {
+  if (activeSubjects.some(s => s.label === label)) {
+    alert('આ વિષય પહેલેથી ઉમેરેલ છે!');
+    return;
+  }
+  activeSubjects.push({ key: slugKey(label), label });
+  document.getElementById('stdPreset').value = 'custom';
+  recalcAll();
+}
+
+function removeSubject(idx) {
+  if (activeSubjects.length <= 1) {
+    alert('ઓછામાં ઓછો ૧ વિષય રાખવો જરૂરી છે.');
+    return;
+  }
+  if (confirm(`શું "${activeSubjects[idx].label}" દૂર કરવો છે?`)) {
+    activeSubjects.splice(idx, 1);
+    document.getElementById('stdPreset').value = 'custom';
+    recalcAll();
+  }
+}
+
+function isNum(v) {
+  return v !== '' && v !== null && v !== undefined && !isNaN(v);
+}
+
+function calcGrade(marks, maxMarks) {
+  if (marks === null || marks === undefined || isNaN(marks) || maxMarks <= 0) return 'E';
+  const pct = (Number(marks) / maxMarks) * 100;
+  if (pct >= 91) return 'A1';
+  if (pct >= 81) return 'A2';
+  if (pct >= 71) return 'B1';
+  if (pct >= 61) return 'B2';
+  if (pct >= 51) return 'C1';
+  if (pct >= 41) return 'C2';
+  if (pct >= 33) return 'D';
+  return 'E';
+}
+
+function calcStudent(st) {
+  const workDays = Number(document.getElementById('totalWorkDays').value) || 120;
+  const pbMax = Number(document.getElementById('patrakBMax').value) || 400;
+
+  const d1 = isNum(st.d1) ? Number(st.d1) : null;
+  const d2 = isNum(st.d2) ? Number(st.d2) : null;
+  const dTot = (d1 !== null || d2 !== null) ? ((d1 || 0) + (d2 || 0)) : null;
+  const attPct = dTot !== null ? ((dTot / (workDays * 2)) * 100).toFixed(1) : '-';
+
+  let subjectsSum = 0;
+  const subCalc = {};
+
+  activeSubjects.forEach(s => {
+    const m = (st.scores && st.scores[s.key]) ? st.scores[s.key] : {};
+    const f1 = isNum(m.f1) ? Number(m.f1) : 0;
+    const t1 = isNum(m.t1) ? Number(m.t1) : 0;
+    const s1 = isNum(m.s1) ? Number(m.s1) : 0;
+    const f2 = isNum(m.f2) ? Number(m.f2) : 0;
+    const t2 = isNum(m.t2) ? Number(m.t2) : 0;
+    const s2 = isNum(m.s2) ? Number(m.s2) : 0;
+
+    const subTotal = f1 + t1 + s1 + f2 + t2 + s2;
+    subjectsSum += subTotal;
+    const grade = calcGrade(subTotal, 200);
+
+    subCalc[s.key] = {
+      f1: isNum(m.f1) ? Number(m.f1) : '',
+      t1: isNum(m.t1) ? Number(m.t1) : '',
+      s1: isNum(m.s1) ? Number(m.s1) : '',
+      f2: isNum(m.f2) ? Number(m.f2) : '',
+      t2: isNum(m.t2) ? Number(m.t2) : '',
+      s2: isNum(m.s2) ? Number(m.s2) : '',
+      subTotal,
+      grade
+    };
+  });
+
+  const pbScore = isNum(st.patrakB) ? Number(st.patrakB) : 0;
+  const pbGrade = calcGrade(pbScore, pbMax);
+
+  const maxGrand = (activeSubjects.length * 200) + pbMax;
+  const grandTotal = subjectsSum + pbScore;
+  const avgGrade = calcGrade(grandTotal, maxGrand);
+  const pct = maxGrand > 0 ? ((grandTotal / maxGrand) * 100).toFixed(1) : '0.0';
+
+  return {
+    d1: d1 ?? '',
+    d2: d2 ?? '',
+    attPct,
+    subCalc,
+    pbRaw: isNum(st.patrakB) ? Number(st.patrakB) : '',
+    pbScore,
+    pbGrade,
+    maxGrand,
+    grandTotal,
+    avgGrade,
+    pct
+  };
+}
+
+function renderHeader() {
+  const thead = document.getElementById('theadPatrak');
+  const pbMax = Number(document.getElementById('patrakBMax').value) || 400;
+  const maxGrand = (activeSubjects.length * 200) + pbMax;
+
+  let r1 = `
+    <th rowspan="3">હાજરી<br>નં.</th>
+    <th rowspan="3">વિદ્યાર્થીનું નામ</th>
+    <th rowspan="3">વ.પ.<br>નંબર</th>
+    <th rowspan="3">જન્મ તારીખ</th>
+    <th rowspan="3">સત્ર-૧</th>
+    <th rowspan="3">સત્ર-૨</th>
+    <th rowspan="3">કુલ %</th>
+  `;
+  let r2 = '';
+  let r3 = '';
+  let rMax = `<td></td><td></td><td></td><td></td><td></td><td></td><td></td>`;
+  let rColNum = `<td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>`;
+
+  let colCounter = 8;
+
+  activeSubjects.forEach(s => {
+    r1 += `<th colspan="8">${s.label}</th>`;
+    r2 += `<th colspan="3">પ્રથમ સત્ર</th><th colspan="3">દ્વિતીય સત્ર</th><th rowspan="2" class="th-vert vert-tot">200</th><th rowspan="2" class="th-vert vert-grd">ગ્રેડ</th>`;
+    r3 += `
+      <th class="th-vert vert-sem1">રચનાત્મક મૂલ્યાંકન</th>
+      <th class="th-vert vert-sem1">સત્રાંત મૂલ્યાંકન</th>
+      <th class="th-vert vert-sem1">સ્વ-અધ્યયન કાર્ય</th>
+      <th class="th-vert vert-sem2">રચનાત્મક મૂલ્યાંકન</th>
+      <th class="th-vert vert-sem2">સત્રાંત મૂલ્યાંકન</th>
+      <th class="th-vert vert-sem2">સ્વ-અધ્યયન કાર્ય</th>
+    `;
+    rMax += `<td>40</td><td>40</td><td>20</td><td>40</td><td>40</td><td>20</td><td></td><td></td>`;
+    for (let k = 0; k < 8; k++) {
+      rColNum += `<td>${colCounter++}</td>`;
+    }
+  });
+
+  // Patrak-B & Final Columns matching image 1001071267.png (Columns BM, BN, BO, BP, BQ)
+  r1 += `
+    <th rowspan="3" class="th-vert vert-pb">પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</th>
+    <th rowspan="3" class="th-vert vert-grd">ગ્રેડ</th>
+    <th rowspan="3" class="th-vert vert-grand">તમામ વિષયોના + પત્રક-B ના કુલ ગુણ</th>
+    <th rowspan="3" class="th-vert vert-grd">સરેરાશ ગ્રેડ</th>
+    <th rowspan="3" class="th-vert vert-grand">ટકા</th>
+    <th rowspan="3" class="no-print">ક્રિયા</th>
+  `;
+  rMax += `<td>${pbMax}</td><td></td><td>${maxGrand}</td><td></td><td></td><td class="no-print"></td>`;
+  rColNum += `<td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td class="no-print"></td>`;
+
+  thead.innerHTML = `
+    <tr>${r1}</tr>
+    <tr>${r2}</tr>
+    <tr>${r3}</tr>
+    <tr class="max-row">${rMax}</tr>
+    <tr class="colnum-row">${rColNum}</tr>
+  `;
+}
+
+function renderTable() {
+  renderSubjectChips();
+  renderHeader();
+  updateBanner();
+
+  const tbody = document.getElementById('tbodyPatrak');
+  tbody.innerHTML = '';
+
+  students.forEach((st, idx) => {
+    if (!st.scores) st.scores = {};
+    const c = calcStudent(st);
+    const tr = document.createElement('tr');
+
+    let subCells = '';
+    activeSubjects.forEach(s => {
+      const sc = c.subCalc[s.key];
+      subCells += `
+        <td class="c-sem1"><input type="number" class="score-inp" min="0" max="40" value="${sc.f1}" onchange="updScore(${idx},'${s.key}','f1',this.value)"></td>
+        <td class="c-sem1"><input type="number" class="score-inp" min="0" max="40" value="${sc.t1}" onchange="updScore(${idx},'${s.key}','t1',this.value)"></td>
+        <td class="c-sem1"><input type="number" class="score-inp" min="0" max="20" value="${sc.s1}" onchange="updScore(${idx},'${s.key}','s1',this.value)"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" min="0" max="40" value="${sc.f2}" onchange="updScore(${idx},'${s.key}','f2',this.value)"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" min="0" max="40" value="${sc.t2}" onchange="updScore(${idx},'${s.key}','t2',this.value)"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" min="0" max="20" value="${sc.s2}" onchange="updScore(${idx},'${s.key}','s2',this.value)"></td>
+        <td class="c-tot">${sc.subTotal}</td>
+        <td class="c-grd">${sc.grade}</td>
+      `;
+    });
+
+    tr.innerHTML = `
+      <td class="num">${idx + 1}</td>
+      <td><input type="text" class="name-inp" value="${st.name || ''}" placeholder="વિદ્યાર્થીનું નામ" onchange="updField(${idx},'name',this.value)"></td>
+      <td><input type="text" class="num" style="width:45px;" value="${st.grNo || ''}" placeholder="GR" onchange="updField(${idx},'grNo',this.value)"></td>
+      <td><input type="text" class="num" style="width:74px;" value="${st.dob || ''}" placeholder="dd/mm/yyyy" onchange="updField(${idx},'dob',this.value)"></td>
+      <td class="c-sem1"><input type="number" class="score-inp" value="${c.d1}" onchange="updField(${idx},'d1',this.value)"></td>
+      <td class="c-sem2"><input type="number" class="score-inp" value="${c.d2}" onchange="updField(${idx},'d2',this.value)"></td>
+      <td class="num">${c.attPct}</td>
+      ${subCells}
+      <td class="c-pb"><input type="number" class="score-inp" style="width:36px;" min="0" max="400" value="${c.pbRaw}" placeholder="0" onchange="updPatrakB(${idx}, this.value)"></td>
+      <td class="c-grd">${c.pbGrade}</td>
+      <td class="c-grand">${c.grandTotal}</td>
+      <td class="c-grd">${c.avgGrade}</td>
+      <td class="c-grand">${c.pct}</td>
+      <td class="no-print"><button class="btn btn-danger btn-sm" onclick="delStudent(${idx})">✕</button> <button class="btn btn-sm btn-success no-print" title="વ્યક્તિગત પરિણામ પ્રિન્ટ" onclick="printStudent(${idx})">🖨️</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  saveState();
+}
+
+function updateBanner() {
+  const school = document.getElementById('schoolName').value;
+  const taluka = document.getElementById('talukaDist').value;
+  const year = document.getElementById('acadYear').value;
+  const cls = document.getElementById('stdClass').value;
+  const subText = `શાળા: ${school}, ${taluka} | શૈક્ષણિક વર્ષ: ${year} | ધોરણ: ${cls}`;
+  document.getElementById('headerSubInfo').textContent = subText;
+  document.getElementById('printBanner').innerHTML = `
+    <h2>પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h2>
+    <div class="meta-line">${subText}</div>
+  `;
+}
+
+function updField(idx, field, val) {
+  students[idx][field] = val;
+  renderTable();
+}
+
+function updPatrakB(idx, val) {
+  students[idx].patrakB = val === '' ? '' : Number(val);
+  renderTable();
+}
+
+function updScore(idx, subKey, part, val) {
+  if (!students[idx].scores) students[idx].scores = {};
+  if (!students[idx].scores[subKey]) students[idx].scores[subKey] = {};
+  students[idx].scores[subKey][part] = val === '' ? '' : Number(val);
+  renderTable();
+}
+
+function addStudent() {
+  students.push({ name: '', grNo: '', dob: '', d1: '', d2: '', patrakB: '', scores: {} });
+  renderTable();
+}
+
+function delStudent(idx) {
+  if (confirm('વિદ્યાર્થીની વિગત દૂર કરવી છે?')) {
+    students.splice(idx, 1);
+    renderTable();
+  }
+}
+
+function recalcAll() {
+  renderTable();
+  if (!document.getElementById('view-summary').classList.contains('hidden')) renderSummary();
+}
+
+function switchTab(t) {
+  document.getElementById('tab-sheet').classList.toggle('active', t === 'sheet');
+  document.getElementById('tab-summary').classList.toggle('active', t === 'summary');
+  document.getElementById('view-sheet').classList.toggle('hidden', t !== 'sheet');
+  document.getElementById('view-summary').classList.toggle('hidden', t !== 'summary');
+  if (t === 'summary') renderSummary();
+}
+
+function renderSummary() {
+  const grades = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'D', 'E'];
+  const ov = { A1:0, A2:0, B1:0, B2:0, C1:0, C2:0, D:0, E:0 };
+  const subMap = {};
+  activeSubjects.forEach(s => {
+    subMap[s.key] = { A1:0, A2:0, B1:0, B2:0, C1:0, C2:0, D:0, E:0, total:0 };
+  });
+  subMap['patrakB'] = { A1:0, A2:0, B1:0, B2:0, C1:0, C2:0, D:0, E:0, total:0 };
+
+  students.forEach(st => {
+    const c = calcStudent(st);
+    if (ov[c.avgGrade] !== undefined) ov[c.avgGrade]++;
+    activeSubjects.forEach(s => {
+      const g = c.subCalc[s.key].grade;
+      if (subMap[s.key] && subMap[s.key][g] !== undefined) {
+        subMap[s.key][g]++;
+        subMap[s.key].total++;
+      }
+    });
+    if (subMap['patrakB'][c.pbGrade] !== undefined) {
+      subMap['patrakB'][c.pbGrade]++;
+      subMap['patrakB'].total++;
+    }
+  });
+
+  document.getElementById('overallStats').innerHTML =
+    `<div class="stat-box"><div class="val">${students.length}</div><div class="lbl">કુલ વિદ્યાર્થી</div></div>` +
+    grades.map(g => `<div class="stat-box"><div class="val">${ov[g]}</div><div class="lbl">સરેરાશ ગ્રેડ ${g}</div></div>`).join('');
+
+  const allRows = [...activeSubjects, { key: 'patrakB', label: 'પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક' }];
+  document.getElementById('summaryTbody').innerHTML = allRows.map(s => {
+    const r = subMap[s.key];
+    return `<tr>
+      <td style="text-align:left; font-weight:600;">${s.label}</td>
+      ${grades.map(g => `<td class="num">${r[g]}</td>`).join('')}
+      <td class="num"><b>${r.total}</b></td>
+    </tr>`;
+  }).join('');
+}
+
+// CTS EXCEL IMPORT (Auto-maps Student Name, GR No, Standard/Class, DOB)
+function formatExcelDate(val) {
+  if (!val) return '';
+  if (typeof val === 'number') {
+    const dateObj = new Date(Math.round((val - 25569) * 86400 * 1000));
+    if (!isNaN(dateObj)) {
+      const dd = String(dateObj.getUTCDate()).padStart(2, '0');
+      const mm = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+      const yyyy = dateObj.getUTCFullYear();
+      return `${dd}/${mm}/${yyyy}`;
+    }
+  }
+  const str = String(val).trim();
+  const isoMatch = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
+  if (isoMatch) {
+    return `${isoMatch[3].padStart(2,'0')}/${isoMatch[2].padStart(2,'0')}/${isoMatch[1]}`;
+  }
+  return str;
+}
+
+function importCTSExcel(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheetName = wb.SheetNames[0];
+      const ws = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      if (!rows || rows.length === 0) {
+        alert('Excel ફાઇલ ખાલી છે!');
+        return;
+      }
+
+      // Find header row dynamically
+      let headerIdx = -1;
+      let colName = -1, colGR = -1, colStd = -1, colDiv = -1, colDOB = -1;
+
+      for (let r = 0; r < Math.min(rows.length, 15); r++) {
+        const row = rows[r].map(c => String(c).toLowerCase().trim());
+        for (let c = 0; c < row.length; c++) {
+          const cell = row[c];
+          if (colName === -1 && (cell.includes('student name') || cell.includes('name') || cell.includes('વિદ્યાર્થીનું નામ') || cell.includes('વિદ્યાર્થી') || cell === 'નામ')) {
+            colName = c;
+          }
+          if (colGR === -1 && (cell.includes('gr') || cell.includes('general register') || cell.includes('વ.પ') || cell.includes('વ પ') || cell.includes('વયપત્રક') || cell.includes('રજી'))) {
+            colGR = c;
+          }
+          if (colStd === -1 && (cell.includes('std') || cell.includes('standard') || cell.includes('class') || cell.includes('ધોરણ'))) {
+            colStd = c;
+          }
+          if (colDiv === -1 && (cell.includes('div') || cell.includes('section') || cell.includes('વર્ગ'))) {
+            colDiv = c;
+          }
+          if (colDOB === -1 && (cell.includes('dob') || cell.includes('birth') || cell.includes('જન્મ'))) {
+            colDOB = c;
+          }
+        }
+        if (colName !== -1 || colGR !== -1) {
+          headerIdx = r;
+          break;
+        }
+      }
+
+      if (headerIdx === -1) {
+        alert('Excel ફાઇલમાં "Student Name / વિદ્યાર્થીનું નામ" અથવા "GR No / વ.પ. નંબર" ના કોલમ મળ્યા નથી.');
+        return;
+      }
+
+      const imported = [];
+      let detectedStd = '';
+      let detectedDiv = '';
+
+      for (let r = headerIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const rawName = colName !== -1 ? String(row[colName] || '').trim() : '';
+        const rawGR = colGR !== -1 ? String(row[colGR] || '').trim() : '';
+        if (!rawName && !rawGR) continue;
+
+        if (!detectedStd && colStd !== -1 && row[colStd]) {
+          detectedStd = String(row[colStd]).trim();
+        }
+        if (!detectedDiv && colDiv !== -1 && row[colDiv]) {
+          detectedDiv = String(row[colDiv]).trim();
+        }
+
+        const rawDOB = colDOB !== -1 ? formatExcelDate(row[colDOB]) : '';
+        imported.push({
+          name: rawName,
+          grNo: rawGR,
+          dob: rawDOB,
+          d1: '',
+          d2: '',
+          patrakB: '',
+          scores: {}
+        });
+      }
+
+      if (imported.length === 0) {
+        alert('કોઈ વિદ્યાર્થીનો ડેટા મળ્યો નથી.');
+        return;
+      }
+
+      // Auto-update Class/Standard if found in CTS Excel
+      if (detectedStd) {
+        const cleanStd = detectedStd.replace(/[^0-9]/g, '') || detectedStd;
+        document.getElementById('stdClass').value = detectedDiv ? `${cleanStd}-${detectedDiv}` : `ધોરણ-${detectedStd}`;
+        const numStd = Number(cleanStd);
+        if (numStd >= 6 && numStd <= 8) {
+          document.getElementById('stdPreset').value = 'std6_8';
+          activeSubjects = JSON.parse(JSON.stringify(PRESETS.std6_8));
+        } else if (numStd >= 3 && numStd <= 5) {
+          document.getElementById('stdPreset').value = 'std3_5';
+          activeSubjects = JSON.parse(JSON.stringify(PRESETS.std3_5));
+        } else if (numStd >= 1 && numStd <= 2) {
+          document.getElementById('stdPreset').value = 'std1_2';
+          activeSubjects = JSON.parse(JSON.stringify(PRESETS.std1_2));
+        }
+      }
+
+      students = imported;
+      renderTable();
+      alert(`CTS Excel માંથી કુલ ${imported.length} વિદ્યાર્થીઓની માહિતી સફળતાપૂર્વક ભરાઈ ગઈ છે!`);
+    } catch (err) {
+      alert('Excel ફાઇલ વાંચવામાં ભૂલ આવી: ' + err.message);
+    }
+    e.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function exportExcel() {
+  const rows = students.map((st, idx) => {
+    const c = calcStudent(st);
+    const obj = {
+      'હાજરી નં.': idx + 1,
+      'વિદ્યાર્થીનું નામ': st.name,
+      'વ.પ. નંબર': st.grNo,
+      'જન્મ તારીખ': st.dob,
+      'સત્ર-૧ હાજર': c.d1,
+      'સત્ર-૨ હાજર': c.d2,
+      'કુલ હાજરી %': c.attPct
+    };
+    activeSubjects.forEach(s => {
+      const sc = c.subCalc[s.key];
+      obj[s.label + ' સત્ર-1 રચનાત્મક(40)'] = sc.f1;
+      obj[s.label + ' સત્ર-1 સત્રાંત(40)'] = sc.t1;
+      obj[s.label + ' સત્ર-1 સ્વ-અધ્યયન(20)'] = sc.s1;
+      obj[s.label + ' સત્ર-2 રચનાત્મક(40)'] = sc.f2;
+      obj[s.label + ' સત્ર-2 સત્રાંત(40)'] = sc.t2;
+      obj[s.label + ' સત્ર-2 સ્વ-અધ્યયન(20)'] = sc.s2;
+      obj[s.label + ' કુલ(200)'] = sc.subTotal;
+      obj[s.label + ' ગ્રેડ'] = sc.grade;
+    });
+    obj['પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક'] = c.pbScore;
+    obj['પત્રક-B ગ્રેડ'] = c.pbGrade;
+    obj['તમામ વિષયોના + પત્રક-B ના કુલ ગુણ'] = c.grandTotal;
+    obj['સરેરાશ ગ્રેડ'] = c.avgGrade;
+    obj['ટકા'] = c.pct;
+    return obj;
+  });
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'પરિણામ_પત્રક');
+  XLSX.writeFile(wb, `Parinam_Patrak_${document.getElementById('stdClass').value || 'Class'}.xlsx`);
+}
+
+function exportJSON() {
+  const payload = {
+    meta: {
+      schoolName: document.getElementById('schoolName').value,
+      talukaDist: document.getElementById('talukaDist').value,
+      stdPreset: document.getElementById('stdPreset').value,
+      stdClass: document.getElementById('stdClass').value,
+      acadYear: document.getElementById('acadYear').value,
+      totalWorkDays: document.getElementById('totalWorkDays').value,
+      patrakBMax: document.getElementById('patrakBMax').value
+    },
+    activeSubjects,
+    students
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `parinam_patrak_patrakB.json`;
+  a.click();
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const d = JSON.parse(ev.target.result);
+      if (d.meta) {
+        Object.keys(d.meta).forEach(k => {
+          if (document.getElementById(k)) document.getElementById(k).value = d.meta[k];
+        });
+      }
+      if (Array.isArray(d.activeSubjects) && d.activeSubjects.length) activeSubjects = d.activeSubjects;
+      if (Array.isArray(d.students)) students = d.students;
+      renderTable();
+    } catch { alert('અમાન્ય JSON ફાઇલ!'); }
+  };
+  reader.readAsText(file);
+}
+
+function printSheet() {
+  switchTab('sheet');
+  updateBanner();
+  setTimeout(() => window.print(), 150);
+}
+
+function saveState() {
+  updateBanner();
+  localStorage.setItem('parinam_patrak_patrakB_v5', JSON.stringify({
+    meta: {
+      schoolName: document.getElementById('schoolName').value,
+      talukaDist: document.getElementById('talukaDist').value,
+      stdPreset: document.getElementById('stdPreset').value,
+      stdClass: document.getElementById('stdClass').value,
+      acadYear: document.getElementById('acadYear').value,
+      totalWorkDays: document.getElementById('totalWorkDays').value,
+      patrakBMax: document.getElementById('patrakBMax').value
+    },
+    activeSubjects,
+    students
+  }));
+}
+
+function loadSampleData() {
+  students = [
+    { name: 'પટેલ આરવ રાજેશભાઈ', grNo: '201', dob: '01/01/2014', d1: 114, d2: 116, patrakB: 365, scores: {
+      guj: { f1:32, t1:34, s1:18, f2:30, t2:32, s2:17 },
+      maths: { f1:35, t1:36, s1:19, f2:34, t2:35, s2:18 },
+      hindi: { f1:30, t1:31, s1:17, f2:32, t2:30, s2:16 },
+      ss: { f1:29, t1:30, s1:16, f2:31, t2:29, s2:17 },
+      eng: { f1:28, t1:30, s1:15, f2:29, t2:31, s2:16 },
+      sci: { f1:33, t1:34, s1:18, f2:32, t2:33, s2:17 },
+      sans: { f1:31, t1:32, s1:17, f2:33, t2:31, s2:18 }
+    }},
+    { name: 'ઠાકોર કાવ્યા મહેશભાઈ', grNo: '202', dob: '07/02/2014', d1: 112, d2: 115, patrakB: 340, scores: {
+      guj: { f1:28, t1:30, s1:15, f2:29, t2:28, s2:16 },
+      maths: { f1:30, t1:28, s1:17, f2:27, t2:30, s2:15 },
+      hindi: { f1:26, t1:28, s1:15, f2:27, t2:29, s2:15 },
+      ss: { f1:25, t1:27, s1:14, f2:26, t2:28, s2:15 },
+      eng: { f1:24, t1:26, s1:14, f2:25, t2:26, s2:14 },
+      sci: { f1:26, t1:28, s1:14, f2:25, t2:27, s2:15 },
+      sans: { f1:29, t1:30, s1:16, f2:28, t2:29, s2:16 }
+    }}
+  ];
+  renderTable();
+}
+
+function clearAll() {
+  if (confirm('તમામ વિદ્યાર્થીઓનો ડેટા સાફ કરવો છે?')) {
+    students = [];
+    renderTable();
+  }
+}
+
+window.onload = () => {
+  const saved = localStorage.getItem('parinam_patrak_patrakB_v5');
+  if (saved) {
+    try {
+      const d = JSON.parse(saved);
+      if (d.meta) {
+        Object.keys(d.meta).forEach(k => {
+          if (document.getElementById(k)) document.getElementById(k).value = d.meta[k];
+        });
+      }
+      if (Array.isArray(d.activeSubjects) && d.activeSubjects.length) activeSubjects = d.activeSubjects;
+      if (Array.isArray(d.students)) students = d.students;
+    } catch {}
+  }
+  if (!students.length) {
+    for (let i = 0; i < 15; i++) addStudent();
+  } else {
+    renderTable();
+  }
+};
+
+// ===== Multi-class + Individual print =====
+let currentClass = Number(localStorage.getItem('parinam_current_class')||6);
+function classKey(c){return 'parinam_class_'+c+'_v1';}
+function snapshot(){return {meta:{schoolName:val('schoolName'),talukaDist:val('talukaDist'),stdPreset:val('stdPreset'),stdClass:val('stdClass'),acadYear:val('acadYear'),totalWorkDays:val('totalWorkDays'),patrakBMax:val('patrakBMax')},activeSubjects,students};}
+function val(id){return document.getElementById(id).value;}
+function saveClass(){try{localStorage.setItem(classKey(currentClass),JSON.stringify(snapshot()));localStorage.setItem('parinam_current_class',currentClass);}catch(e){}}
+const _origSave=saveState; saveState=function(){updateBanner();saveClass();};
+function markClassBtns(){document.querySelectorAll('.cls-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.cls)===currentClass));}
+function switchClass(c){
+  saveClass(); currentClass=c; localStorage.setItem('parinam_current_class',c);
+  const saved=localStorage.getItem(classKey(c));
+  if(saved){try{const d=JSON.parse(saved);Object.keys(d.meta||{}).forEach(k=>{if(document.getElementById(k))document.getElementById(k).value=d.meta[k];});
+    if(d.activeSubjects?.length)activeSubjects=d.activeSubjects; students=d.students||[];}catch(e){students=[];}}
+  else{ // new class: preset by standard, blank rows
+    document.getElementById('stdPreset').value=c>=6?'std6_8':c>=3?'std3_5':'std1_2';
+    activeSubjects=JSON.parse(JSON.stringify(PRESETS[document.getElementById('stdPreset').value]));
+    students=[]; for(let i=0;i<15;i++)students.push({name:'',grNo:'',dob:'',d1:'',d2:'',patrakB:'',scores:{}});
+  }
+  document.getElementById('stdClass').value=c;
+  markClassBtns(); switchTab('sheet'); renderTable();
+}
+function reportHTML(st,idx){
+  const c=calcStudent(st); const pbMax=val('patrakBMax');
+  let rows=activeSubjects.map(s=>{const sc=c.subCalc[s.key];const sem1=(+sc.f1||0)+(+sc.t1||0)+(+sc.s1||0),sem2=(+sc.f2||0)+(+sc.t2||0)+(+sc.s2||0);
+    return `<tr><td>${s.label}</td><td>${sem1} / 100</td><td>${sem2} / 100</td><td><b>${sc.subTotal} / 200</b></td><td><b>${sc.grade}</b></td></tr>`;}).join('');
+  return `<div class="report"><h2>${val('schoolName')}</h2><div style="text-align:center">${val('talukaDist')}</div>
+  <h3>વ્યક્તિગત પરિણામ પત્રક — શૈક્ષણિક વર્ષ ${val('acadYear')}</h3>
+  <p><b>વિદ્યાર્થીનું નામ:</b> ${st.name||'-'} &nbsp; <b>ધોરણ:</b> ${val('stdClass')} &nbsp; <b>હાજરી નં.:</b> ${idx+1}<br>
+  <b>વ.પ. નંબર:</b> ${st.grNo||'-'} &nbsp; <b>જન્મ તારીખ:</b> ${st.dob||'-'} &nbsp; <b>હાજરી:</b> સત્ર-1 ${c.d1}, સત્ર-2 ${c.d2} (${c.attPct}%)</p>
+  <table><tr><th>વિષય</th><th>સત્ર-1</th><th>સત્ર-2</th><th>કુલ</th><th>ગ્રેડ</th></tr>${rows}
+  <tr><td>પત્રક-B વ્યક્તિત્વ વિકાસ</td><td colspan="2">—</td><td><b>${c.pbScore} / ${pbMax}</b></td><td><b>${c.pbGrade}</b></td></tr>
+  <tr><td><b>કુલ ગુણ</b></td><td colspan="2"><b>${c.pct}%</b></td><td><b>${c.grandTotal} / ${c.maxGrand}</b></td><td><b>${c.avgGrade}</b></td></tr></table>
+  <div class="signs"><span>વર્ગ શિક્ષકની સહી</span><span>વાલીની સહી</span><span>આચાર્યની સહી</span></div></div>`;
+}
+function doIndividualPrint(html){document.getElementById('individualPrint').innerHTML=html;document.body.classList.add('print-individual');
+  setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('print-individual'),500);},150);}
+function printStudent(idx){if(!students[idx].name){alert('પહેલા વિદ્યાર્થીનું નામ અને માર્ક્સ ભરો.');return;}doIndividualPrint(reportHTML(students[idx],idx));}
+function printAllStudents(){const list=students.map((s,i)=>[s,i]).filter(([s])=>s.name.trim());
+  if(!list.length){alert('કોઈ વિદ્યાર્થીનું નામ ભરેલું નથી.');return;}
+  doIndividualPrint(list.map(([s,i])=>reportHTML(s,i)).join(''));}
+// init selected class on load (after original onload)
+window.addEventListener('load',()=>setTimeout(()=>{ // migrate old single-class data to its class if new storage empty
+  if(!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
+  switchClass(currentClass);},50));
+</script>
+<div id="individualPrint"></div>
+<div id="updBar" style="display:none;position:fixed;bottom:14px;left:14px;right:14px;background:#15803d;color:#fff;padding:12px;border-radius:10px;z-index:9999;text-align:center;font-weight:700">
+નવું અપડેટ મળ્યું છે! <button onclick="location.reload()" style="padding:6px 14px;border:none;border-radius:6px;font-weight:700">હમણાં અપડેટ કરો</button></div>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{
+ r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{
+  if(w.state==='installed'&&navigator.serviceWorker.controller)document.getElementById('updBar').style.display='block';});});
+ setInterval(()=>r.update(),3600000);});}
+let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
+ const b=document.createElement('button');b.textContent='📱 એપ ઇન્સ્ટોલ કરો';
+ b.style.cssText='position:fixed;bottom:14px;right:14px;background:#1e3a8a;color:#fff;padding:11px 16px;border:none;border-radius:24px;font-weight:700;z-index:9998;box-shadow:0 3px 10px #0006';
+ b.onclick=async()=>{b.remove();deferred.prompt();};document.body.appendChild(b);});
+</script></body>
+</html>
