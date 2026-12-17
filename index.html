@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1e3a8a"><link rel="apple-touch-icon" href="icon-192.png"><title>પરિણામ પત્રક (પરિશિષ્ટ-ક) - પત્રક-B અને CTS Excel Import</title>
+<title>પરિણામ પત્રક (પરિશિષ્ટ-ક) - પત્રક-B અને CTS Excel Import</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -36,7 +36,7 @@ function reportHTML(st,idx){
   return `<div class="report"><h2>${val('schoolName')}</h2><div style="text-align:center">${val('talukaDist')}</div>
   <h3>વ્યક્તિગત પરિણામ પત્રક — શૈક્ષણિક વર્ષ ${val('acadYear')}</h3>
   <p><b>વિદ્યાર્થીનું નામ:</b> ${st.name||'-'} &nbsp; <b>ધોરણ:</b> ${val('stdClass')} &nbsp; <b>હાજરી નં.:</b> ${idx+1}<br>
-  <b>વ.પ. નંબર:</b> ${st.grNo||'-'} &nbsp; <b>જન્મ તારીખ:</b> ${st.dob||'-'} &nbsp; <b>હાજરી:</b> સત્ર-1 ${c.d1}, સત્ર-2 ${c.d2} (${c.attPct}%)</p>
+  <b>વ.પ. નંબર:</b> ${st.grNo||'-'} &nbsp; <b>હાજરી:</b> સત્ર-1 ${c.d1}, સત્ર-2 ${c.d2} (${c.attPct}%)</p>
   <table><tr><th>વિષય</th><th>સત્ર-1</th><th>સત્ર-2</th><th>કુલ</th><th>ગ્રેડ</th></tr>${rows}
   <tr><td>પત્રક-B વ્યક્તિત્વ વિકાસ</td><td colspan="2">—</td><td><b>${c.pbScore} / ${pbMax}</b></td><td><b>${c.pbGrade}</b></td></tr>
   <tr><td><b>કુલ ગુણ</b></td><td colspan="2"><b>${c.pct}%</b></td><td><b>${c.grandTotal} / ${c.maxGrand}</b></td><td><b>${c.avgGrade}</b></td></tr></table>
@@ -52,6 +52,9 @@ function printAllStudents(){const list=students.map((s,i)=>[s,i]).filter(([s])=>
 window.addEventListener('load',()=>setTimeout(()=>{ // migrate old single-class data to its class if new storage empty
   if(!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
   switchClass(currentClass);},50));
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){
+e.preventDefault();const inp=[...document.querySelectorAll('#tbodyPatrak input')];
+const i=inp.indexOf(e.target);if(inp[i+1]){inp[i+1].focus();inp[i+1].select&&inp[i+1].select();}}});
 </script>
 <style>
   :root {
@@ -461,7 +464,13 @@ body.print-individual @page{size:A4 portrait} .report{page-break-after:always;bo
     <h1>પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="tabs" style="padding:0; margin:0;">
+  <div class="panel-box no-print" style="background:#fffbeb;border-color:#f59e0b">
+<b>✏️ માર્ક્સ કેવી રીતે ભરવા?</b> ૧) ઉપરથી <b>ધોરણ</b> પસંદ કરો
+૨) વિદ્યાર્થીની હરોળમાં દરેક વિષય નીચે ખાના છે: <b>રચનાત્મક /૪૦, સત્રાંત /૪૦, સ્વ-અધ્યયન /૨૦</b>
+(પ્રથમ અને દ્વિતીય સત્ર અલગ) ૩) માર્ક્સ લખી <b>Enter/Tab</b> દબાવો, આગળના ખાનામાં જવાશે
+૪) કુલ-ગ્રેડ-ટકા <b>આપોઆપ</b> ગણાશે, સેવ પણ આપોઆપ ૫) છેલ્લે <b>પત્રક-B</b> અને <b>હાજરી</b> ભરો.
+<span id="cloudStatus" style="float:right;font-weight:700;color:#b45309">☁️ Firebase જોડાયેલ નથી</span></div>
+<div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-summary" onclick="switchTab('summary')">૨. ગ્રેડવાર સારાંશ</div>
   </div>
@@ -764,17 +773,16 @@ function renderHeader() {
     <th rowspan="3">હાજરી<br>નં.</th>
     <th rowspan="3">વિદ્યાર્થીનું નામ</th>
     <th rowspan="3">વ.પ.<br>નંબર</th>
-    <th rowspan="3">જન્મ તારીખ</th>
     <th rowspan="3">સત્ર-૧</th>
     <th rowspan="3">સત્ર-૨</th>
     <th rowspan="3">કુલ %</th>
   `;
   let r2 = '';
   let r3 = '';
-  let rMax = `<td></td><td></td><td></td><td></td><td></td><td></td><td></td>`;
-  let rColNum = `<td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td>`;
+  let rMax = `<td></td><td></td><td></td><td></td><td></td><td></td>`;
+  let rColNum = `<td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td>`;
 
-  let colCounter = 8;
+  let colCounter = 7;
 
   activeSubjects.forEach(s => {
     r1 += `<th colspan="8">${s.label}</th>`;
@@ -846,7 +854,6 @@ function renderTable() {
       <td class="num">${idx + 1}</td>
       <td><input type="text" class="name-inp" value="${st.name || ''}" placeholder="વિદ્યાર્થીનું નામ" onchange="updField(${idx},'name',this.value)"></td>
       <td><input type="text" class="num" style="width:45px;" value="${st.grNo || ''}" placeholder="GR" onchange="updField(${idx},'grNo',this.value)"></td>
-      <td><input type="text" class="num" style="width:74px;" value="${st.dob || ''}" placeholder="dd/mm/yyyy" onchange="updField(${idx},'dob',this.value)"></td>
       <td class="c-sem1"><input type="number" class="score-inp" value="${c.d1}" onchange="updField(${idx},'d1',this.value)"></td>
       <td class="c-sem2"><input type="number" class="score-inp" value="${c.d2}" onchange="updField(${idx},'d2',this.value)"></td>
       <td class="num">${c.attPct}</td>
@@ -979,118 +986,66 @@ function formatExcelDate(val) {
   return str;
 }
 
-function importCTSExcel(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const data = new Uint8Array(ev.target.result);
-      const wb = XLSX.read(data, { type: 'array' });
-      const sheetName = wb.SheetNames[0];
-      const ws = wb.Sheets[sheetName];
-      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
 
-      if (!rows || rows.length === 0) {
-        alert('Excel ફાઇલ ખાલી છે!');
-        return;
-      }
-
-      // Find header row dynamically
-      let headerIdx = -1;
-      let colName = -1, colGR = -1, colStd = -1, colDiv = -1, colDOB = -1;
-
-      for (let r = 0; r < Math.min(rows.length, 15); r++) {
-        const row = rows[r].map(c => String(c).toLowerCase().trim());
-        for (let c = 0; c < row.length; c++) {
-          const cell = row[c];
-          if (colName === -1 && (cell.includes('student name') || cell.includes('name') || cell.includes('વિદ્યાર્થીનું નામ') || cell.includes('વિદ્યાર્થી') || cell === 'નામ')) {
-            colName = c;
-          }
-          if (colGR === -1 && (cell.includes('gr') || cell.includes('general register') || cell.includes('વ.પ') || cell.includes('વ પ') || cell.includes('વયપત્રક') || cell.includes('રજી'))) {
-            colGR = c;
-          }
-          if (colStd === -1 && (cell.includes('std') || cell.includes('standard') || cell.includes('class') || cell.includes('ધોરણ'))) {
-            colStd = c;
-          }
-          if (colDiv === -1 && (cell.includes('div') || cell.includes('section') || cell.includes('વર્ગ'))) {
-            colDiv = c;
-          }
-          if (colDOB === -1 && (cell.includes('dob') || cell.includes('birth') || cell.includes('જન્મ'))) {
-            colDOB = c;
-          }
-        }
-        if (colName !== -1 || colGR !== -1) {
-          headerIdx = r;
-          break;
-        }
-      }
-
-      if (headerIdx === -1) {
-        alert('Excel ફાઇલમાં "Student Name / વિદ્યાર્થીનું નામ" અથવા "GR No / વ.પ. નંબર" ના કોલમ મળ્યા નથી.');
-        return;
-      }
-
-      const imported = [];
-      let detectedStd = '';
-      let detectedDiv = '';
-
-      for (let r = headerIdx + 1; r < rows.length; r++) {
-        const row = rows[r];
-        const rawName = colName !== -1 ? String(row[colName] || '').trim() : '';
-        const rawGR = colGR !== -1 ? String(row[colGR] || '').trim() : '';
-        if (!rawName && !rawGR) continue;
-
-        if (!detectedStd && colStd !== -1 && row[colStd]) {
-          detectedStd = String(row[colStd]).trim();
-        }
-        if (!detectedDiv && colDiv !== -1 && row[colDiv]) {
-          detectedDiv = String(row[colDiv]).trim();
-        }
-
-        const rawDOB = colDOB !== -1 ? formatExcelDate(row[colDOB]) : '';
-        imported.push({
-          name: rawName,
-          grNo: rawGR,
-          dob: rawDOB,
-          d1: '',
-          d2: '',
-          patrakB: '',
-          scores: {}
-        });
-      }
-
-      if (imported.length === 0) {
-        alert('કોઈ વિદ્યાર્થીનો ડેટા મળ્યો નથી.');
-        return;
-      }
-
-      // Auto-update Class/Standard if found in CTS Excel
-      if (detectedStd) {
-        const cleanStd = detectedStd.replace(/[^0-9]/g, '') || detectedStd;
-        document.getElementById('stdClass').value = detectedDiv ? `${cleanStd}-${detectedDiv}` : `ધોરણ-${detectedStd}`;
-        const numStd = Number(cleanStd);
-        if (numStd >= 6 && numStd <= 8) {
-          document.getElementById('stdPreset').value = 'std6_8';
-          activeSubjects = JSON.parse(JSON.stringify(PRESETS.std6_8));
-        } else if (numStd >= 3 && numStd <= 5) {
-          document.getElementById('stdPreset').value = 'std3_5';
-          activeSubjects = JSON.parse(JSON.stringify(PRESETS.std3_5));
-        } else if (numStd >= 1 && numStd <= 2) {
-          document.getElementById('stdPreset').value = 'std1_2';
-          activeSubjects = JSON.parse(JSON.stringify(PRESETS.std1_2));
-        }
-      }
-
-      students = imported;
-      renderTable();
-      alert(`CTS Excel માંથી કુલ ${imported.length} વિદ્યાર્થીઓની માહિતી સફળતાપૂર્વક ભરાઈ ગઈ છે!`);
-    } catch (err) {
-      alert('Excel ફાઇલ વાંચવામાં ભૂલ આવી: ' + err.message);
+function importCTSExcel(e){
+ const file=e.target.files[0]; if(!file)return;
+ const reader=new FileReader();
+ reader.onload=ev=>{ try{
+  const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+  const groups={}; let total=0;
+  wb.SheetNames.forEach(sn=>{
+   const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''});
+   let hi=-1,cols={};
+   for(let r=0;r<Math.min(rows.length,20);r++){
+    const row=rows[r].map(c=>String(c).toLowerCase().trim()); const f={};
+    row.forEach((cell,c)=>{
+      if(/student.*name|full name|વિદ્યાર્થી.*નામ/.test(cell)&&f.name===undefined)f.name=c;
+      if(/first name|પ્રથમ નામ/.test(cell))f.first=c;
+      if(/middle name|father|પિતા/.test(cell)&&!/student/.test(cell))f.middle=c;
+      if(/last name|surname|અટક/.test(cell))f.last=c;
+      if(/(^|[^a-z])gr([^a-z]|$)|general register|વ\.?પ\.?|વયપત્રક/.test(cell)&&f.gr===undefined)f.gr=c;
+      if(/std|standard|class|ધોરણ/.test(cell)&&f.std===undefined)f.std=c;
+    });
+    if((f.name!==undefined||f.first!==undefined)&&f.gr!==undefined){hi=r;cols=f;break;}
+    if(f.name!==undefined||f.first!==undefined){hi=r;cols=f;}
+   }
+   if(hi===-1)return;
+   const sheetStd=(sn.match(/[1-8]/)||[])[0];
+   for(let r=hi+1;r<rows.length;r++){
+    const row=rows[r];
+    let name=cols.name!==undefined?String(row[cols.name]||'').trim():'';
+    if(!name||name.split(/\s+/).length<2){
+      const parts=[cols.last,cols.first,cols.middle].filter(c=>c!==undefined).map(c=>String(row[c]||'').trim()).filter(Boolean);
+      if(parts.length>1)name=parts.join(' ');
     }
-    e.target.value = '';
-  };
-  reader.readAsArrayBuffer(file);
+    const gr=cols.gr!==undefined?String(row[cols.gr]||'').trim().replace(/\.0$/,''):'';
+    if(!name&&!gr)continue;
+    if(/^(name|student|total|કુલ)/i.test(name))continue;
+    let std=cols.std!==undefined?String(row[cols.std]||'').match(/[1-8]/):null;
+    std=std?Number(std[0]):(sheetStd?Number(sheetStd):currentClass);
+    (groups[std]=groups[std]||[]).push({name,grNo:gr,dob:'',d1:'',d2:'',patrakB:'',scores:{}});
+    total++;
+   }
+  });
+  if(!total){alert('Excel માં વિદ્યાર્થીનું નામ / વ.પ. નંબર મળ્યા નથી.');return;}
+  saveClass();
+  const summary=[];
+  Object.keys(groups).forEach(std=>{
+    let old=[]; try{old=JSON.parse(localStorage.getItem(classKey(std))||'{}').students||[]}catch(_){}
+    groups[std].forEach(st=>{const o=old.find(x=>x.grNo&&x.grNo===st.grNo);
+      if(o){st.scores=o.scores||{};st.d1=o.d1;st.d2=o.d2;st.patrakB=o.patrakB;}});
+    const preset=std>=6?'std6_8':std>=3?'std3_5':'std1_2';
+    const snap=snapshot(); snap.meta.stdClass=String(std); snap.meta.stdPreset=preset;
+    snap.activeSubjects=JSON.parse(JSON.stringify(PRESETS[preset])); snap.students=groups[std];
+    localStorage.setItem(classKey(std),JSON.stringify(snap));
+    if(window.cloudSaveClass)cloudSaveClass(std,snap);
+    summary.push('ધોરણ '+std+': '+groups[std].length);
+  });
+  switchClass(currentClass);
+  alert('અપલોડ થઈ ગયું! કુલ '+total+' વિદ્યાર્થીઓ\n'+summary.join('\n')+
+        '\n\nહવે ઉપરથી ધોરણ પસંદ કરો, તે ધોરણના જ વિદ્યાર્થીઓ દેખાશે.');
+ }catch(err){alert('Excel વાંચવામાં ભૂલ: '+err.message);} e.target.value=''; };
+ reader.readAsArrayBuffer(file);
 }
 
 function exportExcel() {
@@ -1100,7 +1055,6 @@ function exportExcel() {
       'હાજરી નં.': idx + 1,
       'વિદ્યાર્થીનું નામ': st.name,
       'વ.પ. નંબર': st.grNo,
-      'જન્મ તારીખ': st.dob,
       'સત્ર-૧ હાજર': c.d1,
       'સત્ર-૨ હાજર': c.d2,
       'કુલ હાજરી %': c.attPct
@@ -1274,7 +1228,7 @@ function reportHTML(st,idx){
   return `<div class="report"><h2>${val('schoolName')}</h2><div style="text-align:center">${val('talukaDist')}</div>
   <h3>વ્યક્તિગત પરિણામ પત્રક — શૈક્ષણિક વર્ષ ${val('acadYear')}</h3>
   <p><b>વિદ્યાર્થીનું નામ:</b> ${st.name||'-'} &nbsp; <b>ધોરણ:</b> ${val('stdClass')} &nbsp; <b>હાજરી નં.:</b> ${idx+1}<br>
-  <b>વ.પ. નંબર:</b> ${st.grNo||'-'} &nbsp; <b>જન્મ તારીખ:</b> ${st.dob||'-'} &nbsp; <b>હાજરી:</b> સત્ર-1 ${c.d1}, સત્ર-2 ${c.d2} (${c.attPct}%)</p>
+  <b>વ.પ. નંબર:</b> ${st.grNo||'-'} &nbsp; <b>હાજરી:</b> સત્ર-1 ${c.d1}, સત્ર-2 ${c.d2} (${c.attPct}%)</p>
   <table><tr><th>વિષય</th><th>સત્ર-1</th><th>સત્ર-2</th><th>કુલ</th><th>ગ્રેડ</th></tr>${rows}
   <tr><td>પત્રક-B વ્યક્તિત્વ વિકાસ</td><td colspan="2">—</td><td><b>${c.pbScore} / ${pbMax}</b></td><td><b>${c.pbGrade}</b></td></tr>
   <tr><td><b>કુલ ગુણ</b></td><td colspan="2"><b>${c.pct}%</b></td><td><b>${c.grandTotal} / ${c.maxGrand}</b></td><td><b>${c.avgGrade}</b></td></tr></table>
@@ -1291,17 +1245,5 @@ window.addEventListener('load',()=>setTimeout(()=>{ // migrate old single-class 
   if(!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
   switchClass(currentClass);},50));
 </script>
-<div id="individualPrint"></div>
-<div id="updBar" style="display:none;position:fixed;bottom:14px;left:14px;right:14px;background:#15803d;color:#fff;padding:12px;border-radius:10px;z-index:9999;text-align:center;font-weight:700">
-નવું અપડેટ મળ્યું છે! <button onclick="location.reload()" style="padding:6px 14px;border:none;border-radius:6px;font-weight:700">હમણાં અપડેટ કરો</button></div>
-<script>
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{
- r.addEventListener('updatefound',()=>{const w=r.installing;w.addEventListener('statechange',()=>{
-  if(w.state==='installed'&&navigator.serviceWorker.controller)document.getElementById('updBar').style.display='block';});});
- setInterval(()=>r.update(),3600000);});}
-let deferred;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
- const b=document.createElement('button');b.textContent='📱 એપ ઇન્સ્ટોલ કરો';
- b.style.cssText='position:fixed;bottom:14px;right:14px;background:#1e3a8a;color:#fff;padding:11px 16px;border:none;border-radius:24px;font-weight:700;z-index:9998;box-shadow:0 3px 10px #0006';
- b.onclick=async()=>{b.remove();deferred.prompt();};document.body.appendChild(b);});
-</script></body>
+<div id="individualPrint"></div></body>
 </html>
