@@ -1812,12 +1812,31 @@ importCTSExcel = async function(e){
     groups[key].forEach(st=>{ const o=old.find(x=>(x.grNo&&st.grNo&&x.grNo===st.grNo)||x.name===st.name||(x.nameEn&&st.nameEn&&x.nameEn.toLowerCase()===st.nameEn.toLowerCase()));
       if(o){ st.scores=o.scores||{}; st.d1=o.d1; st.d2=o.d2; st.presentDays=o.presentDays||''; st.dob=st.dob||o.dob||''; st.patrakB=o.patrakB; st.hpc=o.hpc||{}; st.nipun=o.nipun||{}; } });
     const snap=snapshot();
+    snap.meta.manualOrder=oldMeta.manualOrder||'';
     snap.meta.nipunDates=oldMeta.nipunDates||'{}';
     snap.meta.stdClass=classLabel(std,sec); snap.meta.stdPreset=presetFor(std);
     Object.assign(snap.meta, schemeForStd(std));
     snap.currentStd=std; snap.currentSection=sec;
     snap.activeSubjects=JSON.parse(JSON.stringify(PRESETS[presetFor(std)]));
-    sortStudentArray(groups[key]);
+    if(String(oldMeta.manualOrder)==='1'){
+      // હાથે ગોઠવેલો ક્રમ CTS ફરી અપલોડ કર્યા પછી પણ એમ જ રાખો
+      const oldOrder=new Map();
+      old.forEach((x,i)=>{
+        if(x.grNo) oldOrder.set('gr'+x.grNo,i);
+        if(x.name) oldOrder.set('nm'+x.name,i);
+        if(x.nameEn) oldOrder.set('en'+String(x.nameEn).toLowerCase(),i);
+      });
+      const posOf=st=>{
+        if(st.grNo&&oldOrder.has('gr'+st.grNo)) return oldOrder.get('gr'+st.grNo);
+        if(oldOrder.has('nm'+st.name)) return oldOrder.get('nm'+st.name);
+        if(st.nameEn&&oldOrder.has('en'+String(st.nameEn).toLowerCase())) return oldOrder.get('en'+String(st.nameEn).toLowerCase());
+        return 9999;
+      };
+      groups[key]=groups[key].map((st,i)=>({st,i}))
+        .sort((a,b)=>(posOf(a.st)-posOf(b.st))||a.i-b.i).map(x=>x.st);
+    }else{
+      sortStudentArray(groups[key]);
+    }
     snap.students=groups[key];
     localStorage.setItem(classKey(key),JSON.stringify(snap));
     if(window.cloudSaveClass) cloudSaveClass(key,snap);
@@ -3957,6 +3976,207 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
 })();
 </script>
 
+
+<script>
+// ===== વિદ્યાર્થી ક્રમ બદલવો : ઉપર / નીચે / સીધો નંબર =====
+(function(){
+  function currentKey(){ return currentStd+'-'+currentSection; }
+  function flagKey(key){ return 'parinam_manual_order_'+key; }
+  function isManualOrderFor(key){
+    try{
+      var flag=localStorage.getItem(flagKey(key));
+      if(flag==='1') return true;
+      if(flag==='0') return false;
+      var saved=JSON.parse(localStorage.getItem(classKey(key))||'null');
+      return !!(saved&&saved.meta&&String(saved.meta.manualOrder)==='1');
+    }catch(e){ return false; }
+  }
+  var manualOrderActive=isManualOrderFor(currentKey());
+  function setManualOrder(key,value){
+    try{ localStorage.setItem(flagKey(key),value?'1':'0'); }catch(e){}
+    if(key===currentKey()) manualOrderActive=!!value;
+  }
+
+  // હાથે ગોઠવેલો ક્રમ હોય તો આપોઆપ A-Z ન થઈ જાય
+  var _sortStudentArray=sortStudentArray;
+  sortStudentArray=function(arr){
+    if(manualOrderActive&&arr===students) return arr;
+    return _sortStudentArray(arr);
+  };
+  var _snapshotOrder=snapshot;
+  snapshot=function(){
+    var s=_snapshotOrder();
+    s.meta=s.meta||{};
+    s.meta.manualOrder=isManualOrderFor(currentKey())?'1':'';
+    return s;
+  };
+  function targetKeyOf(c){
+    if(typeof c==='number') return c+'-'+currentSection;
+    if(typeof c==='string'&&c.indexOf('-')>-1) return c;
+    if(c!==undefined&&c!==null&&String(c)!=='') return Number(c)+'-'+currentSection;
+    return currentKey();
+  }
+  var _switchClassOrder=switchClass;
+  switchClass=function(c){
+    manualOrderActive=isManualOrderFor(targetKeyOf(c));
+    _switchClassOrder(c);
+    manualOrderActive=isManualOrderFor(currentKey());
+  };
+  var _sortNamesNowOrder=sortNamesNow;
+  sortNamesNow=function(){
+    setManualOrder(currentKey(),false);
+    _sortNamesNowOrder();
+    saveClass();
+    if(window.cloudSaveClass){
+      cloudSaveClass(currentKey(),snapshot()).catch(function(){});
+    }
+    if(overlay.style.display==='flex') renderOrderList();
+  };
+
+  var css=document.createElement('style');
+  css.textContent=`
+  #orderOverlay{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10002;display:none;align-items:center;justify-content:center;padding:14px}
+  #orderBox{background:#fff;border-radius:18px;padding:18px;max-width:620px;width:100%;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+  #orderBox h2{margin:0 0 4px;color:#14532d}
+  #orderList{overflow-y:auto;margin-top:10px;border:1px solid #e2e8f0;border-radius:12px}
+  .order-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid #eef2f7;background:#fff}
+  .order-row:last-child{border-bottom:none}
+  .order-row.moved{background:#dcfce7}
+  .order-num{flex:none;width:36px;height:36px;line-height:36px;text-align:center;border-radius:50%;background:#e0e7ff;font-weight:900}
+  .order-name{flex:1;min-width:0}
+  .order-name b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .order-name span{font-size:.82rem;color:#64748b;font-weight:700}
+  .order-btn{flex:none;padding:8px 10px;border-radius:9px;border:1.5px solid #bbf7d0;background:#f0fdf4;font-family:inherit;font-weight:800;cursor:pointer}
+  .order-btn:disabled{opacity:.35;cursor:default}
+  .order-pos{flex:none;width:58px;padding:8px 6px;border:1.5px solid #cbd5e1;border-radius:9px;font-family:inherit;font-weight:800;text-align:center}
+  @media(max-width:560px){.order-name span{display:none}.order-btn{padding:8px 7px}.order-pos{width:48px}}`;
+  document.head.appendChild(css);
+
+  var overlay=document.createElement('div');
+  overlay.id='orderOverlay';
+  overlay.innerHTML=
+    '<div id="orderBox">'+
+    '<h2>↕️ વિદ્યાર્થી ક્રમ બદલો</h2>'+
+    '<div id="orderClassInfo" style="font-weight:800;color:#475569"></div>'+
+    '<div style="margin-top:6px;color:#475569;font-weight:600">જે વિદ્યાર્થીને ખસેડવો હોય એની સામે <b>↑ ઉપર</b> કે <b>↓ નીચે</b> દબાવો. '+
+    'દૂર મૂકવો હોય તો ખાનામાં નવો ક્રમ નંબર લખીને <b>મૂકો</b> દબાવો. ક્રમ તરત સેવ થઈ જશે અને હાજરી નંબર પણ બદલાઈ જશે.</div>'+
+    '<div id="orderList"></div>'+
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">'+
+    '<button class="btn btn-success" style="flex:1" onclick="closeOrderPanel()">✓ થઈ ગયું, બંધ કરો</button>'+
+    '<button class="btn" onclick="sortNamesNow()">🔤 ફરી નામ A-Z કરો</button>'+
+    '</div></div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) closeOrderPanel(); });
+
+  function esc(s){
+    return String(s===null||s===undefined?'':s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+  function namedEntries(){
+    return students.map(function(st,i){ return {st:st,i:i}; })
+      .filter(function(x){ return String(x.st.name||'').trim(); });
+  }
+  var lastMoved=null;
+  function renderOrderList(){
+    document.getElementById('orderClassInfo').textContent=
+      classLabel(currentStd,currentSection)+' • '+namedEntries().length+' વિદ્યાર્થી'+
+      (manualOrderActive?' • હાથે ગોઠવેલો ક્રમ':' • નામ A-Z ક્રમ');
+    var named=namedEntries();
+    var list=document.getElementById('orderList');
+    if(!named.length){
+      list.innerHTML='<div style="padding:16px;font-weight:700;color:#64748b">પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</div>';
+      return;
+    }
+    list.innerHTML=named.map(function(x,pos){
+      return '<div class="order-row'+(x.st===lastMoved?' moved':'')+'">'+
+        '<div class="order-num">'+(pos+1)+'</div>'+
+        '<div class="order-name"><b>'+esc(x.st.name)+'</b>'+
+        '<span>'+(x.st.grNo?'વ.પ.નં. '+esc(x.st.grNo):'')+'</span></div>'+
+        '<button class="order-btn" '+(pos===0?'disabled':'')+
+          ' onclick="moveStudentOrder('+pos+',-1)">↑ ઉપર</button>'+
+        '<button class="order-btn" '+(pos===named.length-1?'disabled':'')+
+          ' onclick="moveStudentOrder('+pos+',1)">↓ નીચે</button>'+
+        '<input class="order-pos" type="number" min="1" max="'+named.length+'" value="'+(pos+1)+
+          '" id="orderPos'+pos+'" aria-label="નવો ક્રમ નંબર">'+
+        '<button class="order-btn" onclick="setStudentOrder('+pos+')">મૂકો</button>'+
+        '</div>';
+    }).join('');
+  }
+  function applyNamedOrder(named){
+    var positions=namedEntries().map(function(x){ return x.i; });
+    positions.forEach(function(idx,pos){ students[idx]=named[pos].st; });
+  }
+  function afterOrderChange(movedStudent){
+    lastMoved=movedStudent||null;
+    setManualOrder(currentKey(),true);
+    if(typeof entryStudentIdx!=='undefined'){
+      var selected=students[entryStudentIdx];
+      // પસંદ કરેલો વિદ્યાર્થી ખસ્યો હોય તો એન્ટ્રી ફોર્મ એની સાથે રહે
+      if(afterOrderChange._selected){
+        var ni=students.indexOf(afterOrderChange._selected);
+        if(ni>-1) entryStudentIdx=ni;
+      }
+      afterOrderChange._selected=null;
+    }
+    saveClass();
+    if(window.cloudSaveClass){
+      cloudSaveClass(currentKey(),snapshot()).catch(function(){});
+    }
+    renderTable();
+    var ev=document.getElementById('view-entry');
+    if(ev&&!ev.classList.contains('hidden')&&typeof renderEntry==='function') renderEntry();
+    renderOrderList();
+  }
+  function rememberSelected(){
+    afterOrderChange._selected=
+      (typeof entryStudentIdx!=='undefined')?students[entryStudentIdx]:null;
+  }
+  window.moveStudentOrder=function(pos,dir){
+    var named=namedEntries();
+    var target=pos+dir;
+    if(pos<0||pos>=named.length||target<0||target>=named.length) return;
+    rememberSelected();
+    var moved=named[pos].st;
+    var tmp=named[pos]; named[pos]=named[target]; named[target]=tmp;
+    applyNamedOrder(named);
+    afterOrderChange(moved);
+  };
+  window.setStudentOrder=function(pos){
+    var named=namedEntries();
+    var input=document.getElementById('orderPos'+pos);
+    var target=parseInt(input?input.value:'',10)-1;
+    if(isNaN(target)||target<0||target>=named.length){
+      alert('ક્રમ નંબર 1 થી '+named.length+' વચ્ચે લખો.');
+      renderOrderList();
+      return;
+    }
+    if(target===pos) return;
+    rememberSelected();
+    var moved=named.splice(pos,1)[0];
+    named.splice(target,0,moved);
+    applyNamedOrder(named);
+    afterOrderChange(moved.st);
+  };
+  window.openOrderPanel=function(){
+    lastMoved=null;
+    renderOrderList();
+    overlay.style.display='flex';
+  };
+  window.closeOrderPanel=function(){
+    overlay.style.display='none';
+  };
+
+  var sortBtn=document.querySelector('button[onclick="sortNamesNow()"]');
+  if(sortBtn&&sortBtn.parentNode){
+    var b=document.createElement('button');
+    b.className='btn btn-primary';
+    b.textContent='↕️ વિદ્યાર્થી ક્રમ બદલો';
+    b.onclick=function(){ window.openOrderPanel(); };
+    sortBtn.parentNode.insertBefore(b,sortBtn.nextSibling);
+  }
+})();
+</script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
