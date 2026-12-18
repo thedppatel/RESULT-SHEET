@@ -593,7 +593,7 @@ table.nipun-table .total-inp{width:50px!important}
 </header>
 
 <div class="class-bar no-print"><b>👩‍🏫 તમારું ધોરણ પસંદ કરો:</b><button class="cls-btn" data-cls="1" onclick="switchClass(1)">ધોરણ 1</button><button class="cls-btn" data-cls="2" onclick="switchClass(2)">ધોરણ 2</button><button class="cls-btn" data-cls="3" onclick="switchClass(3)">ધોરણ 3</button><button class="cls-btn" data-cls="4" onclick="switchClass(4)">ધોરણ 4</button><button class="cls-btn" data-cls="5" onclick="switchClass(5)">ધોરણ 5</button><button class="cls-btn" data-cls="6" onclick="switchClass(6)">ધોરણ 6</button><button class="cls-btn" data-cls="7" onclick="switchClass(7)">ધોરણ 7</button><button class="cls-btn" data-cls="8" onclick="switchClass(8)">ધોરણ 8</button><span style="font-size:.82rem">દરેક ધોરણનો ડેટા અલગ સેવ થશે</span></div><div class="toolbar">
-  <label class="btn btn-success" style="margin:0;">
+  <label class="btn btn-success" id="ctsUploadBtn" style="margin:0;display:none">
     📥 CTS Excel અપલોડ કરો — પૂરું નામ (.xlsx/.xls/.csv)
     <input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importCTSExcel(event)" hidden>
   </label>
@@ -613,7 +613,6 @@ table.nipun-table .total-inp{width:50px!important}
   <button class="btn btn-primary" onclick="printTarij()">🖨️ તારીજ પત્રક પ્રિન્ટ / PDF</button>
   <button class="btn btn-success" onclick="printHpcAll()">🌈 HPC કાર્ડ પ્રિન્ટ</button>
   <button class="btn btn-success" onclick="switchTab('nipun')">🎯 નિપુણ ગુજરાત સ્થિતિ</button>
-  <button class="btn btn-danger" onclick="clearAll()">બધો ડેટા સાફ કરો</button>
 </div>
 
 <div class="panel-box teacher-info-box">
@@ -1191,6 +1190,10 @@ function formatExcelDate(val) {
 
 
 function importCTSExcel(e){
+ if(!['admin','principal'].includes(document.body.dataset.role||'')){
+   alert('વિદ્યાર્થીઓની માહિતીનું Excel ફક્ત આચાર્ય જ અપલોડ કરી શકે.');
+   e.target.value=''; return;
+ }
  const file=e.target.files[0]; if(!file)return;
  if(typeof selectedAcadYear==='function'&&selectedAcadYear()!==currentAcadYear()){
    if(!confirm('તમે શૈક્ષણિક વર્ષ '+selectedAcadYear()+' પસંદ કરેલું છે. CTS નો ડેટા એ જ વર્ષમાં જશે. આગળ વધવું છે?')){
@@ -1390,14 +1393,6 @@ function loadSampleData() {
     }}
   ];
   renderTable();
-}
-
-function clearAll() {
-  var yr=(typeof selectedAcadYear==='function'?selectedAcadYear():'');
-  if (confirm('શૈક્ષણિક વર્ષ '+yr+' ના આ વર્ગના તમામ વિદ્યાર્થીઓનો ડેટા સાફ કરવો છે? બીજા વર્ષનો ડેટા એમ જ રહેશે.')) {
-    students = [];
-    renderTable();
-  }
 }
 
 window.onload = () => {
@@ -3567,6 +3562,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   var teachersUpdatedAt=0;
   var schools=[];
   var schoolsUpdatedAt=0;
+  var schoolsCloudLoaded=false;
   var editingSchoolId='';
   var session=null;
   var pendingEmail='';
@@ -3777,6 +3773,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     }
   }
   window.applyRemoteSchools=function(remote){
+    schoolsCloudLoaded=true;
     var items=[],remoteAt=0;
     if(Array.isArray(remote)){ items=remote; }
     else if(remote&&typeof remote==='object'){
@@ -3884,6 +3881,25 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }
   function makeSession(email,pin,chosenSchoolId){
     if(ADMIN_EMAILS.indexOf(email)>-1){
+      var home=homeRecord();
+      var adminPin=home?String(home.pin||''):'';
+      if(adminPin){
+        if(!pin) return {needPin:true,school:{name:'એડમિન'}};
+        if(String(pin)!==adminPin)
+          return {needPin:true,school:{name:'એડમિન'},error:'PIN ખોટો છે. સાચો એડમિન PIN નાખો.'};
+      }else{
+        if(!pin) return {needPin:true,school:{name:'એડમિન'},
+          error:'તમારો નવો એડમિન PIN બનાવો: ઓછામાં ઓછો ૪ અંકનો PIN નાખીને ફરી લોગિન દબાવો. પછી દર વખતે ઈમેલ + આ PIN જોઈશે.'};
+        if(String(pin).length<4)
+          return {needPin:true,school:{name:'એડમિન'},error:'PIN ઓછામાં ઓછો ૪ અંકનો રાખો.'};
+        if(!schoolsCloudLoaded&&window.cloudSaveSchools)
+          return {needPin:true,school:{name:'એડમિન'},error:'ડેટા લોડ થાય છે… થોડી વાર પછી ફરી લોગિન દબાવો.'};
+        var rec=home||defaultHomeRecord();
+        rec.pin=String(pin); rec.updatedAt=Date.now();
+        if(home) schools=schools.map(function(s){return s.id==='home'?rec:s;});
+        else schools.push(rec);
+        saveSchools();
+      }
       return {email:email,name:'એડમિન',role:'admin',schoolId:'home',
         schoolName:homeSchoolName(),classes:[]};
     }
@@ -3986,7 +4002,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       return false;
     }
     if(s.needPin){
-      pendingEmail=email;
+      pendingEmail=email; pendingPin=pin;
       if(pinInp){ pinInp.style.display='block'; if(!silent) pinInp.focus(); }
       err.textContent=s.error||('તમે '+(s.school?s.school.name:'શાળા')+' ના આચાર્ય છો. તમારો PIN નાખો.');
       return false;
@@ -4050,13 +4066,19 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }
   function applyAccess(){
     var allowed=allowedClasses();
+    document.body.dataset.role=session?session.role:'';
+    var ctsBtn=document.getElementById('ctsUploadBtn');
+    if(ctsBtn) ctsBtn.style.display=
+      (session&&(session.role==='admin'||session.role==='principal'))?'':'none';
     teacherBtn.style.display=(session&&(session.role==='admin'||session.role==='principal'))?'':'none';
     schoolBtn.style.display=(session&&session.role==='admin')?'':'none';
     logoutBtn.style.display=session?'':'none';
     if(!session){ loginInfo.textContent=''; return; }
     if(session.role==='admin'){
-      loginInfo.textContent='👑 '+session.email+' (એડમિન)'+
-        (session.schoolId&&session.schoolId!=='home'?' • 🏫 '+session.schoolName:'');
+      loginInfo.textContent='👑 '+session.email+
+        (session.schoolId&&session.schoolId!=='home'
+          ?' (એડમિન) • 🏫 '+session.schoolName
+          :' (એડમિન + મારી શાળાના આચાર્ય)');
     }else if(session.role==='principal'){
       loginInfo.textContent='🏫 '+session.schoolName+' • આચાર્ય'+
         (session.expiry?' • સબસ્ક્રિપ્શન '+fmtDateIN(session.expiry)+' સુધી':'');
@@ -4236,6 +4258,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     document.getElementById('schPin').value=genPin();
     document.getElementById('schExpiry').value=plusYearISO(todayISO());
     document.getElementById('schStatus').value='active';
+    document.getElementById('schPinLabel').firstChild.textContent='સિક્રેટ PIN';
     document.getElementById('schFormTitle').textContent='નવી શાળા ઉમેરો';
     document.getElementById('schSaveBtn').textContent='+ શાળા ઉમેરો';
     document.getElementById('schCancelBtn').style.display='none';
@@ -4299,7 +4322,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       rows+='<tr style="background:#f0fdfa"><td>'+n+'</td><td>'+escHtml(home.dise||'-')+'</td>'+
         '<td><button class="school-open" title="શાળા ખોલવા ક્લિક કરો" onclick="openSchoolById(\'home\')">'+escHtml(home.name)+'</button>'+
         '<br><small style="color:#0f766e;font-weight:800">મારી શાળા</small></td>'+
-        '<td>-</td><td>'+escHtml(ADMIN_EMAILS.join(', '))+'</td>'+
+        '<td><span class="pin-chip">'+escHtml(home.pin||'PIN બનાવવાનો બાકી')+'</span></td><td>'+escHtml(ADMIN_EMAILS.join(', '))+'</td>'+
         '<td>'+escHtml(home.crc||'-')+'</td><td>'+escHtml(home.taluka||'-')+'</td>'+
         '<td>'+escHtml(home.district||'-')+'</td><td>'+escHtml(home.mobile||'-')+'</td>'+
         '<td><span class="st-pill st-active">Active</span></td><td><b>કાયમી</b></td>'+
@@ -4356,7 +4379,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
         return s.id!=='home'&&String(s.dise||'')===dise;
       })){ alert('આ DISE કોડ બીજી શાળા માટે નોંધાયેલ છે.'); return; }
       var oldHome=homeRecord();
-      var homeRec={id:'home',dise:dise,name:name,principalEmail:'',pin:'',
+      var homeRec={id:'home',dise:dise,name:name,principalEmail:'',pin:(pin.length>=4?pin:((oldHome&&oldHome.pin)||'')),
         village:v('schVillage'),taluka:v('schTaluka'),district:v('schDistrict'),
         payCenter:v('schPayCenter'),crc:v('schCrc'),
         mobile:v('schMobile').replace(/\D/g,''),
@@ -4431,10 +4454,14 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     set('schMobile',s.mobile); set('schExpiry',s.expiry);
     document.getElementById('schStatus').value=s.status==='paused'?'paused':'active';
     var isHome=id==='home';
-    ['schEmailLabel','schPinLabel','schPinBtn','schExpiryLabel','schStatusLabel']
+    ['schEmailLabel','schExpiryLabel','schStatusLabel']
       .forEach(function(fid){
         document.getElementById(fid).style.display=isHome?'none':'';
       });
+    document.getElementById('schPinLabel').style.display='';
+    document.getElementById('schPinBtn').style.display='';
+    document.getElementById('schPinLabel').firstChild.textContent=
+      isHome?'મારો એડમિન PIN':'સિક્રેટ PIN';
     document.getElementById('schRenewBtn').style.display=isHome?'none':'';
     document.getElementById('schFormTitle').textContent=
       isHome?'મારી શાળાની માહિતી':'શાળામાં ફેરફાર: '+s.name;
@@ -4494,7 +4521,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     if(s.id==='home'){
       return '🏫 '+s.name+'\n'+
         'પરિણામ પત્રક વેબ એપ: '+location.href.split('#')[0]+'\n\n'+
-        'એડમિન લોગિન ઈમેલ: '+ADMIN_EMAILS.join(', ')+'\n'+
+        'એડમિન લોગિન ઈમેલ: '+ADMIN_EMAILS.join(', ')+' + તમારો બનાવેલો PIN\n'+
         'સબસ્ક્રિપ્શન: કાયમી';
     }
     return '🏫 '+s.name+'\n'+
