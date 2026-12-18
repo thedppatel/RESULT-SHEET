@@ -1,0 +1,26 @@
+{
+  "name": "પરિણામ પત્રક - RESULT SHEET",
+  "short_name": "પરિણામ પત્રક",
+  "description": "ધોરણવાર પરિણામ પત્રક, વ્યક્તિગત માર્કશીટ અને તારીજ પત્રક",
+  "lang": "gu",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1e3a8a",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
