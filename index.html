@@ -4,6 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>પરિણામ પત્રક | RESULT SHEET</title>
+<style id="loginGateStyle">
+  body{visibility:hidden!important}
+  #loginOverlay{visibility:visible!important}
+  html.logged-in body{visibility:visible!important}
+</style>
 <meta name="theme-color" content="#1e3a8a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3444,7 +3449,8 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
 
   try{ teachers=JSON.parse(localStorage.getItem('parinam_teachers_v1')||'[]'); }catch(e){ teachers=[]; }
   teachersUpdatedAt=Number(localStorage.getItem('parinam_teachers_updated')||0);
-  try{ session=JSON.parse(localStorage.getItem('parinam_login_v1')||'null'); }catch(e){ session=null; }
+  session=null;
+  localStorage.removeItem('parinam_login_v1'); // દર વખતે ઈમેલ ફરજિયાત
 
   var css=document.createElement('style');
   css.textContent=`
@@ -3607,7 +3613,6 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     var fresh=makeSession(session.email);
     if(!fresh){ doLogout(); return; }
     session=fresh;
-    localStorage.setItem('parinam_login_v1',JSON.stringify(session));
     applyAccess();
   }
   function tryLogin(email,silent){
@@ -3625,9 +3630,9 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     }
     pendingEmail='';
     session=s;
-    localStorage.setItem('parinam_login_v1',JSON.stringify(session));
     err.textContent='';
     loginOverlay.style.display='none';
+    document.documentElement.classList.add('logged-in');
     applyAccess();
     return true;
   }
@@ -3636,6 +3641,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   };
   window.doLogout=function(){
     session=null;
+    document.documentElement.classList.remove('logged-in');
     localStorage.removeItem('parinam_login_v1');
     document.getElementById('loginEmail').value='';
     document.getElementById('loginError').textContent='';
@@ -3852,20 +3858,14 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     doIndividualPrint(pages);
   };
 
-  // શરૂઆતમાં લોગિન ચકાસો
-  if(session&&session.email){
-    var fresh=makeSession(session.email);
-    if(fresh){ session=fresh; }
-    // શિક્ષક યાદી હજુ Firebase માંથી આવી ન હોય તો જૂનું સેશન ચાલુ રાખો
-    loginOverlay.style.display='none';
-    applyAccess();
-  }else{
-    loginOverlay.style.display='flex';
-    setTimeout(function(){
-      var inp=document.getElementById('loginEmail');
-      if(inp) inp.focus();
-    },300);
-  }
+  // દર વખતે એપ ખુલે ત્યારે ઈમેલ ફરજિયાત
+  document.documentElement.classList.remove('logged-in');
+  loginOverlay.style.display='flex';
+  applyAccess();
+  setTimeout(function(){
+    var inp=document.getElementById('loginEmail');
+    if(inp) inp.focus();
+  },300);
 })();
 </script>
 
