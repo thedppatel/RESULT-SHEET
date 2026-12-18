@@ -416,7 +416,7 @@
 .class-bar b{margin-right:4px}
 .perm-field{display:none!important}
 .teacher-info-box{padding:10px 14px}
-.teacher-meta{grid-template-columns:repeat(3,minmax(180px,1fr))!important}
+.teacher-meta{grid-template-columns:repeat(2,minmax(180px,1fr))!important}
 @media(max-width:700px){.teacher-meta{grid-template-columns:1fr!important}}
 .class-settings{grid-column:1/-1}
 .class-settings summary{cursor:pointer;font-weight:800;color:#1e3a8a;padding:4px 0}
@@ -618,7 +618,7 @@ table.nipun-table .total-inp{width:50px!important}
 <div class="panel-box teacher-info-box">
   <div class="school-meta teacher-meta">
     <div class="field-group"><label>પરિણામ તારીખ</label><input type="text" id="resultDate" value="1/5/2027" oninput="recalcAll()"></div>
-    <div class="field-group"><label>વર્ગ શિક્ષકનું નામ</label><input type="text" id="classTeacher" value="" oninput="recalcAll()"></div>
+    <input type="hidden" id="classTeacher" value="">
     <div class="field-group"><label>કુલ કામકાજના દિવસ</label><input type="number" id="workDaysTotal" value="230" oninput="recalcAll()"></div>
   </div>
   <!-- કાયમી શાળા માહિતી Admin Control Panel માંથી આવે છે; અહીં શિક્ષકને દેખાતી નથી -->
@@ -657,7 +657,7 @@ table.nipun-table .total-inp{width:50px!important}
     <tbody id="tbodyPatrak"></tbody>
   </table>
   <div class="print-footer-signs">
-    <div>વર્ગ શિક્ષકની સહી</div>
+    <div>વર્ગ શિક્ષકનું નામ: <span class="class-teacher-name"></span><br><br>વર્ગ શિક્ષકની સહી</div>
     <div>પરીક્ષા કન્વીનરની સહી</div>
     <div>આચાર્યશ્રીની સહી અને સિક્કો</div>
   </div>
@@ -2005,7 +2005,7 @@ function printTarij(){
   '<div><b>જીલ્લો:</b> '+(valSafe('district')||'')+'</div>'+
   '<div><b>પે.સેન્ટર:</b> '+(valSafe('payCenter')||'')+'</div>'+
   '<div><b>પરિણામ તારીખ:</b> '+valSafe('resultDate')+'</div>'+
-  '<div><b>વર્ગ શિક્ષકની નામ:</b> '+(valSafe('classTeacher')||'')+'</div>'+
+  '<div><b>વર્ગ શિક્ષકનું નામ:</b> '+(getClassTeacherName()||'')+'</div>'+
   '<div><b>સી.આર.સી.:</b> '+(valSafe('crc')||'')+'</div></div>'+
   '<table><tr><th rowspan="2">જાતિ</th><th colspan="3">રજી.સંખ્યા</th><th colspan="15">મેળવેલ એકંદર ગુણ</th><th rowspan="2">નોંધ</th></tr>'+
   '<tr><th>Male</th><th>Female</th><th>Total</th>'+
@@ -2102,7 +2102,7 @@ printTarij = function(){
   const info=[['શાળાનું નામ',valSafe('schoolName')],['ગામ',valSafe('village')],
     ['તાલુકો',valSafe('talukaDist')],['જીલ્લો',valSafe('district')],
     ['પે.સેન્ટર',valSafe('payCenter')],['પરિણામ તારીખ',valSafe('resultDate')],
-    ['વર્ગ શિક્ષકનું નામ',valSafe('classTeacher')],['સી.આર.સી.',valSafe('crc')]];
+    ['વર્ગ શિક્ષકનું નામ',getClassTeacherName()],['સી.આર.સી.',valSafe('crc')]];
   const html='<div class="report tarij fancy">'+
   fancyHead('પરિણામ પત્રક','પરિશિષ્ટ-ક &nbsp;•&nbsp; ધોરણ-'+classLabel(currentStd,currentSection))+
   '<div class="info-grid tarij-info">'+info.map(x=>'<div><span>'+x[0]+'</span><b>'+(x[1]||'-')+'</b></div>').join('')+'</div>'+
@@ -5176,6 +5176,27 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     },800);
   });
 })();
-</script></script></body>
+</script></script>
+<script>
+// ===== વર્ગ શિક્ષક: શિક્ષકોની યાદીમાંથી ઓટોમેટિક =====
+window.getClassTeacherName=function(){
+  try{
+    var list=JSON.parse(localStorage.getItem('parinam_teachers_v1')||'[]');
+    var sid=window.__schoolId||'home';
+    var t=list.find(function(x){return Number(x.std)===Number(currentStd)&&String(x.sec||'A')===String(currentSection||'A')&&String(x.schoolId||'home')===String(sid);})
+      || list.find(function(x){return Number(x.std)===Number(currentStd)&&String(x.sec||'A')===String(currentSection||'A');});
+    return t?(t.name||''):'';
+  }catch(e){return '';}
+};
+window.syncClassTeacher=function(){
+  var el=document.getElementById('classTeacher');
+  if(el) el.value=window.getClassTeacherName();
+  document.querySelectorAll('.class-teacher-name').forEach(function(n){n.textContent=window.getClassTeacherName();});
+};
+document.addEventListener('click',function(){setTimeout(window.syncClassTeacher,50);},true);
+setInterval(window.syncClassTeacher,1000);
+window.addEventListener('load',window.syncClassTeacher);
+</script>
+</body>
 
 </html>
