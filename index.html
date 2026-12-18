@@ -551,6 +551,10 @@ table.nipun-table .total-inp{width:50px!important}
 .entry-row .nm{font-weight:800}.entry-row .gr{color:#64748b;font-size:.85rem}
 .entry-row input{width:100%;padding:12px;border:1.5px solid #94a3b8;border-radius:10px;text-align:center;font-size:1.25rem;font-weight:900;box-sizing:border-box}
 @media(max-width:700px){.entry-sem{grid-template-columns:1fr}.entry-row{grid-template-columns:42px 1fr 104px}.entry-tools label{flex:1 1 42%}.entry-tools select,.entry-tools input{width:100%;box-sizing:border-box}}
+
+.entry-part-btns{display:flex;gap:7px;flex-wrap:wrap}
+.entry-part-btn{border:2px solid #16a34a;background:#fff;color:#14532d;border-radius:20px;padding:8px 13px;font-weight:800;cursor:pointer;font-family:inherit}
+.entry-part-btn.active{background:#16a34a;color:#fff}
 </style>
 </head>
 <body>
@@ -578,6 +582,8 @@ table.nipun-table .total-inp{width:50px!important}
   <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
   <button class="btn btn-success" style="font-size:1rem;padding:10px 16px" onclick="switchTab('entry')">✏️ માર્ક્સ એન્ટ્રી ફોર્મ ખોલો</button>
   <button class="btn" onclick="sortNamesNow()">🔤 નામ A-Z ગોઠવો</button>
+  <button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="saveNow(true)">💾 ડેટા સેવ કરો</button>
+  <span id="saveStatus" style="font-weight:800;color:#14532d"></span>
   <button class="btn" onclick="loadSampleData()">નમૂના ડેટા ભરો</button>
   <button class="btn" onclick="exportExcel()">Excel (.xlsx) ડાઉનલોડ</button>
   <button class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
@@ -689,6 +695,7 @@ table.nipun-table .total-inp{width:50px!important}
     <div class="entry-modes">
       <button class="entry-mode-btn" id="entryModeStudent" onclick="setEntryMode('student')">👤 વિદ્યાર્થીવાર</button>
       <button class="entry-mode-btn" id="entryModeSubject" onclick="setEntryMode('subject')">📚 વિષયવાર</button>
+      <button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="saveNow(true)">💾 સેવ કરો</button>
     </div>
   </div>
   <div id="entryBody"></div>
@@ -2669,15 +2676,16 @@ loadNipunMeta();
 // ===== માર્ક્સ એન્ટ્રી ફોર્મ =====
 let entryMode='student', entryStudentIdx=0, entrySubjectKey='', entryPart='t1';
 const ENTRY_PARTS=[
-  {key:'f1',label:'પ્રથમ સત્ર : રચનાત્મક',short:'રચનાત્મક'},
-  {key:'t1',label:'પ્રથમ સત્ર : સત્રાંત',short:'સત્રાંત'},
-  {key:'s1',label:'પ્રથમ સત્ર : સ્વ-અધ્યયન',short:'સ્વ-અધ્યયન'},
-  {key:'f2',label:'દ્વિતીય સત્ર : રચનાત્મક',short:'રચનાત્મક'},
-  {key:'t2',label:'દ્વિતીય સત્ર : સત્રાંત',short:'સત્રાંત'},
-  {key:'s2',label:'દ્વિતીય સત્ર : સ્વ-અધ્યયન',short:'સ્વ-અધ્યયન'},
+  {key:'f1',label:'પ્રથમ સત્ર : રચનાત્મક મૂલ્યાંકન',short:'રચનાત્મક'},
+  {key:'t1',label:'પ્રથમ સત્ર : સત્રાંત મૂલ્યાંકન',short:'સત્રાંત'},
+  {key:'s1',label:'પ્રથમ સત્ર : સ્વ-અધ્યયન કાર્ય',short:'સ્વ-અધ્યયન'},
+  {key:'f2',label:'દ્વિતીય સત્ર : રચનાત્મક મૂલ્યાંકન',short:'રચનાત્મક'},
+  {key:'t2',label:'દ્વિતીય સત્ર : સત્રાંત મૂલ્યાંકન',short:'સત્રાંત'},
+  {key:'s2',label:'દ્વિતીય સત્ર : સ્વ-અધ્યયન કાર્ય',short:'સ્વ-અધ્યયન'},
   {key:'patrakB',label:'પત્રક-B (વ્યક્તિત્વ વિકાસ)',short:'પત્રક-B'},
   {key:'d1',label:'પ્રથમ સત્ર હાજર દિવસ',short:'હાજર દિવસ'},
-  {key:'d2',label:'દ્વિતીય સત્ર હાજર દિવસ',short:'હાજર દિવસ'}
+  {key:'d2',label:'દ્વિતીય સત્ર હાજર દિવસ',short:'હાજર દિવસ'},
+  {key:'presentDays',label:'કુલ હાજર દિવસ',short:'કુલ હાજર'}
 ];
 function entryEsc(v){ return typeof hpcEsc==='function'?hpcEsc(v):String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function entryNamed(){ return students.map((st,i)=>({st,i})).filter(x=>String(x.st.name||'').trim()); }
@@ -2687,10 +2695,11 @@ function entryPartMax(part){
   if(part[0]==='t') return sc.t;
   if(part[0]==='s') return sc.s;
   if(part==='patrakB') return Number(valSafe('patrakBMax'))||400;
+  if(part==='presentDays') return Number(valSafe('workDaysTotal'))||230;
   return Number(valSafe('totalWorkDays'))||120;
 }
 function entryValue(st,subKey,part){
-  if(['patrakB','d1','d2'].includes(part)) return st[part]??'';
+  if(['patrakB','d1','d2','presentDays'].includes(part)) return st[part]??'';
   return (st.scores&&st.scores[subKey]&&st.scores[subKey][part]!==undefined)?st.scores[subKey][part]:'';
 }
 function entryStudentComplete(st){
@@ -2747,6 +2756,7 @@ function renderEntryStudent(){
     +'<label>જન્મ તારીખ<input value="'+entryEsc(st.dob||'')+'" placeholder="DD/MM/YYYY" onchange="updEntryField(\'dob\',this.value)"></label>'
     +'<label>પ્રથમ સત્ર હાજર દિવસ<input type="number" min="0" value="'+entryEsc(st.d1??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'d1\',this.value)"></label>'
     +'<label>દ્વિતીય સત્ર હાજર દિવસ<input type="number" min="0" value="'+entryEsc(st.d2??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'d2\',this.value)"></label>'
+    +'<label>કુલ હાજર દિવસ (સીધા ભરવા હોય તો)<input type="number" min="0" value="'+entryEsc(st.presentDays??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'presentDays\',this.value)"></label>'
     +'<label>પત્રક-B ગુણ / '+(Number(valSafe('patrakBMax'))||400)+'<input type="number" min="0" max="'+(Number(valSafe('patrakBMax'))||400)+'" value="'+entryEsc(st.patrakB??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'patrakB\',this.value)"></label>'
     +'</div>';
   const calc=calcStudent(st);
@@ -2755,7 +2765,7 @@ function renderEntryStudent(){
     html+='<div class="entry-subject"><h3><span>'+entryEsc(s.label)+'</span><span class="entry-total" id="entryTotal'+si+'">કુલ '+sub.subTotal+' / '+sc.year+' • '+entryEsc(sub.grade)+'</span></h3><div class="entry-sem">';
     [1,2].forEach(sem=>{
       html+='<div class="entry-sem-box"><h4>'+(sem===1?'પ્રથમ સત્ર':'દ્વિતીય સત્ર')+'</h4><div class="entry-marks">';
-      [['f','રચનાત્મક',sc.f],['t','સત્રાંત',sc.t],['s','સ્વ-અધ્યયન',sc.s]].forEach(([pre,label,mx])=>{
+      [['f','રચનાત્મક મૂલ્યાંકન',sc.f],['t','સત્રાંત મૂલ્યાંકન',sc.t],['s','સ્વ-અધ્યયન કાર્ય',sc.s]].forEach(([pre,label,mx])=>{
         const part=pre+sem;
         html+='<label>'+label+' / '+mx+'<input type="number" min="0" max="'+mx+'" inputmode="numeric" value="'+entryEsc(entryValue(st,s.key,part))+'" onkeydown="entryEnter(event)" onchange="updEntryScore('+si+',\''+s.key+'\',\''+part+'\',this)"></label>';
       });
@@ -2777,7 +2787,7 @@ function updateEntrySummary(){
 }
 function updEntryField(field,val,rerender){
   const st=students[entryStudentIdx]; if(!st) return;
-  if(['d1','d2','patrakB'].includes(field)){
+  if(['d1','d2','presentDays','patrakB'].includes(field)){
     let v=val===''?'':Number(val);
     const mx=entryPartMax(field);
     if(v!==''&&v>mx){ alert('આ ખાનામાં વધુમાં વધુ '+mx+' ભરી શકાય.'); v=mx; }
@@ -2805,13 +2815,13 @@ function updEntryScore(subjectIdx,subKey,part,el){
 function renderEntrySubject(){
   const body=document.getElementById('entryBody');
   const named=entryNamed();
-  const isExtra=['patrakB','d1','d2'].includes(entryPart);
+  const isExtra=['patrakB','d1','d2','presentDays'].includes(entryPart);
   const filled=named.filter(x=>entryValue(x.st,entrySubjectKey,entryPart)!==''&&entryValue(x.st,entrySubjectKey,entryPart)!==null).length;
   let html='<div class="entry-tools">'
     +'<label>વિષય<select '+(isExtra?'disabled':'')+' onchange="entrySubjectKey=this.value;renderEntry()">'
     +activeSubjects.map(s=>'<option value="'+entryEsc(s.key)+'"'+(s.key===entrySubjectKey?' selected':'')+'>'+entryEsc(s.label)+'</option>').join('')+'</select></label>'
-    +'<label>કયા ગુણ ભરવા છે?<select onchange="entryPart=this.value;renderEntry()">'
-    +ENTRY_PARTS.map(p=>'<option value="'+p.key+'"'+(p.key===entryPart?' selected':'')+'>'+p.label+' / '+entryPartMax(p.key)+'</option>').join('')+'</select></label>'
+    +'<div style="flex:1 1 100%"><div style="font-size:.82rem;font-weight:800;color:#334155;margin-bottom:6px">કયા ગુણ ભરવા છે? (બટન પસંદ કરો)</div><div class="entry-part-btns">'
+    +ENTRY_PARTS.map(p=>'<button class="entry-part-btn'+(p.key===entryPart?' active':'')+'" onclick="entryPart=\''+p.key+'\';renderEntry()">'+p.label+' / '+entryPartMax(p.key)+'</button>').join('')+'</div></div>'
     +'<span class="entry-progress">ભરાયા: '+filled+' / '+named.length+'</span>'
     +'<span class="entry-progress">'+entryProgressText()+'</span></div>';
   if(!named.length){ body.innerHTML=html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p>'; return; }
@@ -2831,7 +2841,7 @@ function updEntrySubjectValue(idx,el){
   const mx=entryPartMax(entryPart);
   if(v!==''&&v>mx){ alert('આ ખાનામાં વધુમાં વધુ '+mx+' ભરી શકાય.'); v=mx; el.value=mx; }
   if(v!==''&&v<0){ v=0; el.value=0; }
-  if(['patrakB','d1','d2'].includes(entryPart)) st[entryPart]=v;
+  if(['patrakB','d1','d2','presentDays'].includes(entryPart)) st[entryPart]=v;
   else{
     if(!st.scores) st.scores={};
     if(!st.scores[entrySubjectKey]) st.scores[entrySubjectKey]={};
@@ -3119,27 +3129,224 @@ setTimeout(function(){
 },500);
 </script>
 
+
+<script>
+// ===== સેવ: બટન, સ્થિતિ, આપોઆપ સેવ =====
+const _snapshotSave=snapshot;
+snapshot=function(){
+  const s=_snapshotSave();
+  s.updatedAt=Date.now();
+  return s;
+};
+function filledMarksCount(){
+  let n=0;
+  students.forEach(st=>{
+    if(!String(st.name||'').trim()) return;
+    activeSubjects.forEach(s=>{
+      const m=(st.scores&&st.scores[s.key])||{};
+      ['f1','t1','s1','f2','t2','s2'].forEach(part=>{
+        if(m[part]!==''&&m[part]!==undefined&&m[part]!==null) n++;
+      });
+    });
+    if(st.patrakB!==''&&st.patrakB!==undefined&&st.patrakB!==null) n++;
+  });
+  return n;
+}
+function updateSaveStatus(extra){
+  const el=document.getElementById('saveStatus');
+  if(!el) return;
+  const time=new Date().toLocaleTimeString('gu-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const named=students.filter(s=>String(s.name||'').trim()).length;
+  el.textContent='✓ સેવ થયું '+time+' • '+named+' વિદ્યાર્થી'+(extra?' • '+extra:'');
+}
+const _saveClassStatus=saveClass;
+saveClass=function(){
+  _saveClassStatus();
+  updateSaveStatus();
+};
+async function saveNow(manual){
+  saveClass();
+  let verified=0;
+  try{
+    const saved=JSON.parse(localStorage.getItem(classKey(currentStd+'-'+currentSection))||'{}');
+    verified=(saved.students||[]).filter(s=>String(s.name||'').trim()).length;
+  }catch(e){}
+  let cloudMsg='આ બ્રાઉઝરમાં સેવ થયું';
+  if(window.cloudSaveClass){
+    try{
+      await cloudSaveClass(currentStd+'-'+currentSection,snapshot());
+      cloudMsg='બ્રાઉઝર + Firebase બંનેમાં સેવ થયું';
+    }catch(e){
+      cloudMsg='બ્રાઉઝરમાં સેવ થયું, Firebase માં ભૂલ આવી';
+    }
+  }
+  updateSaveStatus(cloudMsg);
+  if(manual){
+    alert('💾 સેવ થઈ ગયું!\n\n'
+      +classLabel(currentStd,currentSection)+'\n'
+      +'વિદ્યાર્થીઓ: '+verified+'\n'
+      +'ભરાયેલી ગુણ એન્ટ્રી: '+filledMarksCount()+'\n'
+      +cloudMsg+'\n\n'
+      +'હવે પેજ બંધ કરીને ફરી ખોલશો તો પણ નામ અને ગુણ એમ જ રહેશે.');
+  }
+}
+window.addEventListener('beforeunload',function(){ try{saveClass();}catch(e){} });
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='hidden'){ try{saveClass();}catch(e){} }
+});
+setInterval(function(){ try{saveClass();}catch(e){} },30000);
+</script>
+
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
+// ===== Firebase Realtime Database : બધા ડિવાઇસમાં એક જ ડેટા, live sync =====
 (function(){
- var st=document.getElementById('cloudStatus');
- if(!window.FIREBASE_CONFIG||FIREBASE_CONFIG.apiKey.indexOf('અહીં')>-1)return;
- firebase.initializeApp(FIREBASE_CONFIG);
- var db=firebase.firestore(), timer;
- window.cloudSaveClass=function(std,snap){
-   return db.collection('classes').doc('std'+std).set(Object.assign({},snap,{updatedAt:Date.now()}))
-   .then(function(){st.textContent='☁️ Firebase માં સેવ થયું ✓';st.style.color='#15803d';})
-   .catch(function(e){st.textContent='☁️ સેવ ભૂલ: '+e.code;});};
- document.addEventListener('change',function(){clearTimeout(timer);
-   timer=setTimeout(function(){cloudSaveClass(currentClass,snapshot());},2000);});
- db.collection('classes').get().then(function(qs){var n=0;
-   qs.forEach(function(d){localStorage.setItem(classKey(d.id.replace('std','')),JSON.stringify(d.data()));n++;});
-   st.textContent='☁️ Firebase જોડાયું ✓';st.style.color='#15803d';
-   if(n)switchClass(currentClass);
- }).catch(function(e){st.textContent='☁️ Firebase ભૂલ: '+e.code;});
+  var st=document.getElementById('cloudStatus');
+  function setStatus(msg,color){ if(st){st.textContent=msg; st.style.color=color;} }
+  if(!window.FIREBASE_CONFIG||!FIREBASE_CONFIG.databaseURL){
+    setStatus('☁️ Firebase ગોઠવાયેલું નથી','#b45309'); return;
+  }
+  var deviceId=localStorage.getItem('parinam_device_id');
+  if(!deviceId){
+    deviceId='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    localStorage.setItem('parinam_device_id',deviceId);
+  }
+  var app;
+  try{ app=firebase.initializeApp(FIREBASE_CONFIG); }
+  catch(e){ app=firebase.app(); }
+  var db=firebase.database();
+  var rootRef=db.ref('resultSheet/classes');
+  var lastSent={};       // key -> updatedAt (પોતાનો જ ડેટા પાછો આવે તો અવગણવા)
+  var pendingReload=false;
+  var lastInputAt=0;
+  document.addEventListener('input',function(){lastInputAt=Date.now();},true);
+  var firstLoad=true;
+
+  function namedCount(snap){
+    return ((snap&&snap.students)||[]).filter(function(s){return s&&String(s.name||'').trim();}).length;
+  }
+  function cleanForDb(snap){
+    // undefined કાઢી નાખો, નહીંતર Realtime Database ભૂલ આપે
+    return JSON.parse(JSON.stringify(snap||{}));
+  }
+  function normalizeFromDb(data){
+    if(!data||typeof data!=='object') return data;
+    ['students','activeSubjects'].forEach(function(k){
+      var v=data[k];
+      if(v&&!Array.isArray(v)&&typeof v==='object'){
+        data[k]=Object.keys(v).sort(function(a,b){return Number(a)-Number(b);})
+          .map(function(i){return v[i];});
+      }
+      if(!data[k]) data[k]=[];
+    });
+    (data.students||[]).forEach(function(s){
+      if(s&&!s.scores) s.scores={};
+    });
+    return data;
+  }
+  function localSnap(key){
+    try{ return JSON.parse(localStorage.getItem(classKey(key))||'null'); }
+    catch(e){ return null; }
+  }
+
+  window.cloudSaveClass=function(key,snap){
+    key=String(key);
+    var data=cleanForDb(snap);
+    // ખાલી વર્ગથી Firebase નો ભરેલો ડેટા ક્યારેય ભૂંસવો નહીં
+    if(namedCount(data)===0){
+      return Promise.resolve();
+    }
+    data.updatedAt=data.updatedAt||Date.now();
+    data.deviceId=deviceId;
+    lastSent[key]=data.updatedAt;
+    return rootRef.child(key).set(data)
+      .then(function(){
+        setStatus('🟢 Firebase Live સેવ થયું ✓ બધા ડિવાઇસમાં એક જ ડેટા','#15803d');
+      })
+      .catch(function(e){
+        setStatus('🔴 Firebase સેવ ભૂલ: '+(e.code||e.message)+' (Rules તપાસો)','#b91c1c');
+        throw e;
+      });
+  };
+
+  function reloadCurrentClass(){
+    var ae=document.activeElement;
+    var editing=ae&&['INPUT','SELECT','TEXTAREA'].indexOf(ae.tagName)>-1&&(Date.now()-lastInputAt<2000);
+    if(editing){
+      // શિક્ષક લખતા હોય ત્યારે ખલેલ ન પાડવી, થોડી વાર પછી લાગુ કરવું
+      if(!pendingReload){
+        pendingReload=true;
+        setTimeout(function(){ pendingReload=false; reloadCurrentClass(); },2500);
+      }
+      return;
+    }
+    var realSave=saveClass;
+    saveClass=function(){};   // જૂનો ડેટા નવા પર સેવ ન થઈ જાય
+    try{ switchClass(currentStd+'-'+currentSection); }
+    finally{ saveClass=realSave; }
+  }
+
+  // કોઈપણ ડિવાઇસમાં ફેરફાર થાય એટલે અહીં તરત જ આવે
+  rootRef.on('value',function(snap){
+    var remote=snap.val()||{};
+    var currentKey=currentStd+'-'+currentSection;
+    var needReload=false;
+
+    Object.keys(remote).forEach(function(key){
+      var cloud=normalizeFromDb(remote[key]);
+      if(!cloud) return;
+      if(cloud.deviceId===deviceId&&lastSent[key]===cloud.updatedAt) return; // પોતાનો ડેટા
+      var local=localSnap(key);
+      var cloudTime=cloud.updatedAt||0;
+      var localTime=(local&&local.updatedAt)||0;
+      var cloudNamed=namedCount(cloud), localNamed=namedCount(local);
+      if(cloudNamed>0&&(localNamed===0||cloudTime>localTime)){
+        localStorage.setItem(classKey(key),JSON.stringify(cloud));
+        if(key===currentKey) needReload=true;
+      }else if(localNamed>0&&(cloudNamed===0||localTime>cloudTime)){
+        cloudSaveClass(key,local).catch(function(){});
+      }
+    });
+
+    // આ ડિવાઇસમાં છે પણ Firebase માં નથી એવા વર્ગો ઉપર મોકલો (પહેલી વાર)
+    if(firstLoad){
+      firstLoad=false;
+      for(var i=0;i<localStorage.length;i++){
+        var lk=localStorage.key(i);
+        var m=lk&&lk.match(/^parinam_class_(.+)_v1$/);
+        if(!m) continue;
+        var key2=m[1];
+        if(!/^(103|[1-8])-[A-D]$/.test(key2)) continue;
+        if(remote[key2]) continue;
+        var local2=localSnap(key2);
+        if(namedCount(local2)>0) cloudSaveClass(key2,local2).catch(function(){});
+      }
+    }
+
+    if(needReload) reloadCurrentClass();
+  },function(e){
+    setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+(e.code||e.message)+' (Rules તપાસો)','#b91c1c');
+  });
+
+  db.ref('.info/connected').on('value',function(s){
+    if(s.val()===true){
+      setStatus('🟢 Firebase Live જોડાયેલું ✓ બધા ડિવાઇસમાં એક જ ડેટા','#15803d');
+    }else{
+      setStatus('🔴 ઇન્ટરનેટ નથી — ડેટા આ ડિવાઇસમાં સેવ છે, ઇન્ટરનેટ આવતાં Firebase માં જશે','#b91c1c');
+    }
+  });
+
+  // દરેક ફેરફાર પછી તરત Firebase માં મોકલો
+  var timer;
+  document.addEventListener('change',function(){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      cloudSaveClass(currentStd+'-'+currentSection,snapshot()).catch(function(){});
+    },800);
+  });
 })();
-</script></body>
+</script></script></body>
 
 </html>
