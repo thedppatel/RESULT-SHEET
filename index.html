@@ -574,27 +574,6 @@ table.nipun-table .total-inp{width:50px!important}
 .entry-part-btn{border:2px solid #16a34a;background:#fff;color:#14532d;border-radius:20px;padding:8px 13px;font-weight:800;cursor:pointer;font-family:inherit}
 .entry-part-btn.active{background:#16a34a;color:#fff}
 </style>
-<style id="hpcFitPrint">
-@media print{
- .hpc-card:not(.nipun-report){padding:6px 10px!important;zoom:.96}
- .hpc-card:not(.nipun-report) .hpc-print-head{padding-bottom:3px;margin-bottom:4px;line-height:1.25}
- .hpc-card:not(.nipun-report) .hpc-print-head h2{font-size:15pt;margin:0}
- .hpc-card:not(.nipun-report) .info-grid{grid-template-columns:repeat(5,1fr);gap:5px;padding:5px 8px 2px}
- .hpc-card:not(.nipun-report) .info-wide{grid-column:span 5}
- .hpc-card:not(.nipun-report) .info-grid>div{padding:3px 8px;border-radius:6px}
- .hpc-card:not(.nipun-report) .info-grid span{display:inline;font-size:8.5pt;margin-right:5px}
- .hpc-card:not(.nipun-report) .info-grid b{font-size:10.5pt}
- .hpc-card:not(.nipun-report) .info-wide b{font-size:13.5pt}
- .hpc-card:not(.nipun-report) .hpc-legend{margin:3px 0 0;font-size:9pt}
- .hpc-card:not(.nipun-report) table{font-size:8.8pt!important;margin-top:3px!important;line-height:1.25}
- .hpc-card:not(.nipun-report) th,.hpc-card:not(.nipun-report) td{padding:1.6px 4px!important}
- .hpc-card:not(.nipun-report) .hpc-sym{font-size:12pt}
- .hpc-card:not(.nipun-report) .hpc-lvl{font-size:12pt}
- .hpc-card:not(.nipun-report) .hpc-print-notes{gap:4px 10px;margin-top:5px;font-size:8.8pt}
- .hpc-card:not(.nipun-report) .hpc-print-notes div{padding:3px 7px;min-height:24px}
- .hpc-card:not(.nipun-report) .sign-row{padding:20px 14px 6px}
-}
-</style>
 </head>
 <body>
 
@@ -609,6 +588,7 @@ table.nipun-table .total-inp{width:50px!important}
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
     <div class="tab" id="tab-summary" onclick="switchTab('summary')">૩. ગ્રેડવાર સારાંશ</div>
     <div class="tab" id="tab-hpc" onclick="switchTab('hpc')">🌈 ૪. HPC કાર્ડ (બાલવાટિકા/ધો.૧-૨)</div>
+    <div class="tab" id="tab-patrakb" onclick="switchTab('patrakb')">🌟 ૬. પત્રક-B (ધો.૩-૮)</div>
     <div class="tab" id="tab-nipun" onclick="switchTab('nipun')">🎯 ૫. નિપુણ ગુજરાત (બાલવાટિકા/ધો.૧-૫)</div>
   </div>
 </header>
@@ -1500,7 +1480,7 @@ window.addEventListener('load',()=>setTimeout(()=>{ // migrate old single-class 
   if(selectedAcadYear()===BASE_ACAD_YEAR&&!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
   switchClass(currentClass);},50));
 </script>
-<div id="individualPrint"></div><script>
+<div class="card hidden" id="view-patrakb"><div id="patrakBBody"></div></div><div id="individualPrint"></div><script>
 // ===== સુધારા: વર્ગ અ/બ, બાલવાટિકા, CTS કોલમ, તારીજ, માર્કશીટ =====
 let currentStd = Number(localStorage.getItem('parinam_current_std') || localStorage.getItem('parinam_current_class') || 6);
 if(![103,1,2,3,4,5,6,7,8].includes(currentStd)) currentStd = 6;
@@ -5217,6 +5197,71 @@ window.syncClassTeacher=function(){
 document.addEventListener('click',function(){setTimeout(window.syncClassTeacher,50);},true);
 setInterval(window.syncClassTeacher,1000);
 window.addEventListener('load',window.syncClassTeacher);
+</script>
+
+<script>
+// ===== પત્રક-B : ધો.3-5 = 200 (વિધાન દીઠ 5), ધો.6-8 = 400 (વિધાન દીઠ 10) =====
+var PB35={areas:[["ક્ષેત્ર-1 : વ્યક્તિગત અને સામાજિક ગુણો", 0, 8], ["ક્ષેત્ર-2 : વિદ્યાર્થી અભિગમ", 8, 14], ["ક્ષેત્ર-3 : સાહિત્ય", 14, 18], ["ક્ષેત્ર-3 : સંગીત અને કલા", 18, 22], ["ક્ષેત્ર-3 : શા.શિ. અને યોગ", 22, 27], ["ક્ષેત્ર-3 : સાંસ્કૃતિક", 27, 32], ["ક્ષેત્ર-4 : સહશૈક્ષણિક", 32, 37], ["ક્ષેત્ર-4 : કાર્યાનુભવ", 37, 40]],items:["શાળામાં નિયમિત આવે છે.", "પ્રાર્થના સંમેલનમાં નિમિત સામેલ થાય છે.", "શાળાની સ્વચ્છતા જાળવે છે.", "બીજા વિદ્યાર્થીને મદદરૂ૫ થાય છે.", "સોંપેલું કાર્ય સારી રીતે કરે છે.", "કોઈ ૫ણ કાર્ય કરવામાં તત્પરતા દાખવે છે.", "નવીન બાબત ઉત્સાહપૂર્વક શીખે છે.", "દરેક કાર્યમાં સમયનું પાલન કરે છે.", "શિક્ષકે સોંપેલ કાર્ય રસપૂર્વક કરે છે.", "શાળા મિલકતની જાળવણી રાખે છે", "શિક્ષક્ને માનપૂર્વક બોલાવે છે.", "વ્યક્તિગતસ્વચ્છતા અને સુઘડતા જાળવે છે.", "૫ર્યાવરણની સમતૂલા જાળવવામાં ઉ૫યોગી થાય છે.", "સ્વયંશિસ્ત જાળવે છે.", "ઈતર વાચન", "ભાષાશુદ્ધિ સાથેનું મરોડદાર અક્ષર લેખન", "મૌલિક વાર્તાકથન, વક્તવ્ય", "સર્જનાત્મક લેખન", "ગાન વાદન (અધિનય, બાળગીત વગેરે )", "ચિત્રકલા", "કાગળકામટી.એલ.એમ. નિર્માણમાં સહયોગ", "માટીકામબાગકામશાળા સુશોભન", "યૌગિક ક્રિયાઓ  ઉત્સાહપૂર્વક કરે છે.", "સરળ આસનો યોગ્ય સ્થિતિમાં કરે છે.", "સાંઘિક રમતો કૌશલ્યપૂર્વક રમે છે.", "ખેલકૂદ અને જિમ્નાસ્ટિક ગતિમય અને લયબદ્ધ રીતે કરે છે.", "પ્રતિનય, રીલે અને બિમાર વ્યક્તિઓને મદદરૂપ થાય છે.", "ઉત્સવ ઉજવણી", "વિશેષદિન ઉજવણી", "નાટ્યનૃત્યવેશભૂષાઅભિનય", "વડીલો,અશક્તો કે બિમાર વ્યક્તિઓને મદદરૂપ થાય છે.", "વિશિષ્ટ કૌશલ્યની અભિવ્યક્તિ", "વિવિધ આલ્બમ", "પ્રશ્નમંચ (કિવઝ)માં ભાગીદારી", "મૂલ્ય  શિક્ષણની પ્રવૃત્તિમાં ભાગીદારી", "વિવિધ સ્પર્ધાઓ", "સંગ્રહ પ્રવુત્તિ", "ઈકો ક્લબની પ્રવૃત્તિમાં સહભાગિતા", "પ્રવાસ  ૫ર્યટન  મુલાકાત", "હસ્તલેખિત અંકો બનાવવી તેના પ્રદર્શનમાં ભાગીદારી"]};
+var PB68={areas:[["ક્ષેત્ર-1 : વ્યક્તિગત અને સામાજિક ગુણો", 0, 5], ["ક્ષેત્ર-2 : વિદ્યાર્થી વલણો", 5, 10], ["ક્ષેત્ર-3 : સાહિત્ય", 10, 13], ["ક્ષેત્ર-3 : સંગીત અને કલા", 13, 17], ["ક્ષેત્ર-3 : શા.શિ. અને યોગ", 17, 21], ["ક્ષેત્ર-3 : સાંસ્કૃતિક શિક્ષણ અને યોગ", 21, 23], ["ક્ષેત્ર-4 : સહશૈક્ષણિક પ્રવૃત્તિઓ", 23, 26], ["ક્ષેત્ર-4 : કાર્યાનુભવ", 26, 29], ["ક્ષેત્ર-5 : ભારતીય જ્ઞાન પ્રણાલી", 29, 40]],items:["પ્રાર્થના સંમેલનમાં નિમિત સામેલ થાય છે.", "શાળાની સ્વચ્છતા જાળવે છે.", "બીજા વિદ્યાર્થીને મદદરૂ૫ થાય છે.", "સોંપેલું કાર્ય સારી રીતે કરે છે.", "કોઇપણ કાર્ય કરવામાં તત્પરતા દાખવે છે.", "શિક્ષણ પ્રત્યે હકારાત્મક વલણ ધરાવે છે.", "શાળા મિલકતની જાળવણી રાખે છે.", "સહાધ્યાયી પ્રત્યે સહયોગ દાખવે છે .", "વ્યક્તિગત સ્વચ્છતા અને સુઘડતા જાળવે છે.", "પર્યાવરણની સમતુલા જાળવવામાં ઉપયોગી થાય છે", "ઇતર વાંચન", "ભાષાશુદ્ધિ સાથેનું મરોડદાર અક્ષરલેખન", "મૌલિક વાર્તાકથન, વક્તવ્ય", "ગાન/વાદન (અભિનય,બાળગીત વગેરે", "નાટ્ય નૃ ત્ય વેશભૂષા અ ભિનય", "ચિત્રમાં રેખાંકન સ્પસ્ટ અને સુંદર કરે છે .", "ચિત્રમાં રંગ પુરણી સારી કરે છે .", "યૌગિક ક્રિયાઓ ઉત્સાહપૂર્વક કરે છે", "સરળ આસનો યોગ્ય સ્થિતિમાં કરે છે", "સાંઘિક રમતો કૌશલ્યપૂર્વક રમે છે", "ખેલકૂદ અને જિમ્નાસ્ટિક ગતિમેળ અને લયબદ્ધ રીતે કરે છે.", "ઉત્સવ ઉજવણી", "વિશેષ દિન ઉજવણી", "પ્રશ્નમંચ, ક્વિઝ માં ભાગીદારી", "મૂલ્યશિક્ષણની પ્રવૃત્તિમાં ભાગીદારી", "વિવિધ સ્પર્ધાઓ", "ઇકો ક્લબની પ્રવૃત્તિમાં સહભાગિતા", "પ્રવાસ પર્યટન મુલાકાત", "માટીકામ/બાગકામ/શાળા સુશોભન", "કાગળકામ/ટી.એલ.એમ. નિર્માણમાં સહયોગ", "અભ્યાસ સામગ્રીમાંથી ભારતીય સાંસ્કૃતિક વારસાની સમજ મીળવે છે", "શ્લોક કંઠસ્થ કરે છે અને સમૂહ ગાન કરે છે", "અભ્યાસ સામગ્રીને સંવાદ કે નાટક સ્વરૂપે રજૂ કરે છે", "અભ્યાસ સામગ્રી વિષયક ચિંતન અને તર્ક કરે છે", "સામગ્રીમાં રહેલા ભાવને ઓળખે છે અને શાબ્દિકઅશાબ્દિક રીતે રજૂ કરે છે", "અભ્યાસ સામગ્રી આધારિત વિવિધ પ્રવ્રુત્તિમાં ભાગ લે છે", "અભ્યાસ સામગ્રી સમાવિષ્ટ મૂલ્યો અને સિદ્ધાંતોને પોતાના જીવન સાથે સાંકળે છે", "ભારતીય સંસ્કૃતિ અને જ્ઞાન પ્રણાલી ના મૂલ્યો અને સિદ્ધાંતો વિશે સંવાદ અને ચર્ચામાં ભાગ લે છે", "અભ્યાસ સામગ્રી આધારિત વિવિધ સ્પર્ધાઓમાંભાગ લે છે.", "વિવિધ શબ્દોના અર્થ સાંસ્કૃતિક સંદર્ભ સહિત ઓળખે/જાણે છે."]};
+var pbSem=1,pbIdx=0;
+function pbPer(){return Number(currentStd)>=6?10:5;}
+function pbMax(){return 40*pbPer();}
+function pbSet(){return Number(currentStd)>=6?PB68:PB35;}
+function applyPbMax(){var e=document.getElementById('patrakBMax');if(e)e.value=pbMax();}
+function pbData(st){if(!st.patrakBDetail)st.patrakBDetail={s1:{},s2:{}};return st.patrakBDetail;}
+function pbTotal(st,sem){var d=pbData(st)['s'+sem]||{},t=0,n=0;for(var i=0;i<40;i++){if(d[i]!==undefined&&d[i]!==''){t+=Number(d[i])||0;n++;}}return{total:t,filled:n};}
+function pbSync(st){var a=pbTotal(st,1),b=pbTotal(st,2);if(a.filled||b.filled){st.patrakB=Math.round((a.total+b.total)/((a.filled&&b.filled)?2:1));}}
+function pbEsc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function renderPatrakB(){
+ applyPbMax();
+ var el=document.getElementById('patrakBBody');if(!el)return;
+ if(![3,4,5,6,7,8].includes(Number(currentStd))){el.innerHTML='<div class="hpc-banner">🌟 <b>પત્રક-B</b> ધોરણ 3 થી 8 માટે છે. હાલમાં <b>'+classLabel(currentStd,currentSection)+'</b> પસંદ કરેલું છે.</div>';return;}
+ var set=pbSet(),per=pbPer(),mx=pbMax();
+ var list=students.map(function(st,i){return[st,i];}).filter(function(x){return x[0].name&&x[0].name.trim();});
+ if(pbIdx>=students.length)pbIdx=0;
+ var over=list.filter(function(x){return Number(x[0].patrakB)>mx;}).length;
+ var h='<div class="hpc-banner">🌟 <b>પત્રક-B : વ્યક્તિત્વ વિકાસ</b> — '+classLabel(currentStd,currentSection)+' માટે '+(Number(currentStd)>=6?'ધોરણ 6 થી 8':'ધોરણ 3 થી 5')+' ના 40 વિધાનો. દરેક વિધાનના <b>'+per+' ગુણ</b>, સત્રના કુલ <b>'+mx+'</b>. બંને સત્રની <b>સરેરાશ ('+mx+' માંથી)</b> પરિણામ પત્રક અને માર્કશીટમાં ઓટોમેટિક જશે.</div>';
+ if(over)h+='<div class="hpc-banner" style="background:#fef2f2;border-color:#fecaca">⚠️ '+over+' વિદ્યાર્થીના પત્રક-B ગુણ '+mx+' કરતા વધારે ભરેલા છે (જૂની 400 વાળી એન્ટ્રી). એ વિદ્યાર્થીના 40 વિધાન અહીં ભરશો એટલે સાચા થઈ જશે.</div>';
+ h+='<div class="hpc-tools no-print"><button class="btn '+(pbSem===1?'btn-success':'btn-dark')+'" onclick="pbSem=1;renderPatrakB()">સત્ર-1</button><button class="btn '+(pbSem===2?'btn-success':'btn-dark')+'" onclick="pbSem=2;renderPatrakB()">સત્ર-2</button>';
+ h+='<label><b>બધા વિદ્યાર્થીને બધા વિધાનમાં:</b> <input type="number" id="pbFillAll" min="0" max="'+per+'" style="width:60px;padding:7px"> ગુણ</label><button class="btn btn-dark" onclick="pbFillAllNow()">ભરી દો</button>';
+ h+='<button class="btn btn-success" onclick="printPatrakBClass()">🖨️ આખા વર્ગનું પત્રક-B પ્રિન્ટ</button></div>';
+ if(!list.length){el.innerHTML=h+'<p>આ વર્ગમાં વિદ્યાર્થી નથી.</p>';return;}
+ h+='<table class="patrak-table"><thead><tr><th>હાજરી નં.</th><th>વિદ્યાર્થીનું નામ</th>'+set.areas.map(function(a){return '<th>'+pbEsc(a[0])+'<br>('+(a[2]-a[1])*per+')</th>';}).join('')+'<th>સત્ર-'+pbSem+' કુલ<br>(' +mx+')</th><th>સરેરાશ<br>(' +mx+')</th><th class="no-print"></th></tr></thead><tbody>';
+ list.forEach(function(x){var st=x[0],i=x[1],d=pbData(st)['s'+pbSem]||{};
+  h+='<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:600">'+pbEsc(st.name)+'</td>';
+  set.areas.forEach(function(a){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;h+='<td>'+t+'</td>';});
+  h+='<td><b>'+pbTotal(st,pbSem).total+'</b></td><td><b>'+(st.patrakB===''||st.patrakB==null?'-':st.patrakB)+'</b></td><td class="no-print"><button class="btn btn-sm btn-dark" onclick="pbIdx='+i+';renderPatrakB();document.getElementById(\'pbDetail\').scrollIntoView()">40 વિધાન ભરો</button></td></tr>';});
+ h+='</tbody></table>';
+ var st=students[pbIdx];
+ if(st&&st.name){var d2=pbData(st)['s'+pbSem];
+  h+='<div id="pbDetail" style="margin-top:14px"><h3>'+pbEsc(st.name)+' — સત્ર-'+pbSem+' ના 40 વિધાનો (દરેક '+per+' ગુણ)</h3>';
+  set.areas.forEach(function(a){h+='<h4 style="color:#1e3a8a;margin:10px 0 4px">'+pbEsc(a[0])+'</h4>';
+   for(var k=a[1];k<a[2];k++){h+='<div style="display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #e2e8f0"><span style="flex:1">'+(k+1)+'. '+pbEsc(set.items[k])+'</span><input type="number" min="0" max="'+per+'" style="width:64px;padding:6px;text-align:center" value="'+(d2[k]==null?'':d2[k])+'" onchange="pbUpd('+pbIdx+','+k+',this.value)"></div>';}});
+  h+='<p><b>સત્ર-'+pbSem+' કુલ: '+pbTotal(st,pbSem).total+' / '+mx+'</b> &nbsp;•&nbsp; <b>બંને સત્રની સરેરાશ: '+(st.patrakB==null?'-':st.patrakB)+' / '+mx+'</b></p></div>';}
+ el.innerHTML=h;
+}
+function pbUpd(i,k,v){var st=students[i],d=pbData(st)['s'+pbSem];if(v==='')delete d[k];else d[k]=Math.max(0,Math.min(pbPer(),Number(v)||0));pbSync(st);saveClass();renderPatrakB();renderTable();}
+function pbFillAllNow(){var v=document.getElementById('pbFillAll').value;if(v===''){alert('પહેલા ગુણ લખો.');return;}v=Math.max(0,Math.min(pbPer(),Number(v)||0));if(!confirm('સત્ર-'+pbSem+' માં બધા વિદ્યાર્થીના બધા 40 વિધાનમાં '+v+' ગુણ ભરી દઉં? પહેલા ભરેલા ગુણ બદલાઈ જશે.'))return;students.forEach(function(st){if(!st.name||!st.name.trim())return;var d=pbData(st)['s'+pbSem];for(var k=0;k<40;k++)d[k]=v;pbSync(st);});saveClass();renderPatrakB();renderTable();}
+function printPatrakBClass(){
+ var set=pbSet(),per=pbPer(),mx=pbMax();
+ var list=students.map(function(st,i){return[st,i];}).filter(function(x){return x[0].name&&x[0].name.trim();});
+ if(!list.length){alert('આ વર્ગમાં વિદ્યાર્થી નથી.');return;}
+ var rows=list.map(function(x){var st=x[0];
+  function cells(sem){var d=pbData(st)['s'+sem]||{};return set.areas.map(function(a){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;return '<td>'+t+'</td>';}).join('');}
+  return '<tr><td rowspan="2">'+(x[1]+1)+'</td><td rowspan="2" style="text-align:left">'+pbEsc(st.name)+'</td><td>1</td>'+cells(1)+'<td><b>'+pbTotal(st,1).total+'</b></td><td rowspan="2"><b>'+(st.patrakB==null?'':st.patrakB)+'</b></td></tr><tr><td>2</td>'+cells(2)+'<td><b>'+pbTotal(st,2).total+'</b></td></tr>';}).join('');
+ var teacher=(typeof classTeacherName==='function'?classTeacherName():'')||'________________';
+ var html='<div class="report tarij fancy"><div class="hpc-print-head"><div style="font-weight:700">જિલ્લા પંચાયત શિક્ષણ સમિતિ, '+pbEsc(valSafe('district')||'અમદાવાદ')+'</div><h2>🌟 પત્રક-B : વ્યક્તિત્વ વિકાસ</h2><div><b>'+pbEsc(valSafe('schoolName'))+'</b>, '+pbEsc(valSafe('talukaDist'))+'</div><div>ધોરણ : <b>'+classLabel(currentStd,currentSection)+'</b> &nbsp;•&nbsp; શૈક્ષણિક વર્ષ : <b>'+pbEsc(valSafe('acadYear'))+'</b></div></div>'
+ +'<table><tr><th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>સત્ર</th>'+set.areas.map(function(a){return '<th>'+pbEsc(a[0])+'<br>('+(a[2]-a[1])*per+')</th>';}).join('')+'<th>કુલ ગુણ<br>(' +mx+')</th><th>સરેરાશ ગુણ<br>(' +mx+')</th></tr>'+rows+'</table>'
+ +'<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકનું નામ: '+pbEsc(teacher)+'<br><br>વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>';
+ doIndividualPrint(html);
+}
+var _pbRenderTable=renderTable;
+renderTable=function(){applyPbMax();_pbRenderTable();};
+var _pbSwitchClass=switchClass;
+switchClass=function(c){_pbSwitchClass(c);applyPbMax();renderTable();};
+var _pbSwitchTab=switchTab;
+switchTab=function(t){_pbSwitchTab(t);var b=document.getElementById('tab-patrakb'),v=document.getElementById('view-patrakb');if(b)b.classList.toggle('active',t==='patrakb');if(v)v.classList.toggle('hidden',t!=='patrakb');if(t==='patrakb')renderPatrakB();};
+applyPbMax();
 </script>
 </body>
 
