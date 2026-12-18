@@ -412,7 +412,11 @@
   }
 
 .class-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 18px;background:#1e3a8a;color:#fff}
-.class-bar b{margin-right:4px}.cls-btn{padding:6px 14px;border:2px solid #fff;background:transparent;color:#fff;border-radius:20px;font-weight:700;cursor:pointer;font-family:inherit}
+.class-bar b{margin-right:4px}
+#acadYearSelect{padding:6px 10px;border:2px solid #facc15;border-radius:20px;background:#facc15;color:#000;font-weight:900;font-family:inherit;cursor:pointer}
+#acadYearNote{font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.18)}
+#acadYearNote.past{background:#f97316;color:#fff}
+#acadYearNote.future{background:#38bdf8;color:#082f49}.cls-btn{padding:6px 14px;border:2px solid #fff;background:transparent;color:#fff;border-radius:20px;font-weight:700;cursor:pointer;font-family:inherit}
 .cls-btn.active{background:#facc15;color:#000;border-color:#facc15}
 #individualPrint{display:none}
 .report{border:2px solid #000;padding:18px;margin:0 auto;max-width:760px;background:#fff;color:#000}
@@ -617,7 +621,7 @@ table.nipun-table .total-inp{width:50px!important}
     <div class="field-group"><label>ગામ</label><input type="text" id="village" value="ઝાણું" oninput="recalcAll()"></div>
     <div class="field-group"><label>જીલ્લો</label><input type="text" id="district" value="અમદાવાદ" oninput="recalcAll()"></div>
     <div class="field-group"><label>પે.સેન્ટર</label><input type="text" id="payCenter" value="" oninput="recalcAll()"></div>
-    <div class="field-group"><label>પરિણામ તારીખ</label><input type="text" id="resultDate" value="1/5/2026" oninput="recalcAll()"></div>
+    <div class="field-group"><label>પરિણામ તારીખ</label><input type="text" id="resultDate" value="1/5/2027" oninput="recalcAll()"></div>
     <div class="field-group"><label>વર્ગ શિક્ષકનું નામ</label><input type="text" id="classTeacher" value="" oninput="recalcAll()"></div>
     <div class="field-group"><label>સી.આર.સી.</label><input type="text" id="crc" value="" oninput="recalcAll()"></div>
     <div class="field-group"><label>કુલ કામકાજના દિવસ</label><input type="number" id="workDaysTotal" value="230" oninput="recalcAll()"></div>
@@ -636,8 +640,8 @@ table.nipun-table .total-inp{width:50px!important}
       <input type="text" id="stdClass" value="6-અ" oninput="recalcAll()">
     </div>
     <div class="field-group">
-      <label>શૈક્ષણિક વર્ષ</label>
-      <input type="text" id="acadYear" value="2025-26" oninput="recalcAll()">
+      <label>શૈક્ષણિક વર્ષ (ઉપરથી પસંદ કરો)</label>
+      <input type="text" id="acadYear" value="2026-27" readonly>
     </div>
     <div class="field-group">
       <label>સત્ર દીઠ કામકાજ દિવસ</label>
@@ -1220,6 +1224,11 @@ function formatExcelDate(val) {
 
 function importCTSExcel(e){
  const file=e.target.files[0]; if(!file)return;
+ if(typeof selectedAcadYear==='function'&&selectedAcadYear()!==currentAcadYear()){
+   if(!confirm('તમે શૈક્ષણિક વર્ષ '+selectedAcadYear()+' પસંદ કરેલું છે. CTS નો ડેટા એ જ વર્ષમાં જશે. આગળ વધવું છે?')){
+     e.target.value=''; return;
+   }
+ }
  const reader=new FileReader();
  reader.onload=ev=>{ try{
   const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
@@ -1327,18 +1336,19 @@ function exportJSON() {
       talukaDist: document.getElementById('talukaDist').value,
       stdPreset: document.getElementById('stdPreset').value,
       stdClass: document.getElementById('stdClass').value,
-      acadYear: document.getElementById('acadYear').value,
+      acadYear: (typeof selectedAcadYear==='function'?selectedAcadYear():document.getElementById('acadYear').value),
       totalWorkDays: document.getElementById('totalWorkDays').value,
       patrakBMax: document.getElementById('patrakBMax').value,
       nipunDates: document.getElementById('nipunDates')?document.getElementById('nipunDates').value:'{}'
     },
+    acadYear: (typeof selectedAcadYear==='function'?selectedAcadYear():''),
     activeSubjects,
     students
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `parinam_patrak_patrakB.json`;
+  a.download = `parinam_${payload.acadYear||'patrak'}_${document.getElementById('stdClass').value||'class'}.json`;
   a.click();
 }
 
@@ -1349,6 +1359,10 @@ function importJSON(e) {
   reader.onload = ev => {
     try {
       const d = JSON.parse(ev.target.result);
+      const fileYear=d.acadYear||(d.meta&&d.meta.acadYear)||'';
+      if(fileYear&&typeof selectedAcadYear==='function'&&fileYear!==selectedAcadYear()){
+        if(!confirm('આ બેકઅપ '+fileYear+' નું છે, પણ હાલ '+selectedAcadYear()+' પસંદ કરેલું છે. ડેટા '+selectedAcadYear()+' માં મૂકવો છે?')) return;
+      }
       if (d.meta) {
         Object.keys(d.meta).forEach(k => {
           if (document.getElementById(k)) document.getElementById(k).value = d.meta[k];
@@ -1356,6 +1370,7 @@ function importJSON(e) {
       }
       if (Array.isArray(d.activeSubjects) && d.activeSubjects.length) activeSubjects = d.activeSubjects;
       if (Array.isArray(d.students)) students = d.students;
+      if(typeof selectedAcadYear==='function') document.getElementById('acadYear').value=selectedAcadYear();
       renderTable();
     } catch { alert('અમાન્ય JSON ફાઇલ!'); }
   };
@@ -1410,7 +1425,8 @@ function loadSampleData() {
 }
 
 function clearAll() {
-  if (confirm('તમામ વિદ્યાર્થીઓનો ડેટા સાફ કરવો છે?')) {
+  var yr=(typeof selectedAcadYear==='function'?selectedAcadYear():'');
+  if (confirm('શૈક્ષણિક વર્ષ '+yr+' ના આ વર્ગના તમામ વિદ્યાર્થીઓનો ડેટા સાફ કરવો છે? બીજા વર્ષનો ડેટા એમ જ રહેશે.')) {
     students = [];
     renderTable();
   }
@@ -1439,7 +1455,25 @@ window.onload = () => {
 
 // ===== Multi-class + Individual print =====
 let currentClass = Number(localStorage.getItem('parinam_current_class')||6);
-function classKey(c){var sid=window.__schoolId||'home';return sid==='home'?'parinam_class_'+c+'_v1':'parinam_class_'+sid+'_'+c+'_v1';}
+var BASE_ACAD_YEAR='2026-27'; // હાલનો ડેટા આ વર્ષનો છે, એ જૂની જગ્યાએ જ રહેશે
+function acadYearLabel(start){return start+'-'+String(start+1).slice(-2);}
+function acadYearStart(yr){return Number(String(yr||'').slice(0,4))||2026;}
+function currentAcadYear(){
+  var d=new Date();
+  var start=d.getMonth()>=5?d.getFullYear():d.getFullYear()-1; // જૂનથી નવું શૈક્ષણિક વર્ષ
+  if(start<2026) start=2026;
+  return acadYearLabel(start);
+}
+if(!window.__acadYear) window.__acadYear=currentAcadYear();
+function selectedAcadYear(){return window.__acadYear||currentAcadYear();}
+function classKey(c){
+  var sid=window.__schoolId||'home';
+  var yr=selectedAcadYear();
+  var ypart=(yr===BASE_ACAD_YEAR?'':yr+'_');
+  return sid==='home'
+    ? 'parinam_class_'+ypart+c+'_v1'
+    : 'parinam_class_'+sid+'_'+ypart+c+'_v1';
+}
 function snapshot(){return {meta:{schoolName:val('schoolName'),talukaDist:val('talukaDist'),stdPreset:val('stdPreset'),stdClass:val('stdClass'),acadYear:val('acadYear'),totalWorkDays:val('totalWorkDays'),patrakBMax:val('patrakBMax')},activeSubjects,students};}
 function val(id){return document.getElementById(id).value;}
 function saveClass(){try{localStorage.setItem(classKey(currentClass),JSON.stringify(snapshot()));localStorage.setItem('parinam_current_class',currentClass);}catch(e){}}
@@ -1479,7 +1513,7 @@ function printAllStudents(){const list=students.map((s,i)=>[s,i]).filter(([s])=>
   doIndividualPrint(list.map(([s,i])=>reportHTML(s,i)).join(''));}
 // init selected class on load (after original onload)
 window.addEventListener('load',()=>setTimeout(()=>{ // migrate old single-class data to its class if new storage empty
-  if(!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
+  if(selectedAcadYear()===BASE_ACAD_YEAR&&!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
   switchClass(currentClass);},50));
 </script>
 <div id="individualPrint"></div><script>
@@ -1496,15 +1530,15 @@ snapshot = function(){ return {meta:{schoolName:valSafe('schoolName'),talukaDist
   village:valSafe('village'),district:valSafe('district'),payCenter:valSafe('payCenter'),
   resultDate:valSafe('resultDate'),classTeacher:valSafe('classTeacher'),crc:valSafe('crc'),
   workDaysTotal:valSafe('workDaysTotal'),stdPreset:valSafe('stdPreset'),stdClass:valSafe('stdClass'),
-  acadYear:valSafe('acadYear'),totalWorkDays:valSafe('totalWorkDays'),patrakBMax:valSafe('patrakBMax'),
+  acadYear:selectedAcadYear(),totalWorkDays:valSafe('totalWorkDays'),patrakBMax:valSafe('patrakBMax'),
   fMax:valSafe('fMax'),sMax:valSafe('sMax'),tMax:valSafe('tMax'),hpcTerm:valSafe('hpcTerm')},
-  currentStd,currentSection,activeSubjects,students}; };
+  currentStd,currentSection,acadYear:selectedAcadYear(),schoolId:window.__schoolId||'home',activeSubjects,students}; };
 saveClass = function(){ try{ localStorage.setItem(classKey(currentClass),JSON.stringify(snapshot()));
   localStorage.setItem('parinam_current_std',currentStd);
   localStorage.setItem('parinam_current_section',currentSection);
   localStorage.setItem('parinam_current_class',currentStd); }catch(e){} };
 function updateClassCount(){ const e=document.getElementById('classCount');
-  if(e) e.textContent = classLabel(currentStd,currentSection)+' : '+students.filter(s=>s.name&&s.name.trim()).length+' વિદ્યાર્થી'; }
+  if(e) e.textContent = selectedAcadYear()+' • '+classLabel(currentStd,currentSection)+' : '+students.filter(s=>s.name&&s.name.trim()).length+' વિદ્યાર્થી'; }
 markClassBtns = function(){
   document.querySelectorAll('.cls-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.cls)===currentStd));
   document.querySelectorAll('.sec-btn').forEach(b=>b.classList.toggle('active',b.dataset.sec===currentSection));
@@ -1532,6 +1566,8 @@ switchClass = function(c){
     document.getElementById('stdPreset').value = presetFor(currentStd);
     activeSubjects = JSON.parse(JSON.stringify(PRESETS[presetFor(currentStd)]));
     students=[]; for(let i=0;i<15;i++) students.push({name:'',grNo:'',gender:'',socialCat:'',d1:'',d2:'',patrakB:'',scores:{}});
+    const rd=document.getElementById('resultDate');
+    if(rd) rd.value='1/5/'+(acadYearStart(selectedAcadYear())+1);
   }
   if(typeof setSchemeInputs==='function' && currentStd>=3) setSchemeInputs(schemeForStd(currentStd));
   if(!keepCustom){
@@ -1539,19 +1575,66 @@ switchClass = function(c){
     activeSubjects = JSON.parse(JSON.stringify(PRESETS[presetFor(currentStd)]));
   }
   document.getElementById('stdClass').value = classLabel(currentStd,currentSection);
+  const ay=document.getElementById('acadYear'); if(ay) ay.value=selectedAcadYear();
+  if(typeof updateAcadYearUI==='function') updateAcadYearUI();
   markClassBtns(); switchTab('sheet'); renderTable();
 };
 function switchStd(c){ switchClass(c); }
 function switchSection(sec){ switchClass(currentStd+'-'+sec); }
+// ===== શૈક્ષણિક વર્ષ પસંદગી =====
+function acadYearOptions(){
+  const cur=acadYearStart(currentAcadYear());
+  const out=[];
+  for(let y=2026;y<=cur+1;y++) out.push(acadYearLabel(y));
+  return out;
+}
+function updateAcadYearUI(){
+  const yr=selectedAcadYear(), cur=currentAcadYear();
+  const sel=document.getElementById('acadYearSelect');
+  if(sel&&sel.value!==yr) sel.value=yr;
+  const ay=document.getElementById('acadYear');
+  if(ay) ay.value=yr;
+  const note=document.getElementById('acadYearNote');
+  if(note){
+    if(yr<cur){ note.textContent='⚠️ ભૂતકાળનું વર્ષ'; note.className='past'; }
+    else if(yr>cur){ note.textContent='આગામી વર્ષ'; note.className='future'; }
+    else{ note.textContent='ચાલુ વર્ષ'; note.className=''; }
+  }
+}
+function switchAcadYear(yr){
+  if(!/^\d{4}-\d{2}$/.test(String(yr||''))) return;
+  if(yr===selectedAcadYear()){ updateAcadYearUI(); return; }
+  saveClass(); // હાલના વર્ષનો ડેટા પહેલા એ વર્ષમાં સેવ કરો
+  window.__acadYear=yr;
+  if(window.cloudSetYear) cloudSetYear(yr);
+  updateAcadYearUI();
+  const realSave=saveClass;
+  saveClass=function(){}; // જૂના વર્ષનો ડેટા નવા વર્ષ પર સેવ ન થઈ જાય
+  try{ switchClass(currentStd+'-'+currentSection); }
+  finally{ saveClass=realSave; }
+  updateAcadYearUI();
+}
+window.resetAcadYearToCurrent=function(){
+  window.__acadYear=currentAcadYear();
+  if(window.cloudSetYear) cloudSetYear(window.__acadYear);
+  updateAcadYearUI();
+};
 // વર્ગ બટન બનાવો
 (function(){
   const bar=document.querySelector('.class-bar'); if(!bar) return;
-  bar.innerHTML = '<b>👩‍🏫 ધોરણ:</b>' +
+  const cur=currentAcadYear();
+  bar.innerHTML = '<b>📅 શૈક્ષણિક વર્ષ:</b>' +
+    '<select id="acadYearSelect" onchange="switchAcadYear(this.value)" title="શૈક્ષણિક વર્ષ પસંદ કરો">' +
+    acadYearOptions().map(y=>'<option value="'+y+'"'+(y===selectedAcadYear()?' selected':'')+'>'+y+
+      (y===cur?' (ચાલુ વર્ષ)':y<cur?' (ભૂતકાળ)':' (આગામી વર્ષ)')+'</option>').join('') +
+    '</select><span id="acadYearNote"></span>' +
+    '<b style="margin-left:8px">👩‍🏫 ધોરણ:</b>' +
     '<button class="cls-btn" data-cls="103" onclick="switchStd(103)">બાલવાટિકા</button>' +
     [1,2,3,4,5,6,7,8].map(n=>'<button class="cls-btn" data-cls="'+n+'" onclick="switchStd('+n+')">ધોરણ '+n+'</button>').join('') +
     '<b style="margin-left:8px">વર્ગ:</b>' +
     ['A','B','C','D'].map(s=>'<button class="cls-btn sec-btn" data-sec="'+s+'" onclick="switchSection(\''+s+'\')">'+SEC_GUJ[s]+'</button>').join('') +
     '<span id="classCount" style="font-weight:700"></span>';
+  updateAcadYearUI();
 })();
 // Enter = આગળનું ખાનું
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){
@@ -3920,6 +4003,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     if(choice){ choice.style.display='none'; choice.innerHTML=''; }
     loginOverlay.style.display='none';
     document.documentElement.classList.add('logged-in');
+    if(window.resetAcadYearToCurrent) resetAcadYearToCurrent();
     enterSchoolContext(s);
     applyAccess();
     return true;
@@ -4773,14 +4857,22 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   try{ app=firebase.initializeApp(FIREBASE_CONFIG); }
   catch(e){ app=firebase.app(); }
   var db=firebase.database();
-  // દરેક શાળાનો ડેટા અલગ ખાનામાં; મારી શાળા (home) જૂના ખાનામાં જ રહે
+  // દરેક શાળા અને દરેક વર્ષનો ડેટા અલગ ખાનામાં
+  // મારી શાળા (home) નો 2026-27 નો ડેટા જૂના ખાનામાં જ રહે
   var currentCloudSchool=window.__schoolId||'home';
-  function classesRefFor(sid){
+  var currentCloudYear=window.__acadYear||BASE_ACAD_YEAR;
+  function classesRefFor(sid,yr){
+    yr=yr||currentCloudYear;
+    if(yr===BASE_ACAD_YEAR){
+      return sid==='home'
+        ? db.ref('resultSheet/classes')
+        : db.ref('resultSheet/schools/'+sid+'/classes');
+    }
     return sid==='home'
-      ? db.ref('resultSheet/classes')
-      : db.ref('resultSheet/schools/'+sid+'/classes');
+      ? db.ref('resultSheet/years/'+yr+'/classes')
+      : db.ref('resultSheet/schools/'+sid+'/years/'+yr+'/classes');
   }
-  var rootRef=classesRefFor(currentCloudSchool);
+  var rootRef=classesRefFor(currentCloudSchool,currentCloudYear);
   var teachersRef=db.ref('resultSheet/teachers');
   var schoolsRef=db.ref('resultSheet/schoolRegistry');
   window.cloudSaveTeachers=function(list,updatedAt){
@@ -4834,6 +4926,9 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   window.cloudSaveClass=function(key,snap){
     if(window.__loggedInSchool&&window.__loggedInSchool!==currentCloudSchool){
       return Promise.resolve();
+    }
+    if(snap&&snap.acadYear&&snap.acadYear!==currentCloudYear){
+      return Promise.resolve(); // બીજા વર્ષનો ડેટા આ વર્ષના ખાનામાં ન જાય
     }
     key=String(key);
     var data=cleanForDb(snap);
@@ -4896,7 +4991,8 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     // આ ડિવાઇસમાં છે પણ Firebase માં નથી એવા વર્ગો ઉપર મોકલો (પહેલી વાર)
     if(firstLoad){
       firstLoad=false;
-      var prefix='parinam_class_'+(currentCloudSchool==='home'?'':currentCloudSchool+'_');
+      var prefix='parinam_class_'+(currentCloudSchool==='home'?'':currentCloudSchool+'_')+
+        (currentCloudYear===BASE_ACAD_YEAR?'':currentCloudYear+'_');
       for(var i=0;i<localStorage.length;i++){
         var lk=localStorage.key(i);
         if(!lk||lk.indexOf(prefix)!==0||lk.slice(-3)!=='_v1') continue;
@@ -4914,16 +5010,25 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+(e.code||e.message)+' (Rules તપાસો)','#b91c1c');
   }
   rootRef.on('value',onClassesValue,onClassesError);
-  // લોગિન થાય ત્યારે એ શાળાના ખાના સાથે જોડાઓ
-  window.cloudSetSchool=function(sid){
-    sid=sid||'home';
-    if(sid===currentCloudSchool) return;
+  // લોગિન / વર્ષ બદલાય ત્યારે એ શાળા-વર્ષના ખાના સાથે જોડાઓ
+  function setCloudRoot(){
     try{ rootRef.off('value',onClassesValue); }catch(e){}
-    currentCloudSchool=sid;
-    rootRef=classesRefFor(sid);
+    rootRef=classesRefFor(currentCloudSchool,currentCloudYear);
     firstLoad=true;
     lastSent={};
     rootRef.on('value',onClassesValue,onClassesError);
+  }
+  window.cloudSetSchool=function(sid){
+    sid=sid||'home';
+    if(sid===currentCloudSchool) return;
+    currentCloudSchool=sid;
+    setCloudRoot();
+  };
+  window.cloudSetYear=function(yr){
+    yr=yr||BASE_ACAD_YEAR;
+    if(yr===currentCloudYear) return;
+    currentCloudYear=yr;
+    setCloudRoot();
   };
 
   db.ref('.info/connected').on('value',function(s){
