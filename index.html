@@ -574,6 +574,27 @@ table.nipun-table .total-inp{width:50px!important}
 .entry-part-btn{border:2px solid #16a34a;background:#fff;color:#14532d;border-radius:20px;padding:8px 13px;font-weight:800;cursor:pointer;font-family:inherit}
 .entry-part-btn.active{background:#16a34a;color:#fff}
 </style>
+<style id="hpcFitPrint">
+@media print{
+ .hpc-card:not(.nipun-report){padding:6px 10px!important;zoom:.96}
+ .hpc-card:not(.nipun-report) .hpc-print-head{padding-bottom:3px;margin-bottom:4px;line-height:1.25}
+ .hpc-card:not(.nipun-report) .hpc-print-head h2{font-size:15pt;margin:0}
+ .hpc-card:not(.nipun-report) .info-grid{grid-template-columns:repeat(5,1fr);gap:5px;padding:5px 8px 2px}
+ .hpc-card:not(.nipun-report) .info-wide{grid-column:span 5}
+ .hpc-card:not(.nipun-report) .info-grid>div{padding:3px 8px;border-radius:6px}
+ .hpc-card:not(.nipun-report) .info-grid span{display:inline;font-size:8.5pt;margin-right:5px}
+ .hpc-card:not(.nipun-report) .info-grid b{font-size:10.5pt}
+ .hpc-card:not(.nipun-report) .info-wide b{font-size:13.5pt}
+ .hpc-card:not(.nipun-report) .hpc-legend{margin:3px 0 0;font-size:9pt}
+ .hpc-card:not(.nipun-report) table{font-size:8.8pt!important;margin-top:3px!important;line-height:1.25}
+ .hpc-card:not(.nipun-report) th,.hpc-card:not(.nipun-report) td{padding:1.6px 4px!important}
+ .hpc-card:not(.nipun-report) .hpc-sym{font-size:12pt}
+ .hpc-card:not(.nipun-report) .hpc-lvl{font-size:12pt}
+ .hpc-card:not(.nipun-report) .hpc-print-notes{gap:4px 10px;margin-top:5px;font-size:8.8pt}
+ .hpc-card:not(.nipun-report) .hpc-print-notes div{padding:3px 7px;min-height:24px}
+ .hpc-card:not(.nipun-report) .sign-row{padding:20px 14px 6px}
+}
+</style>
 </head>
 <body>
 
@@ -1653,14 +1674,14 @@ function detectImportCols(row){
     if(isMother||isOther) {
       // માતા/શાળાનું નામ વિદ્યાર્થીના નામમાં ન આવે
     }else if(isFather){
-      if(h.includes('father')||h.includes('પિતા')) f.middles.push(c);
+      if(['fathername','fathersname','father','fatherfirstname','fathersfirstname'].includes(h)||h.includes('પિતા')) f.middles.push(c);
     }else if(isGuardian){
       if(['guardianname','guardian'].includes(h)||h.includes('વાલી')) f.guardians.push(c);
-    }else if(['firstname','studentfirstname','childfirstname','pupilfirstname','fname','studentfname','first','પ્રથમનામ','વિદ્યાર્થીનુંપ્રથમનામ'].includes(h)||h.includes('firstname')||h.endsWith('fname')||h.includes('પ્રથમનામ')){
+    }else if(['firstname','studentfirstname','childfirstname','pupilfirstname','fname','studentfname','first','પ્રથમનામ','વિદ્યાર્થીનુંપ્રથમનામ'].includes(h)){
       f.firsts.push(c);
-    }else if(['middlename','studentmiddlename','childmiddlename','mname','studentmname','middle','મધ્યનામ'].includes(h)||h.includes('middlename')||h.endsWith('mname')){
+    }else if(['middlename','studentmiddlename','childmiddlename','mname','studentmname','middle','મધ્યનામ'].includes(h)){
       f.middles.push(c);
-    }else if(['lastname','studentlastname','childlastname','surname','studentsurname','familyname','lname','studentlname','last','અટક','અટકનામ','છેલ્લુંનામ'].includes(h)||h.includes('lastname')||h.includes('surname')||h.endsWith('lname')||h.includes('અટક')){
+    }else if(['lastname','studentlastname','childlastname','surname','studentsurname','familyname','lname','studentlname','last','અટક','અટકનામ','છેલ્લુંનામ'].includes(h)){
       f.lasts.push(c);
     }else if(['name','studentname','fullname','studentfullname','nameofstudent','nameofchild','student','pupilname','childname','childfullname','candidatename',
        'વિદ્યાર્થીનુંનામ','વિદ્યાર્થીનામ','બાળકનુંનામ','બાળકનામ','પૂરુંનામ','નામ'].includes(h)
