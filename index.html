@@ -5327,7 +5327,7 @@ async function exportPrintExcel(){
  ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,
   margins:{left:0.2,right:0.2,top:0.3,bottom:0.3,header:0.1,footer:0.1}};
  ws.printTitleRows='1:'+(off+3);
- ws.sheetProperties.pageSetUpPr={fitToPage:true};
+ 
  ws.views=[{state:'frozen',xSplit:2,ySplit:off+3}];
  var buf=await wb.xlsx.writeBuffer();
  var a=document.createElement('a');
@@ -5398,7 +5398,7 @@ var exportPrintExcel2=async function(){
   merges.forEach(function(m){try{ws.mergeCells(off+m[0]+1,m[1]+1,off+m[2]+1,m[3]+1);}catch(e){}});
   for(var c=0;c<maxCol;c++)ws.getColumn(c+1).width=c===1?26:7.5;
   ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.2,right:0.2,top:0.3,bottom:0.3,header:0.1,footer:0.1}};
-  ws.sheetProperties.pageSetUpPr={fitToPage:true};
+  
   var buf=await wb.xlsx.writeBuffer();
   var blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);
