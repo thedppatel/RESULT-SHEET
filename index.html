@@ -476,7 +476,8 @@ details.hpc-student summary{cursor:pointer;padding:11px 14px;font-weight:800;bac
 .hpc-card th,.hpc-card td{padding:3px 5px!important}
 .hpc-card td.hpc-dom{font-weight:800;text-align:left;vertical-align:middle}
 .hpc-card td.hpc-stmt{text-align:left;font-weight:500}
-.hpc-lvl{text-align:center;font-size:13pt;width:74px}
+.hpc-lvl{text-align:center;font-size:15pt;font-weight:900;width:74px}
+.hpc-sym{font-size:15pt;font-weight:900}
 .hpc-lvl.on1{background:#fef3c7;color:#b45309}.hpc-lvl.on2{background:#dcfce7;color:#15803d}.hpc-lvl.on3{background:#dbeafe;color:#1d4ed8}
 .hpc-legend{display:flex;justify-content:center;gap:16px;font-weight:800;margin:7px 0 2px;font-size:10pt}
 .hpc-print-notes{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px;font-size:9.5pt}
@@ -728,7 +729,7 @@ table.nipun-table .total-inp{width:50px!important}
 
 <!-- TAB 3: HPC -->
 <div class="card hidden" id="view-hpc">
-  <div class="hpc-banner">🌈 <b>Holistic Progress Card (HPC-FS)</b> — બાલવાટિકા અને ધોરણ ૧-૨ માટે ગુણ, ટકા, ગ્રેડ કે ક્રમ નથી. દરેક વિધાન સામે બાળકનું સ્તર પસંદ કરો: <b>🌱 પ્રારંભિક</b> • <b>🌿 વિકાસશીલ</b> • <b>🌳 પ્રવીણ</b>. નામો મુખ્ય પત્રકમાંથી જ આવશે અને બધું આપોઆપ સેવ થશે.</div>
+  <div class="hpc-banner">🌈 <b>Holistic Progress Card (HPC-FS)</b> — બાલવાટિકા અને ધોરણ ૧-૨ માટે ગુણ, ટકા, ગ્રેડ કે ક્રમ નથી. દરેક વિધાન સામે બાળકનું સ્તર પસંદ કરો: <b>~ પ્રારંભિક (ઝરણું)</b> • <b>Δ વિકાસશીલ (પર્વત)</b> • <b>☆ પ્રવીણ (આકાશ)</b>. નામો મુખ્ય પત્રકમાંથી જ આવશે અને બધું આપોઆપ સેવ થશે.</div>
   <div class="hpc-tools no-print">
     <label><b>સત્ર:</b> <select id="hpcTerm" onchange="saveClass()"><option>પ્રથમ સત્ર</option><option>દ્વિતીય સત્ર</option><option selected>વાર્ષિક</option></select></label>
     <button class="btn btn-dark" onclick="addStudent();renderHpc()">+ નવો વિદ્યાર્થી ઉમેરો</button>
@@ -2084,7 +2085,7 @@ function updateSchemeInfo(){
   const grand=activeSubjects.length*sc.year+pb;
   const isHpc=[103,1,2].includes(Number(currentStd));
   const txt=isHpc
-    ? classLabel(currentStd,currentSection)+' : 🌈 HPC-FS — ગુણ/ટકા/ગ્રેડ નથી, સ્તર: 🌱 પ્રારંભિક / 🌿 વિકાસશીલ / 🌳 પ્રવીણ (ઉપર HPC કાર્ડ ટેબમાં ભરો)'
+    ? classLabel(currentStd,currentSection)+' : 🌈 HPC-FS — ગુણ/ટકા/ગ્રેડ નથી, સ્તર: ~ પ્રારંભિક (ઝરણું) / Δ વિકાસશીલ (પર્વત) / ☆ પ્રવીણ (આકાશ) (ઉપર HPC કાર્ડ ટેબમાં ભરો)'
     : classLabel(currentStd,currentSection)+' : '+activeSubjects.length+' વિષય × '+sc.year+
       ' + પત્રક-B '+pb+' = કુલ '+grand+' ગુણ પરથી ટકા | GCERT ગ્રેડ: A 80-100, B 65-79, C 50-64, D 35-49, E 0-34';
   const e=document.getElementById('schemeInfo'); if(e) e.textContent='🧮 '+txt;
@@ -2101,9 +2102,9 @@ renderTable = function(){ _renderTable2(); updateSchemeInfo(); };
 <script>
 // ===== HPC-FS : બાલવાટિકા અને ધોરણ 1-2 =====
 const HPC_LEVELS=[
- {key:'beginner',label:'🌱 પ્રારંભિક',short:'પ્રારંભિક'},
- {key:'developing',label:'🌿 વિકાસશીલ',short:'વિકાસશીલ'},
- {key:'proficient',label:'🌳 પ્રવીણ',short:'પ્રવીણ'}];
+ {key:'beginner',symbol:'~',symbolName:'ઝરણું',label:'~ પ્રારંભિક (ઝરણું)',short:'પ્રારંભિક'},
+ {key:'developing',symbol:'Δ',symbolName:'પર્વત',label:'Δ વિકાસશીલ (પર્વત)',short:'વિકાસશીલ'},
+ {key:'proficient',symbol:'☆',symbolName:'આકાશ',label:'☆ પ્રવીણ (આકાશ)',short:'પ્રવીણ'}];
 const HPC_DOMAINS=[
  {key:'physical',icon:'🏃',title:'શારીરિક વિકાસ',color:'#16a34a',items:[
    'સ્વચ્છતા અને સલામતીની ટેવો પાળે છે',
@@ -2203,7 +2204,7 @@ function hpcCardHTML(st,idx){
       const cur=h.levels[d.key+'_'+i]||'';
       rows+='<tr>'+(i===0?'<td class="hpc-dom" rowspan="'+d.items.length+'" style="background:'+d.color+'22">'+d.icon+' '+d.title+'</td>':'')+
       '<td class="hpc-stmt">'+hpcEsc(hpcItemText(it))+'</td>'+
-      HPC_LEVELS.map((l,li)=>'<td class="hpc-lvl'+(cur===l.key?' on'+(li+1):'')+'">'+(cur===l.key?'●':'')+'</td>').join('')+'</tr>';
+      HPC_LEVELS.map((l,li)=>'<td class="hpc-lvl'+(cur===l.key?' on'+(li+1):'')+'" title="'+l.label+'">'+(cur===l.key?l.symbol:'')+'</td>').join('')+'</tr>';
     });
   });
   const notes=HPC_NOTES.map(n=>'<div><b>'+n[1]+':</b> '+hpcEsc(h[n[0]]||'')+'</div>').join('');
@@ -2220,8 +2221,8 @@ function hpcCardHTML(st,idx){
   '<div><span>જન્મ તારીખ</span><b>'+hpcEsc(st.dob||'-')+'</b></div>'+
   '<div><span>હાજરી</span><b>'+(c.presentDays===''||c.presentDays===undefined?'-':c.presentDays)+' / '+workDays+' દિવસ</b></div>'+
   '</div>'+
-  '<div class="hpc-legend"><span>🌱 પ્રારંભિક</span><span>🌿 વિકાસશીલ</span><span>🌳 પ્રવીણ</span></div>'+
-  '<table><tr><th>વિકાસ ક્ષેત્ર</th><th>અવલોકન વિધાન</th><th>🌱<br>પ્રારંભિક</th><th>🌿<br>વિકાસશીલ</th><th>🌳<br>પ્રવીણ</th></tr>'+rows+'</table>'+
+  '<div class="hpc-legend"><span>~ પ્રારંભિક (ઝરણું)</span><span>Δ વિકાસશીલ (પર્વત)</span><span>☆ પ્રવીણ (આકાશ)</span></div>'+
+  '<table><tr><th>વિકાસ ક્ષેત્ર</th><th>અવલોકન વિધાન</th><th><span class="hpc-sym">~</span><br>પ્રારંભિક<br>(ઝરણું)</th><th><span class="hpc-sym">Δ</span><br>વિકાસશીલ<br>(પર્વત)</th><th><span class="hpc-sym">☆</span><br>પ્રવીણ<br>(આકાશ)</th></tr>'+rows+'</table>'+
   '<div class="hpc-print-notes">'+notes+'</div>'+
   '<div class="sign-row"><div class="sign-box">વાલીની સહી</div><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div>'+
   '<div style="text-align:center;font-size:8.5pt;color:#475569">તારીખ: '+hpcEsc(valSafe('resultDate'))+' &nbsp;•&nbsp; આ કાર્ડમાં ગુણ, ટકા કે ક્રમ આપવામાં આવતા નથી.</div></div>';
@@ -2268,7 +2269,7 @@ renderSummary=function(){
     if(head) head.innerHTML='<th>વિષય / પત્રક-B</th><th>A (80-100%)</th><th>B (65-79%)</th><th>C (50-64%)</th><th>D (35-49%)</th><th>E (0-34%)</th><th>કુલ</th>';
     _renderSummaryHpc(); return;
   }
-  if(head) head.innerHTML='<th>વિકાસ ક્ષેત્ર</th><th>🌱 પ્રારંભિક</th><th>🌿 વિકાસશીલ</th><th>🌳 પ્રવીણ</th><th>ભરાયું નથી</th><th>કુલ વિધાન</th>';
+  if(head) head.innerHTML='<th>વિકાસ ક્ષેત્ર</th><th>~ પ્રારંભિક (ઝરણું)</th><th>Δ વિકાસશીલ (પર્વત)</th><th>☆ પ્રવીણ (આકાશ)</th><th>ભરાયું નથી</th><th>કુલ વિધાન</th>';
   const named=students.filter(s=>s.name&&s.name.trim());
   const tot={beginner:0,developing:0,proficient:0,blank:0};
   document.getElementById('summaryTbody').innerHTML=HPC_DOMAINS.map(d=>{
