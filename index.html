@@ -641,9 +641,9 @@ table.nipun-table .total-inp{width:50px!important}
       <label>પત્રક-B (વ્યક્તિત્વ વિકાસ) કુલ ગુણ</label>
       <input type="number" id="patrakBMax" value="400" min="1" oninput="recalcAll()">
     </div>
-    <div class="field-group"><label>રચનાત્મક ગુણ (સત્ર દીઠ)</label><input type="number" id="fMax" value="10" min="0" oninput="recalcAll()"></div>
-    <div class="field-group"><label>સ્વ-અધ્યયન ગુણ (સત્ર દીઠ)</label><input type="number" id="sMax" value="10" min="0" oninput="recalcAll()"></div>
-    <div class="field-group"><label>સત્રાંત પરીક્ષા ગુણ</label><input type="number" id="tMax" value="80" min="0" oninput="recalcAll()"></div>
+    <div class="field-group"><label>રચનાત્મક મૂલ્યાંકન (પત્રક-A) ગુણભાર</label><input type="number" id="fMax" value="40" min="0" oninput="recalcAll()"></div>
+    <div class="field-group"><label>સ્વ-અધ્યયન અને પ્રોજેક્ટ ગુણભાર</label><input type="number" id="sMax" value="20" min="0" oninput="recalcAll()"></div>
+    <div class="field-group"><label>સત્રાંત લેખિત પરીક્ષા (ભરવાના ગુણ)</label><input type="number" id="tMax" value="80" min="0" oninput="recalcAll()"></div>
     <div class="field-group"><label>ટકા કયા કુલ પરથી?</label><div id="schemeInfo" style="font-weight:700;color:#1e3a8a;padding:7px 0"></div></div>
   </div>
 
@@ -841,7 +841,7 @@ function applyClassPreset() {
   if (PRESETS[p]) {
     activeSubjects = JSON.parse(JSON.stringify(PRESETS[p]));
     if (typeof setSchemeInputs === 'function')
-      setSchemeInputs(p === 'std6_8' ? {fMax:10,sMax:10,tMax:80} : {fMax:40,sMax:20,tMax:40});
+      setSchemeInputs(p === 'std6_8' ? {fMax:40,sMax:20,tMax:80} : {fMax:40,sMax:20,tMax:40});
     recalcAll();
   }
 }
@@ -903,7 +903,8 @@ function markScheme() {
   const s = Number((document.getElementById('sMax') || {}).value);
   const tt = Number((document.getElementById('tMax') || {}).value);
   const F = isNaN(f) ? 40 : f, S = isNaN(s) ? 20 : s, T = isNaN(tt) ? 40 : tt;
-  return { f: F, s: S, t: T, sem: F + S + T, year: 2 * (F + S + T) };
+  const TW = 40; // સત્રાંતનો ગુણભાર બધા ધોરણમાં ૪૦ (ધો.૬-૮ માં ૮૦ માંથી ÷૨)
+  return { f: F, s: S, t: T, tWeight: TW, sem: F + S + TW, year: 2 * (F + S + TW) };
 }
 function calcStudent(st) {
   const scheme = markScheme();
@@ -928,7 +929,12 @@ function calcStudent(st) {
     const t2 = isNum(m.t2) ? Number(m.t2) : 0;
     const s2 = isNum(m.s2) ? Number(m.s2) : 0;
 
-    const subTotal = f1 + t1 + s1 + f2 + t2 + s2;
+    const tFactor = scheme.t > 0 ? scheme.tWeight / scheme.t : 1;
+    const t1w = t1 * tFactor;
+    const t2w = t2 * tFactor;
+    const sem1 = f1 + t1w + s1;
+    const sem2 = f2 + t2w + s2;
+    const subTotal = sem1 + sem2;
     subjectsSum += subTotal;
     const grade = calcGrade(subTotal, scheme.year);
 
@@ -939,6 +945,9 @@ function calcStudent(st) {
       f2: isNum(m.f2) ? Number(m.f2) : '',
       t2: isNum(m.t2) ? Number(m.t2) : '',
       s2: isNum(m.s2) ? Number(m.s2) : '',
+      t1w: isNum(m.t1) ? t1w : '',
+      t2w: isNum(m.t2) ? t2w : '',
+      sem1, sem2,
       subTotal,
       grade
     };
@@ -997,13 +1006,13 @@ function renderHeader() {
     r2 += `<th colspan="3">પ્રથમ સત્ર</th><th colspan="3">દ્વિતીય સત્ર</th><th rowspan="2" class="th-vert vert-tot">${scheme.year}</th><th rowspan="2" class="th-vert vert-grd">ગ્રેડ</th>`;
     r3 += `
       <th class="th-vert vert-sem1">રચનાત્મક મૂલ્યાંકન</th>
-      <th class="th-vert vert-sem1">સત્રાંત મૂલ્યાંકન</th>
+      <th class="th-vert vert-sem1">સત્રાંત લેખિત પરીક્ષા${scheme.t>scheme.tWeight?' (રૂપાંતરિત '+scheme.tWeight+')':''}</th>
       <th class="th-vert vert-sem1">સ્વ-અધ્યયન કાર્ય</th>
       <th class="th-vert vert-sem2">રચનાત્મક મૂલ્યાંકન</th>
-      <th class="th-vert vert-sem2">સત્રાંત મૂલ્યાંકન</th>
+      <th class="th-vert vert-sem2">સત્રાંત લેખિત પરીક્ષા${scheme.t>scheme.tWeight?' (રૂપાંતરિત '+scheme.tWeight+')':''}</th>
       <th class="th-vert vert-sem2">સ્વ-અધ્યયન કાર્ય</th>
     `;
-    rMax += `<td>${scheme.f}</td><td>${scheme.t}</td><td>${scheme.s}</td><td>${scheme.f}</td><td>${scheme.t}</td><td>${scheme.s}</td><td></td><td></td>`;
+    rMax += `<td>${scheme.f}</td><td>${scheme.t>scheme.tWeight?scheme.t+'→'+scheme.tWeight:scheme.t}</td><td>${scheme.s}</td><td>${scheme.f}</td><td>${scheme.t>scheme.tWeight?scheme.t+'→'+scheme.tWeight:scheme.t}</td><td>${scheme.s}</td><td></td><td></td>`;
     for (let k = 0; k < 8; k++) {
       rColNum += `<td>${colCounter++}</td>`;
     }
@@ -1282,9 +1291,11 @@ function exportExcel() {
       const sc = c.subCalc[s.key];
       obj[s.label + ' સત્ર-1 રચનાત્મક('+scheme.f+')'] = sc.f1;
       obj[s.label + ' સત્ર-1 સત્રાંત('+scheme.t+')'] = sc.t1;
+      obj[s.label + ' સત્ર-1 સત્રાંત રૂપાંતરિત('+scheme.tWeight+')'] = sc.t1w;
       obj[s.label + ' સત્ર-1 સ્વ-અધ્યયન('+scheme.s+')'] = sc.s1;
       obj[s.label + ' સત્ર-2 રચનાત્મક('+scheme.f+')'] = sc.f2;
       obj[s.label + ' સત્ર-2 સત્રાંત('+scheme.t+')'] = sc.t2;
+      obj[s.label + ' સત્ર-2 સત્રાંત રૂપાંતરિત('+scheme.tWeight+')'] = sc.t2w;
       obj[s.label + ' સત્ર-2 સ્વ-અધ્યયન('+scheme.s+')'] = sc.s2;
       obj[s.label + ' કુલ('+scheme.year+')'] = sc.subTotal;
       obj[s.label + ' ગ્રેડ'] = sc.grade;
@@ -1443,7 +1454,7 @@ function switchClass(c){
 }
 function reportHTML(st,idx){
   const c=calcStudent(st); const pbMax=val('patrakBMax');
-  let rows=activeSubjects.map(s=>{const sc=c.subCalc[s.key];const sem1=(+sc.f1||0)+(+sc.t1||0)+(+sc.s1||0),sem2=(+sc.f2||0)+(+sc.t2||0)+(+sc.s2||0);
+  let rows=activeSubjects.map(s=>{const sc=c.subCalc[s.key];const sem1=sc.sem1||0,sem2=sc.sem2||0;
     return `<tr><td>${s.label}</td><td>${sem1} / 100</td><td>${sem2} / 100</td><td><b>${sc.subTotal} / 200</b></td><td><b>${sc.grade}</b></td></tr>`;}).join('');
   return `<div class="report"><h2>${val('schoolName')}</h2><div style="text-align:center">${val('talukaDist')}</div>
   <h3>વ્યક્તિગત પરિણામ પત્રક — શૈક્ષણિક વર્ષ ${val('acadYear')}</h3>
@@ -1516,7 +1527,7 @@ switchClass = function(c){
     activeSubjects = JSON.parse(JSON.stringify(PRESETS[presetFor(currentStd)]));
     students=[]; for(let i=0;i<15;i++) students.push({name:'',grNo:'',gender:'',socialCat:'',d1:'',d2:'',patrakB:'',scores:{}});
   }
-  if(!hasScheme && typeof setSchemeInputs==='function') setSchemeInputs(schemeForStd(currentStd));
+  if(typeof setSchemeInputs==='function' && currentStd>=3) setSchemeInputs(schemeForStd(currentStd));
   if(!keepCustom){
     document.getElementById('stdPreset').value = presetFor(currentStd);
     activeSubjects = JSON.parse(JSON.stringify(PRESETS[presetFor(currentStd)]));
@@ -1994,7 +2005,7 @@ printTarij = function(){
 <script>
 // ===== ધોરણ મુજબ ગુણ-પદ્ધતિ =====
 function schemeForStd(std){
-  if(std>=6&&std<=8) return {fMax:10,sMax:10,tMax:80};   // સત્રાંત ૮૦
+  if(std>=6&&std<=8) return {fMax:40,sMax:20,tMax:80};   // રચનાત્મક ૪૦, સ્વ-અધ્યયન ૨૦, સત્રાંત ૮૦ માંથી રૂપાંતરિત ૪૦
   return {fMax:40,sMax:20,tMax:40};                      // ધો.૩-૫ સત્રાંત ૪૦
 }
 function setSchemeInputs(sc){
@@ -2013,8 +2024,9 @@ function updateSchemeInfo(){
   const e=document.getElementById('schemeInfo'); if(e) e.textContent='🧮 '+txt;
   const h=document.getElementById('schemeHelp');
   if(h) h.textContent=isHpc ? 'HPC કાર્ડ ટેબમાં દરેક ક્ષેત્રનું સ્તર પસંદ કરો'
-    : 'રચનાત્મક /'+sc.f+', સત્રાંત /'+sc.t+', સ્વ-અધ્યયન /'+sc.s+
-      ' (સત્ર દીઠ કુલ '+sc.sem+', વિષય દીઠ વર્ષના '+sc.year+')';
+    : 'રચનાત્મક (પત્રક-A) /'+sc.f+' + સ્વ-અધ્યયન /'+sc.s+' + સત્રાંત /'+sc.t+
+      (sc.t>sc.tWeight?' (÷'+(sc.t/sc.tWeight)+' કરીને રૂપાંતરિત /'+sc.tWeight+')':' (સીધા /'+sc.tWeight+')')+
+      ' = સત્ર દીઠ કુલ '+sc.sem+', વિષય દીઠ વર્ષના '+sc.year;
 }
 const _renderTable2 = renderTable;
 renderTable = function(){ _renderTable2(); updateSchemeInfo(); };
@@ -2677,10 +2689,10 @@ loadNipunMeta();
 let entryMode='student', entryStudentIdx=0, entrySubjectKey='', entryPart='t1';
 const ENTRY_PARTS=[
   {key:'f1',label:'પ્રથમ સત્ર : રચનાત્મક મૂલ્યાંકન',short:'રચનાત્મક'},
-  {key:'t1',label:'પ્રથમ સત્ર : સત્રાંત મૂલ્યાંકન',short:'સત્રાંત'},
+  {key:'t1',label:'પ્રથમ સત્ર : સત્રાંત લેખિત પરીક્ષા',short:'સત્રાંત'},
   {key:'s1',label:'પ્રથમ સત્ર : સ્વ-અધ્યયન કાર્ય',short:'સ્વ-અધ્યયન'},
   {key:'f2',label:'દ્વિતીય સત્ર : રચનાત્મક મૂલ્યાંકન',short:'રચનાત્મક'},
-  {key:'t2',label:'દ્વિતીય સત્ર : સત્રાંત મૂલ્યાંકન',short:'સત્રાંત'},
+  {key:'t2',label:'દ્વિતીય સત્ર : સત્રાંત લેખિત પરીક્ષા',short:'સત્રાંત'},
   {key:'s2',label:'દ્વિતીય સત્ર : સ્વ-અધ્યયન કાર્ય',short:'સ્વ-અધ્યયન'},
   {key:'patrakB',label:'પત્રક-B (વ્યક્તિત્વ વિકાસ)',short:'પત્રક-B'},
   {key:'d1',label:'પ્રથમ સત્ર હાજર દિવસ',short:'હાજર દિવસ'},
@@ -2765,7 +2777,7 @@ function renderEntryStudent(){
     html+='<div class="entry-subject"><h3><span>'+entryEsc(s.label)+'</span><span class="entry-total" id="entryTotal'+si+'">કુલ '+sub.subTotal+' / '+sc.year+' • '+entryEsc(sub.grade)+'</span></h3><div class="entry-sem">';
     [1,2].forEach(sem=>{
       html+='<div class="entry-sem-box"><h4>'+(sem===1?'પ્રથમ સત્ર':'દ્વિતીય સત્ર')+'</h4><div class="entry-marks">';
-      [['f','રચનાત્મક મૂલ્યાંકન',sc.f],['t','સત્રાંત મૂલ્યાંકન',sc.t],['s','સ્વ-અધ્યયન કાર્ય',sc.s]].forEach(([pre,label,mx])=>{
+      [['f','રચનાત્મક મૂલ્યાંકન (પત્રક-A)',sc.f],['t','સત્રાંત લેખિત પરીક્ષા'+(sc.t>sc.tWeight?' (રૂપાંતરિત '+sc.tWeight+')':''),sc.t],['s','સ્વ-અધ્યયન અને પ્રોજેક્ટ',sc.s]].forEach(([pre,label,mx])=>{
         const part=pre+sem;
         html+='<label>'+label+' / '+mx+'<input type="number" min="0" max="'+mx+'" inputmode="numeric" value="'+entryEsc(entryValue(st,s.key,part))+'" onkeydown="entryEnter(event)" onchange="updEntryScore('+si+',\''+s.key+'\',\''+part+'\',this)"></label>';
       });
@@ -3195,6 +3207,229 @@ document.addEventListener('visibilitychange',function(){
   if(document.visibilityState==='hidden'){ try{saveClass();}catch(e){} }
 });
 setInterval(function(){ try{saveClass();}catch(e){} },30000);
+</script>
+
+
+
+<script>
+// ===== ફોટો સ્કેન કરીને માર્ક્સ એન્ટ્રી =====
+(function(){
+  const css=document.createElement('style');
+  css.textContent=`
+  #scanOverlay{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:9999;display:none;overflow:auto;padding:14px}
+  #scanBox{background:#fff;max-width:860px;margin:18px auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  #scanBox h2{margin:0 0 4px;color:#14532d}
+  .scan-grid{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px}
+  .scan-grid label{font-size:.82rem;font-weight:800;color:#334155;display:flex;flex-direction:column;gap:4px}
+  .scan-grid select,.scan-grid input{padding:9px;border:1.5px solid #94a3b8;border-radius:9px;font-family:inherit;font-size:.95rem}
+  .scan-note{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:.9rem;margin-top:12px}
+  #scanPreview{max-height:380px;overflow:auto;margin-top:12px;border:1px solid #e2e8f0;border-radius:10px;display:none}
+  #scanPreview table{width:100%;border-collapse:collapse;font-size:.92rem}
+  #scanPreview td,#scanPreview th{border-bottom:1px solid #e2e8f0;padding:6px 9px;text-align:left}
+  #scanPreview input{width:84px;padding:7px;border:1.5px solid #94a3b8;border-radius:8px;font-size:1rem;font-family:inherit}
+  #scanImg{max-width:100%;border-radius:10px;margin-top:12px;display:none;border:1px solid #e2e8f0}
+  `;
+  document.head.appendChild(css);
+
+  const overlay=document.createElement('div');
+  overlay.id='scanOverlay';
+  overlay.innerHTML=`
+  <div id="scanBox">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+      <div>
+        <h2>📷 ફોટો સ્કેન કરીને માર્ક્સ એન્ટ્રી</h2>
+        <div id="scanClassInfo" style="font-weight:800;color:#475569"></div>
+      </div>
+      <button class="btn" onclick="closeScanPanel()">✕ બંધ કરો</button>
+    </div>
+
+    <div class="scan-grid">
+      <label>વિષય
+        <select id="scanSubject"></select>
+      </label>
+      <label>સત્ર
+        <select id="scanSem">
+          <option value="1">પ્રથમ સત્ર</option>
+          <option value="2">દ્વિતીય સત્ર</option>
+        </select>
+      </label>
+      <label>કયા માર્ક્સ છે?
+        <select id="scanType">
+          <option value="t">સત્રાંત માર્ક્સ</option>
+          <option value="f">રચનાત્મક માર્ક્સ</option>
+          <option value="s">સ્વ-અધ્યયન માર્ક્સ</option>
+        </select>
+      </label>
+      <label>માર્ક્સવાળા પાનાનો ફોટો
+        <input type="file" id="scanFile" accept="image/*" onchange="scanMarksPhoto(this)">
+      </label>
+    </div>
+
+    <div class="scan-note">
+      ફોટો સીધો, અજવાળામાં અને આખું પાનું દેખાય એ રીતે લેજો.
+      ફોટામાં વિદ્યાર્થી <b>અહીંના ક્રમમાં</b> હોવા જોઈએ અને દરેક લીટીમાં છેલ્લે માર્ક્સ હોવા જોઈએ.
+      છાપેલા અંક બરાબર વંચાશે, હાથના લખેલા અંકમાં ભૂલ થઈ શકે છે,
+      એટલે સેવ કરતા પહેલા નીચેની યાદીમાં દરેક માર્ક્સ ચકાસીને સુધારી શકાશે.
+    </div>
+
+    <img id="scanImg" alt="સ્કેન કરેલો ફોટો">
+    <div id="scanStatus" class="scan-note" style="display:none"></div>
+    <div id="scanPreview"></div>
+    <div class="scan-grid" id="scanActions" style="display:none">
+      <button class="btn btn-success" onclick="applyScanMarks()">✓ ચકાસેલા માર્ક્સ સેવ કરો</button>
+      <button class="btn" onclick="clearScanMarks()">ફરી સ્કેન કરો</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) closeScanPanel(); });
+
+  const toolbarBtn=document.querySelector('button[onclick="sortNamesNow()"]');
+  if(toolbarBtn){
+    const b=document.createElement('button');
+    b.className='btn btn-primary';
+    b.textContent='📷 ફોટો સ્કેન માર્ક્સ';
+    b.onclick=function(){window.openScanPanel();};
+    toolbarBtn.parentNode.insertBefore(b,toolbarBtn.nextSibling);
+  }
+
+  function namedStudents(){
+    return students.filter(function(s){return String(s.name||'').trim();});
+  }
+  window.openScanPanel=function(){
+    document.getElementById('scanSubject').innerHTML=
+      activeSubjects.map(function(s){
+        return '<option value="'+s.key+'">'+s.label.replace(/^વિષય-/,'')+'</option>';
+      }).join('');
+    document.getElementById('scanClassInfo').textContent=
+      classLabel(currentStd,currentSection)+' • '+namedStudents().length+' વિદ્યાર્થી';
+    overlay.style.display='block';
+  };
+  window.closeScanPanel=function(){ overlay.style.display='none'; };
+  window.clearScanMarks=function(){
+    document.getElementById('scanPreview').style.display='none';
+    document.getElementById('scanPreview').innerHTML='';
+    document.getElementById('scanActions').style.display='none';
+    document.getElementById('scanStatus').style.display='none';
+    document.getElementById('scanImg').style.display='none';
+    document.getElementById('scanFile').value='';
+  };
+
+  function loadTesseract(){
+    return new Promise(function(resolve,reject){
+      if(window.Tesseract) return resolve();
+      const s=document.createElement('script');
+      s.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      s.onload=resolve;
+      s.onerror=function(){reject(new Error('સ્કેનનું સાધન લોડ થયું નહીં. ઇન્ટરનેટ ચાલુ છે કે નહીં એ જુઓ.'));};
+      document.head.appendChild(s);
+    });
+  }
+
+  // ફોટો મોટો અને સ્પષ્ટ બનાવીને વાંચવા માટે તૈયાર કરો
+  function prepareImage(file){
+    return new Promise(function(resolve){
+      const img=new Image();
+      const url=URL.createObjectURL(file);
+      img.onload=function(){
+        try{
+          const maxW=1800;
+          const scale=Math.min(1,maxW/img.width)||1;
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.round(img.width*scale);
+          canvas.height=Math.round(img.height*scale);
+          const ctx=canvas.getContext('2d');
+          ctx.drawImage(img,0,0,canvas.width,canvas.height);
+          canvas.toBlob(function(blob){ resolve(blob||file); },'image/png');
+        }catch(e){ resolve(file); }
+      };
+      img.onerror=function(){ resolve(file); };
+      img.src=url;
+    });
+  }
+
+  window.scanMarksPhoto=async function(input){
+    const file=input.files[0];
+    if(!file) return;
+    const status=document.getElementById('scanStatus');
+    const preview=document.getElementById('scanPreview');
+    const actions=document.getElementById('scanActions');
+    const imgEl=document.getElementById('scanImg');
+    imgEl.src=URL.createObjectURL(file);
+    imgEl.style.display='block';
+    preview.style.display='none';
+    actions.style.display='none';
+    status.style.display='block';
+    status.textContent='📷 ફોટો વંચાય છે... થોડી વાર લાગશે, પેજ બંધ ન કરતા.';
+    try{
+      await loadTesseract();
+      const prepared=await prepareImage(file);
+      const res=await Tesseract.recognize(prepared,'eng',{
+        tessedit_char_whitelist:'0123456789./- '
+      });
+      const lines=res.data.text.split(/\n/)
+        .map(function(l){return l.trim();})
+        .filter(Boolean);
+      // દરેક લીટીનો છેલ્લો અંક માર્ક્સ ગણો
+      const numbers=[];
+      lines.forEach(function(line){
+        const nums=line.match(/\d+(?:\.\d+)?/g);
+        if(nums&&nums.length) numbers.push(nums[nums.length-1]);
+      });
+      if(!numbers.length) throw new Error('ફોટામાં અંક વંચાયા નહીં. ફોટો વધુ સ્પષ્ટ લઈને ફરી પ્રયાસ કરો.');
+      const list=namedStudents();
+      if(!list.length) throw new Error('આ વર્ગમાં વિદ્યાર્થીના નામ નથી. પહેલા નામ ભરો.');
+      const subSel=document.getElementById('scanSubject');
+      const subName=subSel.options[subSel.selectedIndex].text;
+      const semName=document.getElementById('scanSem').value==='1'?'પ્રથમ સત્ર':'દ્વિતીય સત્ર';
+      const typeSel=document.getElementById('scanType');
+      const typeName=typeSel.options[typeSel.selectedIndex].text;
+      status.innerHTML='ફોટામાંથી <b>'+numbers.length+' અંક</b> વંચાયા, વર્ગમાં <b>'+list.length+' વિદ્યાર્થી</b> છે.'+
+        '<br><b>'+subName+' • '+semName+' • '+typeName+'</b> માં ક્રમ પ્રમાણે મૂક્યા છે.'+
+        (numbers.length!==list.length?'<br>⚠️ અંક અને વિદ્યાર્થીની સંખ્યા સરખી નથી, એટલે ક્રમ ખસી ગયો હોઈ શકે. દરેક લીટી ખાસ ચકાસજો.':'')+
+        '<br>ખોટો અંક હોય તો ખાનામાં સુધારી લેજો, ખાલી રાખશો તો એ વિદ્યાર્થીના માર્ક્સ નહીં ભરાય.';
+      preview.innerHTML='<table><tr><th>ક્રમ</th><th>વિદ્યાર્થી</th><th>વ.પ.નં.</th><th>સ્કેન થયેલા માર્ક્સ</th></tr>'+
+        list.map(function(st,i){
+          const v=i<numbers.length?numbers[i]:'';
+          return '<tr><td>'+(i+1)+'</td><td>'+st.name+'</td><td>'+(st.grNo||'')+'</td>'+
+            '<td><input type="number" step="any" class="scan-mark" data-idx="'+i+'" value="'+v+'"></td></tr>';
+        }).join('')+'</table>';
+      preview.style.display='block';
+      actions.style.display='flex';
+    }catch(e){
+      status.textContent='❌ '+e.message;
+    }
+    input.value='';
+  };
+
+  window.applyScanMarks=function(){
+    const list=namedStudents();
+    const sub=document.getElementById('scanSubject').value;
+    const sem=document.getElementById('scanSem').value;
+    const comp=document.getElementById('scanType').value;
+    let applied=0;
+    document.querySelectorAll('.scan-mark').forEach(function(inp){
+      const st=list[Number(inp.getAttribute('data-idx'))];
+      if(!st||inp.value.trim()==='') return;
+      const v=Number(inp.value);
+      if(isNaN(v)) return;
+      if(!st.scores) st.scores={};
+      if(!st.scores[sub]) st.scores[sub]={};
+      st.scores[sub][comp+sem]=v;
+      applied++;
+    });
+    if(!applied){ alert('સેવ કરવા માટે એક પણ માર્ક્સ નથી.'); return; }
+    saveClass();
+    if(window.cloudSaveClass){
+      cloudSaveClass(currentStd+'-'+currentSection,snapshot()).catch(function(){});
+    }
+    renderTable();
+    const ev=document.getElementById('view-entry');
+    if(ev&&!ev.classList.contains('hidden')&&typeof renderEntry==='function') renderEntry();
+    document.getElementById('scanStatus').innerHTML=
+      '✅ <b>'+applied+' વિદ્યાર્થીના માર્ક્સ સેવ થઈ ગયા</b> અને Firebase માં પણ મોકલી દીધા.';
+    document.getElementById('scanActions').style.display='none';
+  };
+})();
 </script>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
