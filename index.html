@@ -581,7 +581,7 @@ table.nipun-table .total-inp{width:50px!important}
 
 <div class="class-bar no-print"><b>👩‍🏫 તમારું ધોરણ પસંદ કરો:</b><button class="cls-btn" data-cls="1" onclick="switchClass(1)">ધોરણ 1</button><button class="cls-btn" data-cls="2" onclick="switchClass(2)">ધોરણ 2</button><button class="cls-btn" data-cls="3" onclick="switchClass(3)">ધોરણ 3</button><button class="cls-btn" data-cls="4" onclick="switchClass(4)">ધોરણ 4</button><button class="cls-btn" data-cls="5" onclick="switchClass(5)">ધોરણ 5</button><button class="cls-btn" data-cls="6" onclick="switchClass(6)">ધોરણ 6</button><button class="cls-btn" data-cls="7" onclick="switchClass(7)">ધોરણ 7</button><button class="cls-btn" data-cls="8" onclick="switchClass(8)">ધોરણ 8</button><span style="font-size:.82rem">દરેક ધોરણનો ડેટા અલગ સેવ થશે</span></div><div class="toolbar">
   <label class="btn btn-success" style="margin:0;">
-    📥 CTS Excel અપલોડ કરો (.xlsx/.xls/.csv)
+    📥 CTS Excel અપલોડ કરો — પૂરું નામ (.xlsx/.xls/.csv)
     <input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importCTSExcel(event)" hidden>
   </label>
   <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
@@ -1559,7 +1559,7 @@ document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName===
 const _renderTable = renderTable;
 renderTable = function(){ _renderTable(); updateClassCount(); };
 
-function normHead(s){ return String(s||'').toLowerCase().replace(/[\s_\-\.\/\(\)]/g,''); }
+function normHead(s){ return String(s||'').toLowerCase().replace(/[\s_\-\.\/\(\)\'`]/g,''); }
 function normGender(v){ const s=String(v||'').trim().toLowerCase();
   if(['m','male','boy','કુમાર','પુરુષ'].includes(s)) return 'Male';
   if(['f','female','girl','કન્યા','સ્ત્રી'].includes(s)) return 'Female';
@@ -1592,19 +1592,33 @@ function parseStdValue(v){
   return roman[r]||NaN;
 }
 function detectImportCols(row){
-  const f={};
+  const f={names:[],firsts:[],middles:[],lasts:[],guardians:[]};
   (row||[]).forEach((cell,c)=>{
-    const h=normHead(cell);
+    let h=normHead(cell);
     if(!h) return;
-    const isOtherName=/father|mother|guardian|school|teacher|principal|પિતા|માતા|વાલી|શાળા/.test(h);
-    if(!isOtherName&&h.includes('guj')&&h.includes('name')) f.nameGuj=c;
-    else if(!isOtherName&&f.name===undefined&&(
-      ['name','studentname','fullname','studentfullname','nameofstudent','student','pupilname','childname','candidate name'.replace(' ',''),
-       'વિદ્યાર્થીનુંનામ','વિદ્યાર્થીનામ','બાળકનુંનામ','નામ'].includes(h)
-      ||h.includes('studentname')||h.includes('nameofstudent')||h.includes('વિદ્યાર્થીનુંનામ'))) f.name=c;
-    if(['firstname','studentfirstname','childfirstname','pupilfirstname','first','પ્રથમનામ','વિદ્યાર્થીનુંપ્રથમનામ'].includes(h)) f.first=c;
-    if(['middlename','studentmiddlename','childmiddlename','middle','fathername','fathersname','father','પિતાનુંનામ','પિતાનામ'].includes(h)) f.middle=c;
-    if(['lastname','studentlastname','childlastname','surname','familyname','last','અટક','અટકનામ'].includes(h)) f.last=c;
+    // NameGuj / StudentNameEnglish / FirstNameGuj જેવા ખાના પણ ઓળખો
+    h=h.replace(/^(gujarati|guj|english|eng)/,'').replace(/(gujarati|guj|english|eng|hindi|ગુજરાતી)$/,'');
+    const isFather=/father|પિતા/.test(h);
+    const isMother=/mother|માતા/.test(h);
+    const isGuardian=/guardian|વાલી/.test(h);
+    const isOther=/school|teacher|principal|શાળા|શિક્ષક|આચાર્ય/.test(h);
+    if(isMother||isOther) {
+      // માતા/શાળાનું નામ વિદ્યાર્થીના નામમાં ન આવે
+    }else if(isFather){
+      if(['fathername','fathersname','father','fatherfirstname','fathersfirstname'].includes(h)||h.includes('પિતા')) f.middles.push(c);
+    }else if(isGuardian){
+      if(['guardianname','guardian'].includes(h)||h.includes('વાલી')) f.guardians.push(c);
+    }else if(['firstname','studentfirstname','childfirstname','pupilfirstname','fname','studentfname','first','પ્રથમનામ','વિદ્યાર્થીનુંપ્રથમનામ'].includes(h)){
+      f.firsts.push(c);
+    }else if(['middlename','studentmiddlename','childmiddlename','mname','studentmname','middle','મધ્યનામ'].includes(h)){
+      f.middles.push(c);
+    }else if(['lastname','studentlastname','childlastname','surname','studentsurname','familyname','lname','studentlname','last','અટક','અટકનામ','છેલ્લુંનામ'].includes(h)){
+      f.lasts.push(c);
+    }else if(['name','studentname','fullname','studentfullname','nameofstudent','nameofchild','student','pupilname','childname','childfullname','candidatename',
+       'વિદ્યાર્થીનુંનામ','વિદ્યાર્થીનામ','બાળકનુંનામ','બાળકનામ','પૂરુંનામ','નામ'].includes(h)
+       ||h.includes('studentname')||h.includes('nameofstudent')||h.includes('વિદ્યાર્થીનુંનામ')){
+      f.names.push(c);
+    }
     if(['grno','grnumber','gr','generalregisterno','generalregister','admissionno','admissionnumber','વપનંબર','વપનં','વયપત્રકનંબર'].includes(h)) f.gr=c;
     if(f.std===undefined&&['studyingclass','studyingstandard','currentclass','currentstandard','class','standard','std','ધોરણ'].includes(h)) f.std=c;
     if(['section','division','div','classsection','વિભાગ'].includes(h)) f.section=c;
@@ -1613,7 +1627,10 @@ function detectImportCols(row){
     if(['socialcat','socialcategory','category','castecategory','જાતિ'].includes(h)) f.social=c;
     if(['dob','dateofbirth','birthdate','જન્મતારીખ'].includes(h)) f.dob=c;
   });
-  if(f.nameGuj!==undefined) f.name=f.nameGuj;
+  if(f.names.length) f.name=f.names[0];
+  if(f.firsts.length) f.first=f.firsts[0];
+  if(f.middles.length) f.middle=f.middles[0];
+  if(f.lasts.length) f.last=f.lasts[0];
   return f;
 }
 function parseDelimitedText(text){
@@ -1742,29 +1759,46 @@ importCTSExcel = async function(e){
  const file=e.target.files[0]; if(!file) return;
  try{
   const sheets=await parseExcelRows(file);
-  const groups={}, seen={}; let total=0, skipped={}, noName=0, headersSeen=[];
+  const groups={}, seen={}; let total=0, skipped={}, noName=0, headersSeen=[], nameColsSeen=[];
   sheets.forEach(({name:sheetName,rows})=>{
    let hi=-1, cols={}, bestScore=-1;
    for(let r=0;r<Math.min(rows.length,50);r++){
      const f=detectImportCols(rows[r]);
-     if(f.name===undefined&&f.first===undefined) continue;
+     if(!f.names.length&&!f.firsts.length) continue;
      let score=4;
+     if(f.middles.length||f.guardians.length) score+=1;
+     if(f.lasts.length) score+=1;
      if(f.std!==undefined) score+=3;
      if(f.section!==undefined) score+=1;
      if(f.gr!==undefined) score+=1;
      if(f.gender!==undefined) score+=1;
      if(score>bestScore){bestScore=score;hi=r;cols=f;headersSeen=rows[r];}
-     if(score>=8) break;
+     if(score>=10) break;
    }
    if(hi===-1) return;
+   nameColsSeen=[...cols.names,...cols.firsts,...cols.middles,...cols.lasts]
+     .map(c=>String(headersSeen[c]||'').trim()).filter(Boolean);
    const sheetStd=parseStdValue(sheetName);
    for(let r=hi+1;r<rows.length;r++){
      const row=rows[r]||[];
-     let name = cols.name!==undefined ? String(row[cols.name]||'').trim() : '';
+     const pickVal=(arr,moreTokens)=>{
+       const vals=(arr||[]).map(c=>String(row[c]||'').trim()).filter(Boolean);
+       if(!vals.length) return '';
+       vals.sort((a,b)=>{
+         if(moreTokens){
+           const d=b.split(/\s+/).length-a.split(/\s+/).length;
+           if(d) return d;
+         }
+         const ag=/[\u0A80-\u0AFF]/.test(a)?1:0, bg=/[\u0A80-\u0AFF]/.test(b)?1:0;
+         return (bg-ag)||(b.length-a.length);
+       });
+       return vals[0];
+     };
+     let name = pickVal(cols.names,true);
      let nameParts=null;
-     const firstVal=cols.first!==undefined?String(row[cols.first]||'').trim():'';
-     const middleVal=cols.middle!==undefined?String(row[cols.middle]||'').trim():'';
-     const lastVal=cols.last!==undefined?String(row[cols.last]||'').trim():'';
+     const firstVal=pickVal(cols.firsts);
+     const middleVal=pickVal(cols.middles)||pickVal(cols.guardians);
+     const lastVal=pickVal(cols.lasts);
      if(firstVal||middleVal||lastVal){
        let studentFirst=firstVal;
        if(!studentFirst&&name){
@@ -1858,6 +1892,9 @@ importCTSExcel = async function(e){
   if(typeof setEntryMode==='function'){ entryMode='student'; entryStudentIdx=0; }
   switchTab('entry');
   let msg='અપલોડ થઈ ગયું! કુલ '+total+' વિદ્યાર્થીઓ\n\n'+summary.join('\n');
+  const sampleNames=(groups[targetKey]||[]).slice(0,3).map(s=>s.name).filter(Boolean);
+  if(sampleNames.length) msg+='\n\nનામ આ રીતે આવ્યા છે:\n'+sampleNames.join('\n');
+  if(nameColsSeen.length) msg+='\n\nExcel માં નામના ખાના મળ્યા: '+nameColsSeen.join(', ');
   const sk=Object.keys(skipped);
   if(sk.length) msg+='\n\n⚠️ આ ધોરણ વાળા લીધા નથી: '+sk.map(k=>k+' ('+skipped[k]+')').join(', ');
   if(noName) msg+='\n⚠️ નામ વગરની '+noName+' હરોળ છોડી';
