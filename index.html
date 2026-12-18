@@ -1602,9 +1602,9 @@ function detectImportCols(row){
       ['name','studentname','fullname','studentfullname','nameofstudent','student','pupilname','childname','candidate name'.replace(' ',''),
        'વિદ્યાર્થીનુંનામ','વિદ્યાર્થીનામ','બાળકનુંનામ','નામ'].includes(h)
       ||h.includes('studentname')||h.includes('nameofstudent')||h.includes('વિદ્યાર્થીનુંનામ'))) f.name=c;
-    if(['firstname','studentfirstname','first','પ્રથમનામ'].includes(h)) f.first=c;
-    if(['middlename','middle','fathername','fathersname','પિતાનુંનામ'].includes(h)) f.middle=c;
-    if(['lastname','surname','last','અટક'].includes(h)) f.last=c;
+    if(['firstname','studentfirstname','childfirstname','pupilfirstname','first','પ્રથમનામ','વિદ્યાર્થીનુંપ્રથમનામ'].includes(h)) f.first=c;
+    if(['middlename','studentmiddlename','childmiddlename','middle','fathername','fathersname','father','પિતાનુંનામ','પિતાનામ'].includes(h)) f.middle=c;
+    if(['lastname','studentlastname','childlastname','surname','familyname','last','અટક','અટકનામ'].includes(h)) f.last=c;
     if(['grno','grnumber','gr','generalregisterno','generalregister','admissionno','admissionnumber','વપનંબર','વપનં','વયપત્રકનંબર'].includes(h)) f.gr=c;
     if(f.std===undefined&&['studyingclass','studyingstandard','currentclass','currentstandard','class','standard','std','ધોરણ'].includes(h)) f.std=c;
     if(['section','division','div','classsection','વિભાગ'].includes(h)) f.section=c;
@@ -1762,17 +1762,22 @@ importCTSExcel = async function(e){
      const row=rows[r]||[];
      let name = cols.name!==undefined ? String(row[cols.name]||'').trim() : '';
      let nameParts=null;
-     if(cols.first!==undefined||cols.last!==undefined){
-       nameParts={
-         first: cols.first!==undefined?String(row[cols.first]||'').trim():'',
-         middle: cols.middle!==undefined?String(row[cols.middle]||'').trim().split(/\s+/)[0]:'',
-         last: cols.last!==undefined?String(row[cols.last]||'').trim():''
-       };
-       if(!name||name.split(/\s+/).length<2){
-         const parts=[nameParts.first,nameParts.middle,nameParts.last].filter(Boolean);
-         if(parts.length>1) name=parts.join(' ');
-         else nameParts=null;
-       }else nameParts=null;
+     const firstVal=cols.first!==undefined?String(row[cols.first]||'').trim():'';
+     const middleVal=cols.middle!==undefined?String(row[cols.middle]||'').trim():'';
+     const lastVal=cols.last!==undefined?String(row[cols.last]||'').trim():'';
+     if(firstVal||middleVal||lastVal){
+       let studentFirst=firstVal;
+       if(!studentFirst&&name){
+         // નામના ખાનામાં ફક્ત વિદ્યાર્થીનું નામ હોય, કે પૂરું નામ હોય,
+         // બંનેમાંથી પિતાનું નામ અને અટક બાદ કરતાં વિદ્યાર્થીનું નામ રહે
+         const drop=new Set((middleVal+' '+lastVal).toLowerCase().split(/\s+/).filter(Boolean));
+         const rest=name.split(/\s+/).filter(w=>!drop.has(w.toLowerCase()));
+         studentFirst=rest.join(' ')||name.split(/\s+/)[0];
+       }
+       if(studentFirst||middleVal||lastVal){
+         nameParts={first:studentFirst,middle:middleVal,last:lastVal};
+         name=[studentFirst,middleVal,lastVal].filter(Boolean).join(' ');
+       }
      }
      if(!name){ if(row.some(c=>String(c??'').trim())) noName++; continue; }
      if(/^(name|student name|student|total|કુલ|વિદ્યાર્થીનું નામ)$/i.test(name)) continue;
@@ -1786,7 +1791,7 @@ importCTSExcel = async function(e){
      if(cols.section===undefined&&secInStd) sec=normSection(secInStd[1]);
      const gr = cols.gr!==undefined ? String(row[cols.gr]||'').trim().replace(/\.0$/,'') : '';
      const key = std+'-'+sec;
-     const nn = normalizeStudentName(name,nameParts,true);
+     const nn = normalizeStudentName(name,nameParts,false);
      const dedupe = gr ? 'gr'+gr : 'nm'+(nn.en||nn.guj).toLowerCase();
      seen[key]=seen[key]||new Set();
      if(seen[key].has(dedupe)) continue;
@@ -3047,7 +3052,14 @@ function gujToLatin(text){
 function normalizeStudentName(name,parts,assumeSurnameFirst){
   const clean=s=>String(s||'').trim().replace(/\s+/g,' ');
   if(parts&&(clean(parts.first)||clean(parts.last))){
-    const seg=[parts.first,parts.middle,parts.last].map(clean).filter(Boolean);
+    let middle=clean(parts.middle);
+    const lastTokens=clean(parts.last).split(' ').filter(Boolean);
+    const middleTokens=middle.split(' ').filter(Boolean);
+    if(lastTokens.length&&middleTokens.length>1&&
+       middleTokens[middleTokens.length-1].toLowerCase()===lastTokens[lastTokens.length-1].toLowerCase()){
+      middle=middleTokens.slice(0,-1).join(' ');
+    }
+    const seg=[parts.first,middle,parts.last].map(clean).filter(Boolean);
     const en=seg.map(s=>/[A-Za-z]/.test(s)?titleCaseName(s):titleCaseName(gujToLatin(s))).join(' ');
     const guj=seg.map(s=>/[A-Za-z]/.test(s)?transliterateName(s):s).join(' ');
     return {guj,en};
@@ -3090,7 +3102,7 @@ function normalizeExistingStudents(){
   students.forEach(st=>{
     if(!String(st.name||'').trim()) return;
     if(!st.nameEn){
-      const nn=normalizeStudentName(st.name,null,/[A-Za-z]/.test(st.name));
+      const nn=normalizeStudentName(st.name,null,false);
       st.name=nn.guj; st.nameEn=nn.en;
     }else if(/[A-Za-z]/.test(st.name)){
       st.name=transliterateName(st.nameEn);
