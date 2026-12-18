@@ -1439,7 +1439,7 @@ window.onload = () => {
 
 // ===== Multi-class + Individual print =====
 let currentClass = Number(localStorage.getItem('parinam_current_class')||6);
-function classKey(c){return 'parinam_class_'+c+'_v1';}
+function classKey(c){var sid=window.__schoolId||'home';return sid==='home'?'parinam_class_'+c+'_v1':'parinam_class_'+sid+'_'+c+'_v1';}
 function snapshot(){return {meta:{schoolName:val('schoolName'),talukaDist:val('talukaDist'),stdPreset:val('stdPreset'),stdClass:val('stdClass'),acadYear:val('acadYear'),totalWorkDays:val('totalWorkDays'),patrakBMax:val('patrakBMax')},activeSubjects,students};}
 function val(id){return document.getElementById(id).value;}
 function saveClass(){try{localStorage.setItem(classKey(currentClass),JSON.stringify(snapshot()));localStorage.setItem('parinam_current_class',currentClass);}catch(e){}}
@@ -3513,11 +3513,18 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   var SEC_GUJ_L={A:'અ',B:'બ',C:'ક',D:'ડ'};
   var teachers=[];
   var teachersUpdatedAt=0;
+  var schools=[];
+  var schoolsUpdatedAt=0;
+  var editingSchoolId='';
   var session=null;
   var pendingEmail='';
+  var pendingPin='';
+  var HOME_SCHOOL_NAME=(document.getElementById('schoolName')||{}).value||'મારી શાળા';
 
   try{ teachers=JSON.parse(localStorage.getItem('parinam_teachers_v1')||'[]'); }catch(e){ teachers=[]; }
   teachersUpdatedAt=Number(localStorage.getItem('parinam_teachers_updated')||0);
+  try{ schools=JSON.parse(localStorage.getItem('parinam_schools_v1')||'[]'); }catch(e){ schools=[]; }
+  schoolsUpdatedAt=Number(localStorage.getItem('parinam_schools_updated')||0);
   session=null;
   localStorage.removeItem('parinam_login_v1'); // દર વખતે ઈમેલ ફરજિયાત
 
@@ -3538,6 +3545,24 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   #teacherList table{width:100%;border-collapse:collapse;font-size:.95rem}
   #teacherList td,#teacherList th{border-bottom:1px solid #e2e8f0;padding:7px 9px;text-align:left}
   #loginInfo{font-weight:800;margin-left:10px}
+  #loginPin{display:none;text-align:center;letter-spacing:6px;font-weight:800}
+  #loginChoice{display:none;margin-top:10px}
+  #loginChoice button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:2px solid #0f766e;background:#f0fdfa;font-family:inherit;font-weight:800;cursor:pointer}
+  #schoolOverlay{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:9999;display:none;overflow:auto;padding:14px}
+  #schoolBox{background:#fff;max-width:1240px;margin:14px auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  #schoolBox h2{margin:0 0 4px;color:#14532d}
+  .school-form{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-top:12px;background:#f0fdfa;border:1.5px solid #99f6e4;border-radius:12px;padding:12px}
+  .school-form label{font-size:.82rem;font-weight:800;color:#334155;display:flex;flex-direction:column;gap:4px}
+  .school-form input,.school-form select{padding:9px;border:1.5px solid #94a3b8;border-radius:9px;font-family:inherit;font-size:.95rem}
+  #schoolList{margin-top:14px;overflow:auto}
+  #schoolList table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:1080px}
+  #schoolList th{background:#0f766e;color:#fff;padding:8px 7px;text-align:left;white-space:nowrap}
+  #schoolList td{border-bottom:1px solid #e2e8f0;padding:7px;vertical-align:middle}
+  .st-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-weight:800;font-size:.8rem;white-space:nowrap}
+  .st-active{background:#dcfce7;color:#15803d}.st-paused{background:#e2e8f0;color:#475569}.st-expired{background:#fee2e2;color:#b91c1c}
+  .pin-chip{display:inline-block;background:#fef9c3;border:1.5px solid #facc15;border-radius:8px;padding:2px 9px;font-weight:900;letter-spacing:2px}
+  .act-btn{border:1.5px solid #cbd5e1;background:#fff;border-radius:8px;padding:5px 8px;margin:1px;cursor:pointer;font-size:.95rem;font-family:inherit}
+  .act-btn:hover{background:#f1f5f9}
   .ps-page{page-break-after:always;color:#000;background:#fff}
   .ps-page:last-child{page-break-after:auto}
   .ps-banner{height:14mm;overflow:hidden;text-align:center;border-bottom:2px solid #1e3a8a;margin-bottom:2mm}
@@ -3582,9 +3607,12 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     '<div style="font-weight:700;color:#475569">તમારો ઈમેલ નાખીને અંદર આવો</div>'+
     '<input type="email" id="loginEmail" placeholder="તમારો ઈમેલ" autocomplete="email" '+
     'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
+    '<input type="password" id="loginPin" placeholder="આચાર્ય PIN" inputmode="numeric" maxlength="8" autocomplete="off" '+
+    'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
+    '<div id="loginChoice"></div>'+
     '<button class="btn btn-success" style="width:100%;margin-top:12px;padding:12px;font-size:1.05rem" onclick="doTeacherLogin()">અંદર આવો</button>'+
     '<div id="loginError"></div>'+
-    '<div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષકને ફક્ત પોતાનું ધોરણ-વર્ગ દેખાશે. એડમિનને બધા ધોરણ દેખાશે.</div>'+
+    '<div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષક ફક્ત ઈમેલથી અંદર આવશે અને એને પોતાનું ધોરણ-વર્ગ જ દેખાશે. આચાર્યને ઈમેલ સાથે PIN પણ નાખવો પડશે.</div>'+
     '</div>';
   document.body.appendChild(loginOverlay);
 
@@ -3608,7 +3636,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     '<label>ઈમેલ<input type="email" id="teacherEmail" placeholder="teacher@gmail.com" style="width:220px"></label>'+
     '<button class="btn btn-success" onclick="addTeacher()">+ શિક્ષક ઉમેરો</button>'+
     '</div>'+
-    '<div style="margin-top:10px;font-weight:700;color:#1e3a8a">એડમિન (બધા ધોરણ દેખાશે): '+ADMIN_EMAILS.join(' , ')+'</div>'+
+    '<div id="teacherPanelNote" style="margin-top:10px;font-weight:700;color:#1e3a8a"></div>'+
     '<div id="teacherList"></div>'+
     '</div>';
   document.body.appendChild(teacherOverlay);
@@ -3630,7 +3658,13 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   logoutBtn.textContent='બહાર નીકળો';
   logoutBtn.style.display='none';
   logoutBtn.onclick=function(){ window.doLogout(); };
-  if(classBar){ classBar.appendChild(loginInfo); classBar.appendChild(teacherBtn); classBar.appendChild(logoutBtn); }
+  var schoolBtn=document.createElement('button');
+  schoolBtn.className='cls-btn';
+  schoolBtn.id='schoolAdminBtn';
+  schoolBtn.textContent='🏫 Admin Control Panel';
+  schoolBtn.style.display='none';
+  schoolBtn.onclick=function(){ window.openSchoolPanel(); };
+  if(classBar){ classBar.appendChild(loginInfo); classBar.appendChild(teacherBtn); classBar.appendChild(schoolBtn); classBar.appendChild(logoutBtn); }
 
   function saveTeachersLocal(){
     localStorage.setItem('parinam_teachers_v1',JSON.stringify(teachers));
@@ -3657,62 +3691,257 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       saveTeachersLocal();
       renderTeacherList();
       revalidateSession();
-      if(pendingEmail) tryLogin(pendingEmail,true);
+      if(pendingEmail) tryLogin(pendingEmail,true,pendingPin);
     }else if(teachersUpdatedAt>remoteAt&&window.cloudSaveTeachers){
       cloudSaveTeachers(teachers,teachersUpdatedAt).catch(function(){});
     }
   };
+
+  function saveSchoolsLocal(){
+    localStorage.setItem('parinam_schools_v1',JSON.stringify(schools));
+    localStorage.setItem('parinam_schools_updated',String(schoolsUpdatedAt));
+  }
+  function saveSchools(){
+    schoolsUpdatedAt=Date.now();
+    saveSchoolsLocal();
+    if(window.cloudSaveSchools){
+      cloudSaveSchools(schools,schoolsUpdatedAt).catch(function(){});
+    }
+  }
+  window.applyRemoteSchools=function(remote){
+    var items=[],remoteAt=0;
+    if(Array.isArray(remote)){ items=remote; }
+    else if(remote&&typeof remote==='object'){
+      items=remote.items||[];
+      if(items&&!Array.isArray(items)) items=Object.keys(items).map(function(k){return items[k];});
+      remoteAt=Number(remote.updatedAt||0);
+    }
+    if(remoteAt>schoolsUpdatedAt){
+      schools=items||[];
+      schoolsUpdatedAt=remoteAt;
+      saveSchoolsLocal();
+      renderSchoolList();
+      revalidateSession();
+      if(pendingEmail) tryLogin(pendingEmail,true,pendingPin);
+    }else if(schoolsUpdatedAt>remoteAt&&window.cloudSaveSchools){
+      cloudSaveSchools(schools,schoolsUpdatedAt).catch(function(){});
+    }
+  };
+  function escHtml(s){
+    return String(s===null||s===undefined?'':s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+  function todayISO(){
+    var d=new Date();
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function plusYearISO(fromISO){
+    var d=fromISO?new Date(fromISO+'T00:00:00'):new Date();
+    if(isNaN(d.getTime())) d=new Date();
+    d.setFullYear(d.getFullYear()+1);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  function fmtDateIN(iso){
+    if(!iso) return '-';
+    var p=String(iso).split('-');
+    return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso;
+  }
+  function schoolById(id){
+    return schools.filter(function(s){return s.id===id;})[0]||null;
+  }
+  function schoolState(s){
+    if(!s) return 'active';
+    if(s.status==='paused') return 'paused';
+    if(s.expiry&&todayISO()>s.expiry) return 'expired';
+    return 'active';
+  }
+  function schoolBlockMsg(s){
+    if(schoolState(s)==='paused')
+      return (s.name||'શાળા')+' નું ખાતું હાલ બંધ (Paused) છે. એડમિનનો સંપર્ક કરો.';
+    return (s.name||'શાળા')+' નું વાર્ષિક સબસ્ક્રિપ્શન '+fmtDateIN(s.expiry)+' ના રોજ પૂરું થઈ ગયું છે. રિન્યુ માટે એડમિનનો સંપર્ક કરો.';
+  }
+  function teacherSchoolId(t){ return t.schoolId||'home'; }
+  function schoolNameOf(id){
+    if(!id||id==='home') return HOME_SCHOOL_NAME;
+    var s=schoolById(id);
+    return s?s.name:id;
+  }
 
   function entriesFor(email){
     return teachers.filter(function(t){
       return String(t.email||'').trim().toLowerCase()===email;
     });
   }
-  function makeSession(email){
+  function makeSession(email,pin,chosenSchoolId){
     if(ADMIN_EMAILS.indexOf(email)>-1){
-      return {email:email,name:'એડમિન',role:'admin',classes:[]};
+      return {email:email,name:'એડમિન',role:'admin',schoolId:'home',
+        schoolName:HOME_SCHOOL_NAME,classes:[]};
     }
+    // આચાર્ય : ઈમેલ + PIN
+    var school=schools.filter(function(s){
+      return String(s.principalEmail||'').trim().toLowerCase()===email;
+    })[0];
+    if(school){
+      if(schoolState(school)!=='active') return {error:schoolBlockMsg(school)};
+      if(!pin) return {needPin:true,school:school};
+      if(String(pin)!==String(school.pin||''))
+        return {needPin:true,school:school,error:'PIN ખોટો છે. સાચો PIN નાખો.'};
+      return {email:email,name:'આચાર્ય',role:'principal',schoolId:school.id,
+        schoolName:school.name,expiry:school.expiry,classes:null};
+    }
+    // શિક્ષક : ફક્ત ઈમેલ
     var list=entriesFor(email);
     if(!list.length) return null;
-    return {email:email,name:list[0].name||'',role:'teacher',
-      classes:list.map(function(t){return t.std+'-'+t.sec;})};
+    var bySchool={};
+    list.forEach(function(x){
+      var sid=teacherSchoolId(x);
+      (bySchool[sid]=bySchool[sid]||[]).push(x);
+    });
+    var valid=[],blocked=null;
+    Object.keys(bySchool).forEach(function(sid){
+      if(sid==='home'){ valid.push(sid); return; }
+      var rec=schoolById(sid);
+      if(rec&&schoolState(rec)==='active') valid.push(sid);
+      else if(rec) blocked=rec;
+    });
+    if(chosenSchoolId) valid=valid.filter(function(sid){return sid===chosenSchoolId;});
+    if(!valid.length){
+      if(blocked) return {error:schoolBlockMsg(blocked)};
+      return null;
+    }
+    if(valid.length>1){
+      return {choose:valid.map(function(sid){
+        return {id:sid,name:schoolNameOf(sid)};
+      })};
+    }
+    var sid2=valid[0], mine=bySchool[sid2];
+    var rec2=sid2==='home'?null:schoolById(sid2);
+    return {email:email,name:mine[0].name||'',role:'teacher',schoolId:sid2,
+      schoolName:schoolNameOf(sid2),expiry:rec2?rec2.expiry:'',
+      classes:mine.map(function(x){return x.std+'-'+x.sec;})};
+  }
+  function forceLogout(msg){
+    doLogout();
+    var err=document.getElementById('loginError');
+    if(err&&msg) err.textContent=msg;
   }
   function revalidateSession(){
     if(!session||session.role==='admin') return;
-    var fresh=makeSession(session.email);
-    if(!fresh){ doLogout(); return; }
+    if(session.role==='principal'){
+      var rec=schoolById(session.schoolId);
+      if(!rec){ forceLogout('તમારી શાળાનું ખાતું કાઢી નાખવામાં આવ્યું છે. એડમિનનો સંપર્ક કરો.'); return; }
+      if(String(rec.principalEmail||'').trim().toLowerCase()!==session.email){
+        forceLogout('આચાર્યનો ઈમેલ બદલાઈ ગયો છે. નવા ઈમેલથી અંદર આવો.'); return;
+      }
+      if(schoolState(rec)!=='active'){ forceLogout(schoolBlockMsg(rec)); return; }
+      session.schoolName=rec.name; session.expiry=rec.expiry;
+      applyAccess();
+      return;
+    }
+    var fresh=makeSession(session.email,'',session.schoolId);
+    if(!fresh){ forceLogout('તમારું નામ શિક્ષકોની યાદીમાંથી કાઢી નાખવામાં આવ્યું છે.'); return; }
+    if(fresh.error){ forceLogout(fresh.error); return; }
+    if(fresh.needPin||fresh.choose) return;
     session=fresh;
     applyAccess();
   }
-  function tryLogin(email,silent){
+  function enterSchoolContext(s){
+    var sid=s.schoolId||'home';
+    window.__schoolId=sid;
+    window.__loggedInSchool=sid;
+    if(window.cloudSetSchool) cloudSetSchool(sid);
+    var target=(s.role==='teacher'&&s.classes&&s.classes.length)
+      ? s.classes[0] : (currentStd+'-'+currentSection);
+    var realSave=saveClass;
+    saveClass=function(){}; // જૂની શાળાનો ડેટા નવી શાળામાં સેવ ન થઈ જાય
+    try{ switchClass(target); }finally{ saveClass=realSave; }
+    var named=students.some(function(x){return x&&String(x.name||'').trim();});
+    if(!named){
+      var rec=sid==='home'?null:schoolById(sid);
+      var setIf=function(id,v){
+        var e=document.getElementById(id);
+        if(e&&v!==undefined&&v!==null&&v!=='') e.value=v;
+      };
+      if(rec){
+        setIf('schoolName',rec.name);
+        setIf('talukaDist',(rec.taluka||'')+(rec.district?', '+rec.district:''));
+        setIf('district',rec.district);
+        setIf('crc',rec.crc);
+      }else if(sid==='home'){
+        setIf('schoolName',HOME_SCHOOL_NAME);
+      }
+      if(typeof renderTable==='function') renderTable();
+    }
+  }
+  function tryLogin(email,silent,pin,chosenSchoolId){
     email=String(email||'').trim().toLowerCase();
+    pin=String(pin||'').trim();
     var err=document.getElementById('loginError');
+    var pinInp=document.getElementById('loginPin');
+    var choice=document.getElementById('loginChoice');
     if(!email||email.indexOf('@')<0){
       if(!silent) err.textContent='સાચો ઈમેલ લખો.';
       return false;
     }
-    var s=makeSession(email);
+    var s=makeSession(email,pin,chosenSchoolId);
     if(!s){
-      pendingEmail=email;
-      if(!silent) err.textContent='આ ઈમેલ નોંધાયેલ નથી. એડમિનને તમારું નામ, ધોરણ-વર્ગ અને ઈમેલ નોંધવા કહો.';
+      pendingEmail=email; pendingPin=pin;
+      if(!silent) err.textContent='આ ઈમેલ નોંધાયેલ નથી. આચાર્યને તમારું નામ, ધોરણ-વર્ગ અને ઈમેલ નોંધવા કહો.';
       return false;
     }
-    pendingEmail='';
+    if(s.needPin){
+      pendingEmail=email;
+      if(pinInp){ pinInp.style.display='block'; if(!silent) pinInp.focus(); }
+      err.textContent=s.error||('તમે '+(s.school?s.school.name:'શાળા')+' ના આચાર્ય છો. તમારો PIN નાખો.');
+      return false;
+    }
+    if(s.choose){
+      pendingEmail=email;
+      if(choice){
+        choice.style.display='block';
+        choice.innerHTML='<div style="font-weight:800;color:#334155">તમારો ઈમેલ એકથી વધુ શાળામાં નોંધાયેલ છે. શાળા પસંદ કરો:</div>'+
+          s.choose.map(function(c){
+            return '<button type="button" onclick="chooseTeacherSchool(\''+c.id+'\')">'+escHtml(c.name)+'</button>';
+          }).join('');
+      }
+      err.textContent='';
+      return false;
+    }
+    if(s.error){
+      pendingEmail=''; pendingPin='';
+      err.textContent=s.error;
+      return false;
+    }
+    pendingEmail=''; pendingPin='';
     session=s;
     err.textContent='';
+    if(pinInp){ pinInp.style.display='none'; pinInp.value=''; }
+    if(choice){ choice.style.display='none'; choice.innerHTML=''; }
     loginOverlay.style.display='none';
     document.documentElement.classList.add('logged-in');
+    enterSchoolContext(s);
     applyAccess();
     return true;
   }
+  window.chooseTeacherSchool=function(id){
+    tryLogin(pendingEmail||document.getElementById('loginEmail').value,false,'',id);
+  };
   window.doTeacherLogin=function(){
-    tryLogin(document.getElementById('loginEmail').value,false);
+    var pinInp=document.getElementById('loginPin');
+    tryLogin(document.getElementById('loginEmail').value,false,
+      pinInp&&pinInp.style.display!=='none'?pinInp.value:'');
   };
   window.doLogout=function(){
     session=null;
+    window.__loggedInSchool=null;
     document.documentElement.classList.remove('logged-in');
     localStorage.removeItem('parinam_login_v1');
     document.getElementById('loginEmail').value='';
+    var pinInp=document.getElementById('loginPin');
+    if(pinInp){ pinInp.value=''; pinInp.style.display='none'; }
+    var choice=document.getElementById('loginChoice');
+    if(choice){ choice.style.display='none'; choice.innerHTML=''; }
     document.getElementById('loginError').textContent='';
     loginOverlay.style.display='flex';
     applyAccess();
@@ -3720,18 +3949,23 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
 
   function allowedClasses(){
     if(!session) return [];
-    if(session.role==='admin') return null; // બધા
+    if(session.role==='admin'||session.role==='principal') return null; // પોતાની શાળાના બધા ધોરણ
     return session.classes||[];
   }
   function applyAccess(){
     var allowed=allowedClasses();
-    teacherBtn.style.display=(session&&session.role==='admin')?'':'none';
+    teacherBtn.style.display=(session&&(session.role==='admin'||session.role==='principal'))?'':'none';
+    schoolBtn.style.display=(session&&session.role==='admin')?'':'none';
     logoutBtn.style.display=session?'':'none';
     if(!session){ loginInfo.textContent=''; return; }
     if(session.role==='admin'){
-      loginInfo.textContent='👑 '+session.email+' (એડમિન)';
+      loginInfo.textContent='👑 '+session.email+' (એડમિન)'+
+        (session.schoolId&&session.schoolId!=='home'?' • 🏫 '+session.schoolName:'');
+    }else if(session.role==='principal'){
+      loginInfo.textContent='🏫 '+session.schoolName+' • આચાર્ય'+
+        (session.expiry?' • સબસ્ક્રિપ્શન '+fmtDateIN(session.expiry)+' સુધી':'');
     }else{
-      loginInfo.textContent='👩‍🏫 '+(session.name||session.email)+' • '+
+      loginInfo.textContent='👩‍🏫 '+(session.name||session.email)+' • '+session.schoolName+' • '+
         allowed.map(function(k){
           var p=k.split('-'); return classLabel(Number(p[0]),p[1]);
         }).join(', ');
@@ -3776,9 +4010,19 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     return _switchClass(c);
   };
 
-  // ---- એડમિન : શિક્ષક ઉમેરો / કાઢો ----
+  // ---- આચાર્ય / એડમિન : પોતાની શાળાના શિક્ષક ઉમેરો / કાઢો ----
+  function canManageTeachers(){
+    return session&&(session.role==='admin'||session.role==='principal');
+  }
   window.openTeacherPanel=function(){
-    if(!session||session.role!=='admin'){ alert('શિક્ષકોની યાદી ફક્ત એડમિન બદલી શકે.'); return; }
+    if(!canManageTeachers()){ alert('શિક્ષકોની યાદી ફક્ત આચાર્ય કે એડમિન બદલી શકે.'); return; }
+    var note=document.getElementById('teacherPanelNote');
+    if(note){
+      note.textContent='🏫 '+schoolNameOf(session.schoolId)+' ના શિક્ષકો'+
+        (session.role==='admin'
+          ? ' • એડમિન (બધા ધોરણ દેખાશે): '+ADMIN_EMAILS.join(' , ')
+          : (session.expiry?' • સબસ્ક્રિપ્શન '+fmtDateIN(session.expiry)+' સુધી':''));
+    }
     renderTeacherList();
     teacherOverlay.style.display='block';
   };
@@ -3786,18 +4030,22 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   function renderTeacherList(){
     var el=document.getElementById('teacherList');
     if(!el) return;
-    if(!teachers.length){
+    var sid=session?session.schoolId:'home';
+    var mine=teachers.map(function(t,i){return {t:t,i:i};})
+      .filter(function(x){return teacherSchoolId(x.t)===sid;});
+    if(!mine.length){
       el.innerHTML='<p style="font-weight:700;color:#64748b">હજુ એક પણ શિક્ષક નોંધાયેલ નથી. ઉપરથી નામ, ધોરણ-વર્ગ અને ઈમેલ લખીને ઉમેરો.</p>';
       return;
     }
     el.innerHTML='<table><tr><th>ક્રમ</th><th>શિક્ષકનું નામ</th><th>ધોરણ-વર્ગ</th><th>ઈમેલ</th><th></th></tr>'+
-      teachers.map(function(t,i){
-        return '<tr><td>'+(i+1)+'</td><td>'+t.name+'</td><td>'+
-          classLabel(Number(t.std),t.sec)+'</td><td>'+t.email+'</td>'+
-          '<td><button class="btn btn-danger" onclick="deleteTeacher('+i+')">કાઢી નાખો</button></td></tr>';
+      mine.map(function(x,n){
+        return '<tr><td>'+(n+1)+'</td><td>'+escHtml(x.t.name)+'</td><td>'+
+          classLabel(Number(x.t.std),x.t.sec)+'</td><td>'+escHtml(x.t.email)+'</td>'+
+          '<td><button class="btn btn-danger" onclick="deleteTeacher('+x.i+')">કાઢી નાખો</button></td></tr>';
       }).join('')+'</table>';
   }
   window.addTeacher=function(){
+    if(!canManageTeachers()){ alert('શિક્ષકોની યાદી ફક્ત આચાર્ય કે એડમિન બદલી શકે.'); return; }
     var name=document.getElementById('teacherName').value.trim();
     var std=document.getElementById('teacherStd').value;
     var sec=document.getElementById('teacherSec').value;
@@ -3805,11 +4053,17 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     if(!name){ alert('શિક્ષકનું નામ લખો.'); return; }
     if(!email||email.indexOf('@')<0){ alert('સાચો ઈમેલ લખો.'); return; }
     if(ADMIN_EMAILS.indexOf(email)>-1){ alert('આ ઈમેલ એડમિનનો છે, એને બધા ધોરણ દેખાશે.'); return; }
+    var isPrincipal=schools.some(function(s){
+      return String(s.principalEmail||'').trim().toLowerCase()===email;
+    });
+    if(isPrincipal){ alert('આ ઈમેલ આચાર્યનો છે. આચાર્ય ઈમેલ + PIN થી અંદર આવશે, શિક્ષક તરીકે નોંધવાની જરૂર નથી.'); return; }
     var dup=teachers.some(function(t){
-      return t.email===email&&String(t.std)===String(std)&&t.sec===sec;
+      return teacherSchoolId(t)===session.schoolId&&
+        String(t.email||'').trim().toLowerCase()===email&&
+        String(t.std)===String(std)&&t.sec===sec;
     });
     if(dup){ alert('આ શિક્ષક આ ધોરણ-વર્ગ માટે પહેલેથી નોંધાયેલ છે.'); return; }
-    teachers.push({name:name,std:std,sec:sec,email:email});
+    teachers.push({name:name,std:std,sec:sec,email:email,schoolId:session.schoolId});
     saveTeachers();
     renderTeacherList();
     document.getElementById('teacherName').value='';
@@ -3819,10 +4073,281 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   };
   window.deleteTeacher=function(i){
     var t=teachers[i]; if(!t) return;
+    if(!canManageTeachers()||teacherSchoolId(t)!==session.schoolId){
+      alert('તમે ફક્ત તમારી શાળાના શિક્ષકો કાઢી શકો.'); return;
+    }
     if(!confirm(t.name+' ('+classLabel(Number(t.std),t.sec)+') ને યાદીમાંથી કાઢી નાખવા છે?')) return;
     teachers.splice(i,1);
     saveTeachers();
     renderTeacherList();
+  };
+
+  // ---- Admin Control Panel : ફક્ત મુખ્ય એડમિન શાળાઓ ઉમેરી શકે ----
+  var schoolOverlay=document.createElement('div');
+  schoolOverlay.id='schoolOverlay';
+  schoolOverlay.innerHTML=
+    '<div id="schoolBox">'+
+    '<div style="display:flex;justify-content:space-between;align-items:start;gap:10px">'+
+    '<div><h2>🏫 Admin Control Panel</h2>'+
+    '<div style="font-weight:700;color:#475569">અહીંથી અન્ય શાળાને વાર્ષિક સબસ્ક્રિપ્શન આપો. આચાર્ય ઈમેલ + PIN થી અંદર આવીને પોતાની શાળાના શિક્ષકો ઉમેરી શકશે, પણ બીજી શાળા ઉમેરી શકશે નહીં. શિક્ષકો ફક્ત ઈમેલથી અંદર આવશે.</div></div>'+
+    '<button class="btn" onclick="closeSchoolPanel()">✕ બંધ કરો</button></div>'+
+    '<div id="schoolSummary" style="margin-top:10px;font-weight:800;color:#0f766e"></div>'+
+    '<h3 id="schFormTitle" style="margin:14px 0 0;color:#14532d">નવી શાળા ઉમેરો</h3>'+
+    '<div class="school-form">'+
+    '<label>DISE કોડ<input type="text" id="schDise" inputmode="numeric" placeholder="2407060___" style="width:140px"></label>'+
+    '<label>શાળાનું નામ<input type="text" id="schName" placeholder="શાળાનું નામ" style="width:230px"></label>'+
+    '<label>અધિકૃત ઈમેલ (આચાર્ય)<input type="email" id="schEmail" placeholder="principal@gmail.com" style="width:230px"></label>'+
+    '<label>સિક્રેટ PIN<input type="text" id="schPin" inputmode="numeric" maxlength="8" style="width:90px;text-align:center;font-weight:900;letter-spacing:2px"></label>'+
+    '<button class="btn" type="button" onclick="regenSchoolPin()" title="નવો PIN બનાવો">🎲 PIN</button>'+
+    '<label>સી.આર.સી.<input type="text" id="schCrc" style="width:130px"></label>'+
+    '<label>તાલુકો<input type="text" id="schTaluka" style="width:130px"></label>'+
+    '<label>જિલ્લો<input type="text" id="schDistrict" style="width:130px"></label>'+
+    '<label>મોબાઈલ<input type="tel" id="schMobile" inputmode="numeric" maxlength="13" placeholder="98XXX XXXXX" style="width:140px"></label>'+
+    '<label>એક્સપાયરી તારીખ<input type="date" id="schExpiry"></label>'+
+    '<label>સ્થિતિ<select id="schStatus"><option value="active">Active</option><option value="paused">Paused</option></select></label>'+
+    '<button class="btn btn-success" id="schSaveBtn" onclick="saveSchool()">+ શાળા ઉમેરો</button>'+
+    '<button class="btn" id="schCancelBtn" onclick="resetSchoolForm()" style="display:none">રદ કરો</button>'+
+    '</div>'+
+    '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">'+
+    '<b>શાળાઓની યાદી</b>'+
+    '<input type="text" id="schSearch" placeholder="🔍 નામ, DISE, ઈમેલ કે તાલુકાથી શોધો" oninput="renderSchoolList()" '+
+    'style="flex:1;min-width:220px;padding:9px;border:1.5px solid #94a3b8;border-radius:9px;font-family:inherit">'+
+    '</div>'+
+    '<div id="schoolList"></div>'+
+    '</div>';
+  document.body.appendChild(schoolOverlay);
+  schoolOverlay.addEventListener('click',function(e){
+    if(e.target===schoolOverlay) closeSchoolPanel();
+  });
+
+  function isSuperAdmin(){ return session&&session.role==='admin'; }
+  function genPin(){ return String(Math.floor(1000+Math.random()*9000)); }
+  window.regenSchoolPin=function(){
+    document.getElementById('schPin').value=genPin();
+  };
+  window.resetSchoolForm=function(){
+    editingSchoolId='';
+    ['schDise','schName','schEmail','schCrc','schTaluka','schDistrict','schMobile']
+      .forEach(function(id){ document.getElementById(id).value=''; });
+    document.getElementById('schPin').value=genPin();
+    document.getElementById('schExpiry').value=plusYearISO(todayISO());
+    document.getElementById('schStatus').value='active';
+    document.getElementById('schFormTitle').textContent='નવી શાળા ઉમેરો';
+    document.getElementById('schSaveBtn').textContent='+ શાળા ઉમેરો';
+    document.getElementById('schCancelBtn').style.display='none';
+  };
+  window.openSchoolPanel=function(){
+    if(!isSuperAdmin()){ alert('શાળાઓ ફક્ત મુખ્ય એડમિન જ ઉમેરી શકે.'); return; }
+    if(!editingSchoolId) resetSchoolForm();
+    renderSchoolList();
+    schoolOverlay.style.display='block';
+  };
+  window.closeSchoolPanel=function(){ schoolOverlay.style.display='none'; };
+
+  function renderSchoolList(){
+    var el=document.getElementById('schoolList');
+    if(!el) return;
+    var sum=document.getElementById('schoolSummary');
+    if(sum){
+      var nActive=0,nPaused=0,nExpired=0,nSoon=0;
+      var soonLimit=new Date(); soonLimit.setDate(soonLimit.getDate()+30);
+      var soonISO=soonLimit.getFullYear()+'-'+String(soonLimit.getMonth()+1).padStart(2,'0')+'-'+String(soonLimit.getDate()).padStart(2,'0');
+      schools.forEach(function(s){
+        var st=schoolState(s);
+        if(st==='active'){ nActive++; if(s.expiry&&s.expiry<=soonISO) nSoon++; }
+        else if(st==='paused') nPaused++;
+        else nExpired++;
+      });
+      sum.textContent='કુલ શાળા: '+schools.length+' • Active: '+nActive+
+        ' • Paused: '+nPaused+' • Expired: '+nExpired+
+        (nSoon?' • ⚠️ ૩૦ દિવસમાં પૂરું થનાર: '+nSoon:'');
+    }
+    var qEl=document.getElementById('schSearch');
+    var q=qEl?qEl.value.trim().toLowerCase():'';
+    function matches(s){
+      if(!q) return true;
+      return [s.dise,s.name,s.principalEmail,s.crc,s.taluka,s.district,s.mobile]
+        .join(' ').toLowerCase().indexOf(q)>-1;
+    }
+    var rows='';
+    var n=0;
+    if(!q||HOME_SCHOOL_NAME.toLowerCase().indexOf(q)>-1){
+      n++;
+      rows+='<tr style="background:#f0fdfa"><td>'+n+'</td><td>-</td>'+
+        '<td><b>'+escHtml(HOME_SCHOOL_NAME)+'</b><br><small style="color:#0f766e;font-weight:800">મારી શાળા</small></td>'+
+        '<td>-</td><td>'+escHtml(ADMIN_EMAILS.join(', '))+'</td>'+
+        '<td>-</td><td>-</td><td>-</td><td>-</td>'+
+        '<td><span class="st-pill st-active">Active</span></td><td><b>કાયમી</b></td>'+
+        '<td style="white-space:nowrap"><button class="act-btn" title="આ શાળા ખોલો" onclick="openSchoolById(\'home\')">📂 ખોલો</button></td></tr>';
+    }
+    schools.filter(matches).forEach(function(s){
+      n++;
+      var st=schoolState(s);
+      var pill=st==='active'?'<span class="st-pill st-active">Active</span>'
+        :st==='paused'?'<span class="st-pill st-paused">Paused</span>'
+        :'<span class="st-pill st-expired">Expired</span>';
+      rows+='<tr><td>'+n+'</td><td>'+escHtml(s.dise||'-')+'</td>'+
+        '<td><b>'+escHtml(s.name)+'</b></td>'+
+        '<td><span class="pin-chip">'+escHtml(s.pin||'-')+'</span></td>'+
+        '<td style="word-break:break-all">'+escHtml(s.principalEmail)+'</td>'+
+        '<td>'+escHtml(s.crc||'-')+'</td><td>'+escHtml(s.taluka||'-')+'</td>'+
+        '<td>'+escHtml(s.district||'-')+'</td><td>'+escHtml(s.mobile||'-')+'</td>'+
+        '<td>'+pill+'</td>'+
+        '<td style="white-space:nowrap;'+(st==='expired'?'color:#b91c1c;font-weight:900':'font-weight:800')+'">'+fmtDateIN(s.expiry)+'</td>'+
+        '<td style="white-space:nowrap">'+
+        '<button class="act-btn" title="આ શાળા ખોલો" onclick="openSchoolById(\''+s.id+'\')">📂</button>'+
+        '<button class="act-btn" title="લોગિન માહિતી કૉપી કરો" onclick="copySchoolLogin(\''+s.id+'\')">📋</button>'+
+        '<button class="act-btn" title="WhatsApp પર મોકલો" style="background:#dcfce7" onclick="whatsappSchool(\''+s.id+'\')">💬</button>'+
+        '<button class="act-btn" title="'+(s.status==='paused'?'ફરી ચાલુ કરો':'બંધ કરો (Pause)')+'" onclick="toggleSchoolPause(\''+s.id+'\')">'+(s.status==='paused'?'▶️':'⏸️')+'</button>'+
+        '<button class="act-btn" title="૧ વર્ષ રિન્યુ કરો" onclick="renewSchool(\''+s.id+'\')">↻</button>'+
+        '<button class="act-btn" title="ફેરફાર કરો" onclick="editSchool(\''+s.id+'\')">✏️</button>'+
+        '<button class="act-btn" title="કાઢી નાખો" style="background:#fee2e2" onclick="deleteSchool(\''+s.id+'\')">🗑️</button>'+
+        '</td></tr>';
+    });
+    el.innerHTML='<table><tr><th>ક્રમ</th><th>DISE કોડ</th><th>શાળાનું નામ</th>'+
+      '<th>સિક્રેટ PIN</th><th>અધિકૃત ઈમેલ (આચાર્ય)</th><th>સી.આર.સી.</th>'+
+      '<th>તાલુકો</th><th>જિલ્લો</th><th>મોબાઈલ</th><th>સ્થિતિ</th>'+
+      '<th>એક્સપાયરી</th><th>એક્શન્સ</th></tr>'+rows+'</table>'+
+      (schools.length?'':'<p style="font-weight:700;color:#64748b">હજુ બીજી એક પણ શાળા ઉમેરેલ નથી. ઉપરથી શાળાની માહિતી ભરીને ઉમેરો.</p>');
+  }
+  window.renderSchoolList=renderSchoolList;
+
+  window.saveSchool=function(){
+    if(!isSuperAdmin()){ alert('શાળાઓ ફક્ત મુખ્ય એડમિન જ ઉમેરી શકે.'); return; }
+    var v=function(id){ return document.getElementById(id).value.trim(); };
+    var dise=v('schDise').replace(/\D/g,'');
+    var name=v('schName');
+    var email=v('schEmail').toLowerCase();
+    var pin=v('schPin').replace(/\D/g,'')||genPin();
+    var expiry=v('schExpiry')||plusYearISO(todayISO());
+    if(!name){ alert('શાળાનું નામ લખો.'); return; }
+    if(!email||email.indexOf('@')<0){ alert('આચાર્યનો સાચો ઈમેલ લખો.'); return; }
+    if(ADMIN_EMAILS.indexOf(email)>-1){ alert('આ ઈમેલ મુખ્ય એડમિનનો છે, બીજો ઈમેલ લખો.'); return; }
+    if(pin.length<4){ alert('PIN ઓછામાં ઓછો ૪ અંકનો રાખો.'); return; }
+    var dupEmail=schools.some(function(s){
+      return s.id!==editingSchoolId&&
+        String(s.principalEmail||'').trim().toLowerCase()===email;
+    });
+    if(dupEmail){ alert('આ ઈમેલ બીજી શાળાના આચાર્ય માટે પહેલેથી નોંધાયેલ છે.'); return; }
+    if(dise){
+      var dupDise=schools.some(function(s){
+        return s.id!==editingSchoolId&&String(s.dise||'')===dise;
+      });
+      if(dupDise){ alert('આ DISE કોડ વાળી શાળા પહેલેથી નોંધાયેલ છે.'); return; }
+    }
+    var existing=editingSchoolId?schoolById(editingSchoolId):null;
+    var rec={
+      id:existing?existing.id:(dise?'dise'+dise:'sch'+Date.now().toString(36)),
+      dise:dise,name:name,principalEmail:email,pin:pin,
+      crc:v('schCrc'),taluka:v('schTaluka'),district:v('schDistrict'),
+      mobile:v('schMobile').replace(/\D/g,''),
+      status:document.getElementById('schStatus').value,
+      expiry:expiry,
+      createdAt:existing?existing.createdAt:Date.now(),
+      updatedAt:Date.now()
+    };
+    if(existing){
+      schools=schools.map(function(s){return s.id===rec.id?rec:s;});
+    }else{
+      schools.push(rec);
+    }
+    saveSchools();
+    resetSchoolForm();
+    renderSchoolList();
+    alert((existing?'ફેરફાર સેવ થઈ ગયો. ':'શાળા ઉમેરાઈ ગઈ. ')+
+      name+' ના આચાર્ય '+email+' ઈમેલ અને PIN '+pin+
+      ' થી અંદર આવશે. સબસ્ક્રિપ્શન '+fmtDateIN(expiry)+' સુધી.');
+  };
+  window.editSchool=function(id){
+    if(!isSuperAdmin()) return;
+    var s=schoolById(id); if(!s) return;
+    editingSchoolId=id;
+    var set=function(fid,val){ document.getElementById(fid).value=val||''; };
+    set('schDise',s.dise); set('schName',s.name); set('schEmail',s.principalEmail);
+    set('schPin',s.pin); set('schCrc',s.crc); set('schTaluka',s.taluka);
+    set('schDistrict',s.district); set('schMobile',s.mobile);
+    set('schExpiry',s.expiry);
+    document.getElementById('schStatus').value=s.status==='paused'?'paused':'active';
+    document.getElementById('schFormTitle').textContent='શાળામાં ફેરફાર: '+s.name;
+    document.getElementById('schSaveBtn').textContent='ફેરફાર સેવ કરો';
+    document.getElementById('schCancelBtn').style.display='';
+    schoolOverlay.scrollTop=0;
+  };
+  window.toggleSchoolPause=function(id){
+    if(!isSuperAdmin()) return;
+    var s=schoolById(id); if(!s) return;
+    s.status=s.status==='paused'?'active':'paused';
+    s.updatedAt=Date.now();
+    saveSchools(); renderSchoolList();
+  };
+  window.renewSchool=function(id){
+    if(!isSuperAdmin()) return;
+    var s=schoolById(id); if(!s) return;
+    var base=(s.expiry&&s.expiry>todayISO())?s.expiry:todayISO();
+    s.expiry=plusYearISO(base);
+    s.status='active';
+    s.updatedAt=Date.now();
+    saveSchools(); renderSchoolList();
+    alert(s.name+' નું સબસ્ક્રિપ્શન '+fmtDateIN(s.expiry)+' સુધી રિન્યુ થઈ ગયું.');
+  };
+  window.deleteSchool=function(id){
+    if(!isSuperAdmin()) return;
+    var s=schoolById(id); if(!s) return;
+    if(!confirm(s.name+' ને કાઢી નાખવી છે?\n\nએ શાળાના આચાર્ય અને શિક્ષકો અંદર આવી શકશે નહીં, અને એ શાળાનો બધો ડેટા પણ કાઢી નાખવામાં આવશે.')) return;
+    if(!confirm('ખરેખર કાઢી નાખવું છે? આ પાછું નહીં આવે.')) return;
+    schools=schools.filter(function(x){return x.id!==id;});
+    teachers=teachers.filter(function(t){return teacherSchoolId(t)!==id;});
+    saveSchools(); saveTeachers();
+    if(window.cloudDeleteSchoolData) cloudDeleteSchoolData(id).catch(function(){});
+    try{
+      var keys=[];
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k&&k.indexOf('parinam_class_'+id+'_')===0) keys.push(k);
+      }
+      keys.forEach(function(k){ localStorage.removeItem(k); });
+    }catch(e){}
+    if(session&&session.schoolId===id){
+      session.schoolId='home'; session.schoolName=HOME_SCHOOL_NAME;
+      enterSchoolContext(session); applyAccess();
+    }
+    if(editingSchoolId===id) resetSchoolForm();
+    renderSchoolList();
+  };
+  function schoolLoginText(s){
+    return '🏫 '+s.name+'\n'+
+      'પરિણામ પત્રક વેબ એપ: '+location.href.split('#')[0]+'\n\n'+
+      'આચાર્ય લોગિન:\nઈમેલ: '+s.principalEmail+'\nPIN: '+s.pin+'\n'+
+      'સબસ્ક્રિપ્શન: '+fmtDateIN(s.expiry)+' સુધી\n\n'+
+      'અંદર આવ્યા પછી 👩‍🏫 શિક્ષકો બટનથી તમારા શિક્ષકોના નામ, ધોરણ-વર્ગ અને ઈમેલ ઉમેરો. '+
+      'શિક્ષકો ફક્ત પોતાના ઈમેલથી અંદર આવશે, એમને PIN ની જરૂર નથી.';
+  }
+  window.copySchoolLogin=function(id){
+    var s=schoolById(id); if(!s) return;
+    var text=schoolLoginText(s);
+    function done(){ alert(s.name+' ની લોગિન માહિતી કૉપી થઈ ગઈ.'); }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(function(){
+        window.prompt('આ માહિતી કૉપી કરો:',text);
+      });
+    }else{
+      window.prompt('આ માહિતી કૉપી કરો:',text);
+    }
+  };
+  window.whatsappSchool=function(id){
+    var s=schoolById(id); if(!s) return;
+    var mob=String(s.mobile||'').replace(/\D/g,'');
+    if(mob.length===12&&mob.indexOf('91')===0) mob=mob.slice(2);
+    if(mob.length!==10){ alert('આ શાળાનો સાચો ૧૦ અંકનો મોબાઈલ નંબર નોંધાયેલ નથી. ✏️ થી મોબાઈલ ઉમેરો.'); return; }
+    window.open('https://wa.me/91'+mob+'?text='+encodeURIComponent(schoolLoginText(s)),'_blank');
+  };
+  window.openSchoolById=function(id){
+    if(!isSuperAdmin()){ alert('બીજી શાળા ફક્ત મુખ્ય એડમિન જ ખોલી શકે.'); return; }
+    session.schoolId=id;
+    session.schoolName=schoolNameOf(id);
+    closeSchoolPanel();
+    enterSchoolContext(session);
+    applyAccess();
   };
 
   // ---- મુખ્ય પરિણામ પત્રક : પોર્ટ્રેટ, પેજ દીઠ ૨ વિષય ----
@@ -4248,13 +4773,30 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   try{ app=firebase.initializeApp(FIREBASE_CONFIG); }
   catch(e){ app=firebase.app(); }
   var db=firebase.database();
-  var rootRef=db.ref('resultSheet/classes');
+  // દરેક શાળાનો ડેટા અલગ ખાનામાં; મારી શાળા (home) જૂના ખાનામાં જ રહે
+  var currentCloudSchool=window.__schoolId||'home';
+  function classesRefFor(sid){
+    return sid==='home'
+      ? db.ref('resultSheet/classes')
+      : db.ref('resultSheet/schools/'+sid+'/classes');
+  }
+  var rootRef=classesRefFor(currentCloudSchool);
   var teachersRef=db.ref('resultSheet/teachers');
+  var schoolsRef=db.ref('resultSheet/schoolRegistry');
   window.cloudSaveTeachers=function(list,updatedAt){
     return teachersRef.set({items:JSON.parse(JSON.stringify(list||[])),updatedAt:updatedAt||Date.now()});
   };
+  window.cloudSaveSchools=function(list,updatedAt){
+    return schoolsRef.set({items:JSON.parse(JSON.stringify(list||[])),updatedAt:updatedAt||Date.now()});
+  };
+  window.cloudDeleteSchoolData=function(id){
+    return db.ref('resultSheet/schools/'+id).remove();
+  };
   teachersRef.on('value',function(snap){
     if(window.applyRemoteTeachers) applyRemoteTeachers(snap.val());
+  },function(){});
+  schoolsRef.on('value',function(snap){
+    if(window.applyRemoteSchools) applyRemoteSchools(snap.val());
   },function(){});
   var lastSent={};       // key -> updatedAt (પોતાનો જ ડેટા પાછો આવે તો અવગણવા)
   var pendingReload=false;
@@ -4290,6 +4832,9 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }
 
   window.cloudSaveClass=function(key,snap){
+    if(window.__loggedInSchool&&window.__loggedInSchool!==currentCloudSchool){
+      return Promise.resolve();
+    }
     key=String(key);
     var data=cleanForDb(snap);
     // ખાલી વર્ગથી Firebase નો ભરેલો ડેટા ક્યારેય ભૂંસવો નહીં
@@ -4327,7 +4872,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }
 
   // કોઈપણ ડિવાઇસમાં ફેરફાર થાય એટલે અહીં તરત જ આવે
-  rootRef.on('value',function(snap){
+  function onClassesValue(snap){
     var remote=snap.val()||{};
     var currentKey=currentStd+'-'+currentSection;
     var needReload=false;
@@ -4351,11 +4896,11 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     // આ ડિવાઇસમાં છે પણ Firebase માં નથી એવા વર્ગો ઉપર મોકલો (પહેલી વાર)
     if(firstLoad){
       firstLoad=false;
+      var prefix='parinam_class_'+(currentCloudSchool==='home'?'':currentCloudSchool+'_');
       for(var i=0;i<localStorage.length;i++){
         var lk=localStorage.key(i);
-        var m=lk&&lk.match(/^parinam_class_(.+)_v1$/);
-        if(!m) continue;
-        var key2=m[1];
+        if(!lk||lk.indexOf(prefix)!==0||lk.slice(-3)!=='_v1') continue;
+        var key2=lk.slice(prefix.length,-3);
         if(!/^(103|[1-8])-[A-D]$/.test(key2)) continue;
         if(remote[key2]) continue;
         var local2=localSnap(key2);
@@ -4364,9 +4909,22 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     }
 
     if(needReload) reloadCurrentClass();
-  },function(e){
+  }
+  function onClassesError(e){
     setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+(e.code||e.message)+' (Rules તપાસો)','#b91c1c');
-  });
+  }
+  rootRef.on('value',onClassesValue,onClassesError);
+  // લોગિન થાય ત્યારે એ શાળાના ખાના સાથે જોડાઓ
+  window.cloudSetSchool=function(sid){
+    sid=sid||'home';
+    if(sid===currentCloudSchool) return;
+    try{ rootRef.off('value',onClassesValue); }catch(e){}
+    currentCloudSchool=sid;
+    rootRef=classesRefFor(sid);
+    firstLoad=true;
+    lastSent={};
+    rootRef.on('value',onClassesValue,onClassesError);
+  };
 
   db.ref('.info/connected').on('value',function(s){
     if(s.val()===true){
@@ -4381,6 +4939,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   document.addEventListener('change',function(){
     clearTimeout(timer);
     timer=setTimeout(function(){
+      if(!window.__loggedInSchool) return;
       cloudSaveClass(currentStd+'-'+currentSection,snapshot()).catch(function(){});
     },800);
   });
