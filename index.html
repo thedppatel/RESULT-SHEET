@@ -596,8 +596,8 @@ table.nipun-table .total-inp{width:50px!important}
     JSON રીસ્ટોર <input type="file" accept=".json" onchange="importJSON(event)" hidden>
   </label>
   <button class="btn btn-primary" onclick="printSheet()">🖨️ આ ધોરણનું પરિણામ પત્રક પ્રિન્ટ</button>
-  <button class="btn btn-success" onclick="printAllStudents()">🖨️ બધા વિદ્યાર્થીઓનું વ્યક્તિગત પરિણામ પ્રિન્ટ</button>
-  <button class="btn btn-primary" onclick="printTarij()">🖨️ તારીજ પત્રક પ્રિન્ટ</button>
+  <button class="btn btn-success" onclick="printAllStudents()">🖨️ બધા વિદ્યાર્થીઓની માર્કશીટ પ્રિન્ટ / PDF</button>
+  <button class="btn btn-primary" onclick="printTarij()">🖨️ તારીજ પત્રક પ્રિન્ટ / PDF</button>
   <button class="btn btn-success" onclick="printHpcAll()">🌈 HPC કાર્ડ પ્રિન્ટ</button>
   <button class="btn btn-success" onclick="switchTab('nipun')">🎯 નિપુણ ગુજરાત સ્થિતિ</button>
   <button class="btn btn-danger" onclick="clearAll()">બધો ડેટા સાફ કરો</button>
@@ -3866,6 +3866,94 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     var inp=document.getElementById('loginEmail');
     if(inp) inp.focus();
   },300);
+})();
+</script>
+
+<script>
+// ===== માર્કશીટ / તારીજ : રંગીન PDF અથવા શાહી બચત પ્રિન્ટ =====
+(function(){
+  var css=document.createElement('style');
+  css.textContent=`
+  /* રંગીન PDF માટે થોડો તેજ રંગ */
+  .fancy{border-color:#1d4ed8}
+  .fancy-head{background:linear-gradient(135deg,#1d4ed8,#0d9488)}
+  .fancy-table th{background:#1d4ed8;border-color:#1d4ed8}
+  .tarij-table{width:calc(100% - 16px);margin:10px 8px;font-size:8.8pt}
+  .tarij-table th,.tarij-table td{padding:3px 1px}
+  .tarij-table tr:nth-child(3) td{font-size:7.8pt;font-weight:700}
+  #printModeOverlay{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10001;display:none;align-items:center;justify-content:center;padding:16px}
+  #printModeBox{background:#fff;border-radius:18px;padding:22px;max-width:440px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
+  #printModeBox h2{margin:2px 0 4px;color:#14532d}
+  .print-mode-btn{display:block;width:100%;box-sizing:border-box;margin-top:12px;padding:14px;border-radius:12px;border:2px solid #cbd5e1;background:#fff;font-family:inherit;font-size:1.02rem;font-weight:800;cursor:pointer;text-align:left}
+  .print-mode-btn small{display:block;font-weight:600;color:#64748b;margin-top:3px}
+  .print-mode-btn:hover{border-color:#15803d;background:#f0fdf4}
+  @media print{
+    /* શાહી બચત : કાળું બેકગ્રાઉન્ડ નહીં, સફેદ પર કાળા અક્ષર */
+    body.ink-save .fancy{border:3px double #000!important}
+    body.ink-save .fancy-head{background:#fff!important;color:#000!important;border-bottom:2.5px solid #000}
+    body.ink-save .fancy-head h2,body.ink-save .fh-sub,body.ink-save .fh-small{color:#000!important;opacity:1!important}
+    body.ink-save .emblem{background:#fff!important;border:2px solid #000!important;color:#000!important}
+    body.ink-save .year-pill{background:#fff!important;color:#000!important;border:1.5px solid #000}
+    body.ink-save .info-grid>div{background:#fff!important;border:1px solid #9ca3af!important}
+    body.ink-save .info-grid span{color:#374151!important}
+    body.ink-save .info-grid b{color:#000!important}
+    body.ink-save .fancy-table th{background:#f3f4f6!important;color:#000!important;border:1px solid #000!important}
+    body.ink-save .fancy-table td{background:#fff!important;border:1px solid #6b7280!important;color:#000!important}
+    body.ink-save .fancy-table .total-row td{background:#f3f4f6!important;color:#000!important}
+    body.ink-save .gbadge{background:#fff!important;color:#000!important;border:1.5px solid #000}
+    body.ink-save .result-band{background:#fff!important;border:1.5px solid #000!important;color:#000!important}
+    body.ink-save .hpc-card .hpc-print-head{border-bottom-color:#000!important}
+    body.ink-save .hpc-card .hpc-print-head h2{color:#000!important}
+  }`;
+  document.head.appendChild(css);
+
+  var overlay=document.createElement('div');
+  overlay.id='printModeOverlay';
+  overlay.innerHTML=
+    '<div id="printModeBox">'+
+    '<h2 id="printModeTitle">પ્રિન્ટ</h2>'+
+    '<div style="font-weight:700;color:#475569">કેવી રીતે કાઢવું છે?</div>'+
+    '<button class="print-mode-btn" onclick="choosePrintMode(\'color\')">🎨 રંગીન PDF'+
+    '<small>વાલીને મોકલવા માટે. આગળ ખુલે એમાં “Save as PDF” પસંદ કરજો.</small></button>'+
+    '<button class="print-mode-btn" onclick="choosePrintMode(\'bw\')">🖨️ બ્લેક-વ્હાઇટ પ્રિન્ટ (શાહી બચત)'+
+    '<small>પ્રિન્ટરમાં કાઢવા માટે. કાળું બેકગ્રાઉન્ડ નહીં આવે, શાહી ઓછી બગડશે.</small></button>'+
+    '<button class="btn" style="margin-top:14px" onclick="closePrintMode()">રદ કરો</button>'+
+    '</div>';
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) closePrintMode(); });
+
+  var pendingPrint=null;
+  function askPrintMode(fn,title){
+    pendingPrint=fn;
+    document.getElementById('printModeTitle').textContent=title;
+    overlay.style.display='flex';
+  }
+  window.closePrintMode=function(){
+    overlay.style.display='none';
+    pendingPrint=null;
+  };
+  window.choosePrintMode=function(mode){
+    overlay.style.display='none';
+    document.body.classList.toggle('ink-save',mode==='bw');
+    var fn=pendingPrint;
+    pendingPrint=null;
+    if(fn) setTimeout(fn,60);
+  };
+
+  var _printStudent=printStudent;
+  printStudent=function(idx){
+    if(typeof isHpcClass==='function'&&isHpcClass()) return _printStudent(idx);
+    askPrintMode(function(){ _printStudent(idx); },'વ્યક્તિગત માર્કશીટ');
+  };
+  var _printAllStudents=printAllStudents;
+  printAllStudents=function(){
+    if(typeof isHpcClass==='function'&&isHpcClass()) return _printAllStudents();
+    askPrintMode(function(){ _printAllStudents(); },'બધા વિદ્યાર્થીઓની માર્કશીટ');
+  };
+  var _printTarij=printTarij;
+  printTarij=function(){
+    askPrintMode(function(){ _printTarij(); },'તારીજ પત્રક');
+  };
 })();
 </script>
 
