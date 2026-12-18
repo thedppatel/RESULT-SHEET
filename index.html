@@ -1653,14 +1653,14 @@ function detectImportCols(row){
     if(isMother||isOther) {
       // માતા/શાળાનું નામ વિદ્યાર્થીના નામમાં ન આવે
     }else if(isFather){
-      if(['fathername','fathersname','father','fatherfirstname','fathersfirstname'].includes(h)||h.includes('પિતા')) f.middles.push(c);
+      if(h.includes('father')||h.includes('પિતા')) f.middles.push(c);
     }else if(isGuardian){
       if(['guardianname','guardian'].includes(h)||h.includes('વાલી')) f.guardians.push(c);
-    }else if(['firstname','studentfirstname','childfirstname','pupilfirstname','fname','studentfname','first','પ્રથમનામ','વિદ્યાર્થીનુંપ્રથમનામ'].includes(h)){
+    }else if(['firstname','studentfirstname','childfirstname','pupilfirstname','fname','studentfname','first','પ્રથમનામ','વિદ્યાર્થીનુંપ્રથમનામ'].includes(h)||h.includes('firstname')||h.endsWith('fname')||h.includes('પ્રથમનામ')){
       f.firsts.push(c);
-    }else if(['middlename','studentmiddlename','childmiddlename','mname','studentmname','middle','મધ્યનામ'].includes(h)){
+    }else if(['middlename','studentmiddlename','childmiddlename','mname','studentmname','middle','મધ્યનામ'].includes(h)||h.includes('middlename')||h.endsWith('mname')){
       f.middles.push(c);
-    }else if(['lastname','studentlastname','childlastname','surname','studentsurname','familyname','lname','studentlname','last','અટક','અટકનામ','છેલ્લુંનામ'].includes(h)){
+    }else if(['lastname','studentlastname','childlastname','surname','studentsurname','familyname','lname','studentlname','last','અટક','અટકનામ','છેલ્લુંનામ'].includes(h)||h.includes('lastname')||h.includes('surname')||h.endsWith('lname')||h.includes('અટક')){
       f.lasts.push(c);
     }else if(['name','studentname','fullname','studentfullname','nameofstudent','nameofchild','student','pupilname','childname','childfullname','candidatename',
        'વિદ્યાર્થીનુંનામ','વિદ્યાર્થીનામ','બાળકનુંનામ','બાળકનામ','પૂરુંનામ','નામ'].includes(h)
