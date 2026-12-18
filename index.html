@@ -22,6 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
@@ -574,7 +575,12 @@ table.nipun-table .total-inp{width:50px!important}
 .entry-part-btn{border:2px solid #16a34a;background:#fff;color:#14532d;border-radius:20px;padding:8px 13px;font-weight:800;cursor:pointer;font-family:inherit}
 .entry-part-btn.active{background:#16a34a;color:#fff}
 </style>
-</head>
+<style>
+/* ફોન્ટ: આંકડા/તારીખ Roboto, ગુજરાતી લખાણ Hind Vadodara */
+*,*::before,*::after{font-family:'Roboto','Hind Vadodara',sans-serif !important}
+input[type=number],input[type=date],input[type=tel],.num,td,th{font-variant-numeric:tabular-nums}
+@media print{*,*::before,*::after{font-family:'Roboto','Hind Vadodara',sans-serif !important}}
+</style></head>
 <body>
 
 <header>
@@ -604,7 +610,7 @@ table.nipun-table .total-inp{width:50px!important}
   <button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="saveNow(true)">💾 ડેટા સેવ કરો</button>
   <span id="saveStatus" style="font-weight:800;color:#14532d"></span>
   <button class="btn" onclick="loadSampleData()">નમૂના ડેટા ભરો</button>
-  <button class="btn" onclick="exportExcel()">Excel (.xlsx) ડાઉનલોડ</button>
+  <button class="btn" onclick="exportPrintExcel()">🖨️ પ્રિન્ટ-રેડી Excel (.xlsx) ડાઉનલોડ</button>
   <button class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
   <label class="btn" style="margin:0;">
     JSON રીસ્ટોર <input type="file" accept=".json" onchange="importJSON(event)" hidden>
@@ -5262,6 +5268,73 @@ switchClass=function(c){_pbSwitchClass(c);applyPbMax();renderTable();};
 var _pbSwitchTab=switchTab;
 switchTab=function(t){_pbSwitchTab(t);var b=document.getElementById('tab-patrakb'),v=document.getElementById('view-patrakb');if(b)b.classList.toggle('active',t==='patrakb');if(v)v.classList.toggle('hidden',t!=='patrakb');if(t==='patrakb')renderPatrakB();};
 applyPbMax();
+</script>
+
+<script>
+// ===== પ્રિન્ટ-રેડી Excel (ExcelJS) : પરિણામ પત્રક જેવું જ =====
+async function exportPrintExcel(){
+ if(typeof ExcelJS==='undefined'){alert('Excel લાયબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
+ var table=document.getElementById('patrakTable');
+ if(!table){alert('પરિણામ પત્રક મળ્યું નથી.');return;}
+ var wb=new ExcelJS.Workbook();wb.creator='પરિણામ પત્રક વેબ એપ';
+ var ws=wb.addWorksheet('પરિણામ પત્રક');
+ // DOM ટેબલને ગ્રિડમાં ફેરવો (colspan/rowspan સાથે)
+ var grid=[],merges=[],maxCol=0;
+ Array.from(table.rows).forEach(function(row,r){
+  grid[r]=grid[r]||[];var c=0;
+  Array.from(row.cells).forEach(function(cell){
+   while(grid[r][c])c++;
+   var inp=cell.querySelector('input,select');
+   var txt=inp?inp.value:cell.innerText.replace(/\s*\n\s*/g,' ').trim();
+   var cs=cell.colSpan||1,rs=cell.rowSpan||1;
+   grid[r][c]={txt:txt,head:cell.tagName==='TH',cs:cs,rs:rs};
+   if(cs>1||rs>1)merges.push([r,c,r+rs-1,c+cs-1]);
+   for(var i=0;i<rs;i++)for(var j=0;j<cs;j++){grid[r+i]=grid[r+i]||[];if(i||j)grid[r+i][c+j]={skip:true};}
+   c+=cs;if(c>maxCol)maxCol=c;
+  });
+ });
+ var title=(document.getElementById('printBanner')||{}).innerText||'પરિણામ પત્રક';
+ var titleLines=title.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+ titleLines.forEach(function(line,i){
+  ws.mergeCells(i+1,1,i+1,maxCol);
+  var cell=ws.getCell(i+1,1);cell.value=line;
+  cell.font={name:/[0-9]/.test(line)&&!/[઀-૿]/.test(line)?'Roboto':'Hind Vadodara',size:i===0?14:11,bold:true,color:{argb:'FF1E3A8A'}};
+  cell.alignment={horizontal:'center',vertical:'middle',wrapText:true};
+  ws.getRow(i+1).height=i===0?24:18;
+ });
+ var off=titleLines.length+1;
+ var thin={style:'thin',color:{argb:'FF334155'}};
+ grid.forEach(function(row,r){
+  row.forEach(function(g,c){
+   if(!g||g.skip)return;
+   var cell=ws.getCell(off+r+1,c+1);
+   var num=/^-?[0-9]+(\.[0-9]+)?%?$/.test(String(g.txt).trim());
+   cell.value=num?Number(String(g.txt).replace('%','')):g.txt;
+   cell.font={name:num?'Roboto':'Hind Vadodara',size:g.head?9:10,bold:!!g.head,color:{argb:g.head?'FFFFFFFF':'FF000000'}};
+   cell.alignment={horizontal:c===1&&!g.head?'left':'center',vertical:'middle',wrapText:true,textRotation:g.head&&g.txt.length>18?90:0};
+   cell.border={top:thin,left:thin,bottom:thin,right:thin};
+   if(g.head)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1E3A8A'}};
+   else if(r%2===0)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF1F5F9'}};
+  });
+  ws.getRow(off+r+1).height=r<3?42:16;
+ });
+ merges.forEach(function(m){ws.mergeCells(off+m[0]+1,m[1]+1,off+m[2]+1,m[3]+1);});
+ for(var c=0;c<maxCol;c++){
+  var w=c===1?26:7;
+  grid.forEach(function(row){var g=row[c];if(g&&g.txt&&g.cs===1)w=Math.max(w,Math.min(16,String(g.txt).length*0.9+2));});
+  ws.getColumn(c+1).width=w;
+ }
+ ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,
+  margins:{left:0.2,right:0.2,top:0.3,bottom:0.3,header:0.1,footer:0.1}};
+ ws.printTitleRows='1:'+(off+3);
+ ws.sheetProperties.pageSetUpPr={fitToPage:true};
+ ws.views=[{state:'frozen',xSplit:2,ySplit:off+3}];
+ var buf=await wb.xlsx.writeBuffer();
+ var a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+ a.download='પરિણામ-પત્રક-'+(typeof classLabel==='function'?classLabel(currentStd,currentSection):'')+'.xlsx';
+ a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
 </script>
 </body>
 
