@@ -5465,6 +5465,33 @@ reportHTML=function(st,idx){
   '<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>';
 };
 </script>
-</body>
+<script>
+// ===== આપોઆપ Firebase સિંક : માર્ક્સ નાખો એટલે બીજા ડિવાઇસમાં પણ જાય =====
+(function(){
+  var timer=null,lastSent='';
+  var _save=saveClass;
+  saveClass=function(){
+    _save();
+    if(!window.cloudSaveClass) return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      try{
+        var key=currentStd+'-'+currentSection;
+        var snap=snapshot();
+        var sig=key+JSON.stringify(snap.students);
+        if(sig===lastSent) return;
+        var st=document.getElementById('cloudStatus');
+        if(st){st.textContent='☁️ સિંક થાય છે…';st.style.color='#b45309';}
+        cloudSaveClass(key,snap).then(function(){
+          lastSent=sig;
+          if(st){st.textContent='☁️ સિંક થઈ ગયું';st.style.color='#166534';}
+        }).catch(function(){
+          if(st){st.textContent='☁️ સિંક ન થયું, ઇન્ટરનેટ તપાસો';st.style.color='#b91c1c';}
+        });
+      }catch(e){}
+    },1500);
+  };
+})();
+</script></body>
 
 </html>
