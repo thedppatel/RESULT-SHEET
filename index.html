@@ -593,6 +593,11 @@ html,body{max-width:100%;overflow-x:hidden}
 .tabs{display:flex !important;flex-wrap:nowrap !important;overflow-x:auto !important;overflow-y:hidden !important;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}
 .tabs::-webkit-scrollbar{display:none}
 .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
+</style><style>
+/* ટેબ પટ્ટી : header ની અંદર ફસાતી હતી */
+header>*{min-width:0 !important;max-width:100%}
+header .tabs{flex:1 1 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important;overflow-x:auto !important;overflow-y:hidden !important;flex-wrap:nowrap !important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 </style></head>
 <body>
 
