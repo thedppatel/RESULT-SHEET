@@ -599,20 +599,66 @@ header>*{min-width:0 !important;max-width:100%}
 header .tabs{flex:1 1 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important;overflow-x:auto !important;overflow-y:hidden !important;flex-wrap:nowrap !important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 </style><style>
-/* તારીજ પત્રક : બ્લેક એન્ડ વ્હાઇટ, શાહી બચત */
-.report.tarij{border:3px double #000 !important;border-radius:0;background:#fff;color:#000}
-.report.tarij .fancy-head{background:#fff !important;color:#000 !important;border-bottom:2.5px solid #000;padding:10px 14px}
-.report.tarij .fancy-head h2,.report.tarij .fh-sub,.report.tarij .fh-small{color:#000 !important;opacity:1 !important}
-.report.tarij .emblem{background:#fff !important;border:2px solid #000 !important;color:#000 !important}
-.report.tarij .year-pill{background:#fff !important;border:1.5px solid #000 !important;color:#000 !important}
-.report.tarij .info-grid>div{background:#fff !important;border:1px solid #000 !important;border-radius:0}
-.report.tarij .info-grid span{color:#000 !important}
-.report.tarij .info-grid b{color:#000 !important}
-.report.tarij .tarij-table th{background:#fff !important;color:#000 !important;border:1px solid #000 !important;font-weight:800}
-.report.tarij .tarij-table td{background:#fff !important;color:#000 !important;border:1px solid #000 !important}
-.report.tarij .tarij-table tr:nth-child(3) td{font-weight:800;border-bottom:2px solid #000 !important}
-.report.tarij .tarij-table .total-row td{background:#fff !important;color:#000 !important;font-weight:800;border-top:2.5px double #000 !important}
-.report.tarij .sign-box{color:#000 !important}
+/* તારીજ ફ્રન્ટ પેજ : હળવા ઠંડા રંગો / શાહી બચતમાં B&W */
+.report.tarij{border:2.5px solid #7fb8a4;border-radius:12px;background:#fbfefd;color:#1f3a33}
+.report.tarij .fancy-head{background:linear-gradient(135deg,#e3f2ec,#e8f1fb) !important;color:#14532d !important;border-bottom:2px solid #7fb8a4;padding:10px 14px}
+.report.tarij .fancy-head h2{color:#14532d !important}
+.report.tarij .fh-sub,.report.tarij .fh-small{color:#3d6b5c !important;opacity:1 !important}
+.report.tarij .emblem{background:#fff !important;border:2px solid #7fb8a4 !important}
+.report.tarij .year-pill{background:#fff8e6 !important;border:1.5px solid #e3c878 !important;color:#6b5510 !important}
+.report.tarij .info-grid>div{background:#f2f8f5 !important;border:1px solid #cfe5da !important;border-radius:8px}
+.report.tarij .info-grid span{color:#5b7a6e !important}
+.report.tarij .info-grid b{color:#14532d !important}
+.report.tarij .tarij-table{table-layout:fixed;width:calc(100% - 16px)}
+.report.tarij .tarij-table th{background:#e8f1fb !important;color:#1e3a5f !important;border:1px solid #b9cfe6 !important;font-weight:800}
+.report.tarij .tarij-table td{background:#fff !important;color:#1f3a33 !important;border:1px solid #c9d8e2 !important}
+.report.tarij .tarij-table th:first-child{width:9%}
+.report.tarij .tarij-table th:last-child,.report.tarij .tarij-table td:last-child{width:10%}
+.report.tarij .tarij-table tr:nth-child(3) td{background:#f2f8f5 !important;font-weight:800}
+.report.tarij .tarij-table .total-row td{background:#e3f2ec !important;color:#14532d !important;font-weight:800}
+.dash{padding:4px 12px 0}
+.dash h3{margin:8px 0 6px;font-size:11.5pt;color:#14532d;border-bottom:1.5px solid #bfe0d2;padding-bottom:3px}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:#fff;border:1px solid #cfe5da;border-top:4px solid #7fb8a4;border-radius:10px;padding:7px 9px;text-align:center}
+.kpi:nth-child(2){border-top-color:#8db8dd}.kpi:nth-child(3){border-top-color:#e3c878}.kpi:nth-child(4){border-top-color:#b7a8dd}
+.kpi .k-label{font-size:8.5pt;font-weight:700;color:#5b7a6e}
+.kpi .k-val{font-size:17pt;font-weight:800;color:#14532d;line-height:1.15}
+.kpi .k-sub{font-size:8.5pt;color:#47665a}
+.dash-cols{display:grid;grid-template-columns:1fr 1.25fr;gap:12px}
+.bar-row{display:grid;grid-template-columns:52px 1fr 58px;align-items:center;gap:6px;margin:4.5px 0;font-size:9pt}
+.bar-track{background:#eef4f1;border:1px solid #d5e5dc;border-radius:999px;height:13px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:#8fc7ae}
+.bar-fill.gA{background:#7fb8a4}.bar-fill.gB{background:#8db8dd}.bar-fill.gC{background:#e3c878}.bar-fill.gD{background:#e8a87c}.bar-fill.gE{background:#d99a9a}
+.subj-table{width:100%;border-collapse:collapse;font-size:9pt}
+.subj-table th{background:#e8f1fb;color:#1e3a5f;border:1px solid #b9cfe6;padding:3.5px 5px}
+.subj-table td{border:1px solid #d5e2ec;padding:3.5px 5px;text-align:center;background:#fff}
+.subj-table td:first-child{text-align:left;font-weight:700}
+.dash-bottom{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:2px}
+.dash-box{background:#fff;border:1px solid #cfe5da;border-radius:10px;padding:7px 10px;font-size:9.5pt}
+.dash-box b.t{display:block;color:#14532d;margin-bottom:3px}
+.dash-box .big{font-size:14pt;font-weight:800;color:#14532d}
+.top-list{margin:0;padding-left:18px}
+.top-list li{margin:1.5px 0}
+.dash-note{font-size:8pt;color:#6b857a;margin:5px 2px 0}
+@media print{
+ body.ink-save .report.tarij{border:3px double #000 !important;border-radius:0;background:#fff;color:#000}
+ body.ink-save .report.tarij .fancy-head{background:#fff !important;color:#000 !important;border-bottom:2.5px solid #000}
+ body.ink-save .report.tarij .fancy-head h2,body.ink-save .report.tarij .fh-sub,body.ink-save .report.tarij .fh-small{color:#000 !important}
+ body.ink-save .report.tarij .emblem,body.ink-save .report.tarij .year-pill{background:#fff !important;border-color:#000 !important;color:#000 !important}
+ body.ink-save .report.tarij .info-grid>div{background:#fff !important;border:1px solid #000 !important;border-radius:0}
+ body.ink-save .report.tarij .info-grid span,body.ink-save .report.tarij .info-grid b{color:#000 !important}
+ body.ink-save .report.tarij .tarij-table th{background:#fff !important;color:#000 !important;border:1px solid #000 !important}
+ body.ink-save .report.tarij .tarij-table td{background:#fff !important;color:#000 !important;border:1px solid #000 !important}
+ body.ink-save .report.tarij .tarij-table .total-row td{background:#fff !important;color:#000 !important;border-top:2.5px double #000 !important}
+ body.ink-save .dash h3{color:#000;border-bottom-color:#000}
+ body.ink-save .kpi,body.ink-save .dash-box{background:#fff;border:1px solid #000;border-top:3px solid #000;border-radius:0}
+ body.ink-save .kpi .k-val,body.ink-save .kpi .k-label,body.ink-save .kpi .k-sub,body.ink-save .dash-box b.t,body.ink-save .dash-box .big{color:#000}
+ body.ink-save .bar-track{background:#fff;border:1px solid #000}
+ body.ink-save .bar-fill{background:#d9d9d9 !important}
+ body.ink-save .subj-table th{background:#fff;color:#000;border:1px solid #000}
+ body.ink-save .subj-table td{border:1px solid #000}
+ body.ink-save .dash-note{color:#000}
+}
 </style></head>
 <body>
 
@@ -2139,6 +2185,53 @@ printTarij = function(){
   cats.forEach(k=>{ const d=data[k]; tot.regM+=d.regM; tot.regF+=d.regF; tot.regT+=d.regT;
     ['A','B','C','D','E'].forEach(g=>{ const x=d.g[g]||{m:0,f:0,t:0};
       tot.g[g]=tot.g[g]||{m:0,f:0,t:0}; tot.g[g].m+=x.m; tot.g[g].f+=x.f; tot.g[g].t+=x.t; }); });
+
+  // ---- ફ્રન્ટ પેજ ડેશબોર્ડ ----
+  const calcs=list.map(st=>({st:st,c:calcStudent(st)}));
+  const n=list.length;
+  const pcts=calcs.map(x=>Number(x.c.pct)||0);
+  const avgPct=n?pcts.reduce((a,b)=>a+b,0)/n:0;
+  const sorted=calcs.slice().sort((a,b)=>(Number(b.c.pct)||0)-(Number(a.c.pct)||0));
+  const topPct=sorted.length?Number(sorted[0].c.pct)||0:0;
+  const gradeCount={A:0,B:0,C:0,D:0,E:0};
+  calcs.forEach(x=>{const g=gradeLetter(x.c.avgGrade); if(gradeCount[g]!==undefined)gradeCount[g]++;});
+  const abCount=gradeCount.A+gradeCount.B;
+  const attVals=calcs.map(x=>Number(x.c.attPct)).filter(v=>!isNaN(v)&&v>0);
+  const attAvg=attVals.length?attVals.reduce((a,b)=>a+b,0)/attVals.length:0;
+  const att90=attVals.filter(v=>v>=90).length;
+  const pbMaxDash=Number(valSafe('patrakBMax'))||400;
+  const pbAvg=n?calcs.reduce((a,x)=>a+(Number(x.c.pbScore)||0),0)/n:0;
+  const schemeDash=markScheme();
+  const subjRows=activeSubjects.map(sub=>{
+    const vals=calcs.map(x=>x.c.subCalc[sub.key]?x.c.subCalc[sub.key].subTotal:0);
+    const avg=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+    const high=vals.length?Math.max.apply(null,vals):0;
+    const aCnt=calcs.filter(x=>x.c.subCalc[sub.key]&&gradeLetter(x.c.subCalc[sub.key].grade)==='A').length;
+    const label=String(sub.label||'').replace(/^વિષય\s*-\s*/,'');
+    return '<tr><td>'+label+'</td><td><b>'+(schemeDash.year?Math.round(avg/schemeDash.year*100):0)+'%</b></td><td>'+high+' / '+schemeDash.year+'</td><td>'+aCnt+'</td></tr>';
+  }).join('');
+  const gradeBars=['A','B','C','D','E'].map(g=>{
+    const pc=n?Math.round(gradeCount[g]/n*100):0;
+    return '<div class="bar-row"><span><b>'+g+' ગ્રેડ</b></span><div class="bar-track"><div class="bar-fill g'+g+'" style="width:'+pc+'%"></div></div><span>'+gradeCount[g]+' ('+pc+'%)</span></div>';
+  }).join('');
+  const topList=sorted.slice(0,3).map(x=>'<li>'+x.st.name+' — <b>'+x.c.pct+'%</b> ('+gradeLetter(x.c.avgGrade)+')</li>').join('');
+  const dashHtml='<div class="dash">'+
+    '<h3>📊 વર્ગની એક નજરે માહિતી</h3>'+
+    '<div class="kpi-row">'+
+      '<div class="kpi"><div class="k-label">કુલ વિદ્યાર્થી</div><div class="k-val">'+n+'</div><div class="k-sub">કુમાર '+tot.regM+' • કન્યા '+tot.regF+'</div></div>'+
+      '<div class="kpi"><div class="k-label">વર્ગ સરેરાશ</div><div class="k-val">'+avgPct.toFixed(1)+'%</div><div class="k-sub">કુલ '+calcs[0].c.maxGrand+' ગુણમાંથી</div></div>'+
+      '<div class="kpi"><div class="k-label">સૌથી વધુ ટકા</div><div class="k-val">'+topPct.toFixed(1)+'%</div><div class="k-sub">'+(sorted.length?sorted[0].st.name:'')+'</div></div>'+
+      '<div class="kpi"><div class="k-label">A + B ગ્રેડ</div><div class="k-val">'+abCount+'</div><div class="k-sub">'+(n?Math.round(abCount/n*100):0)+'% વિદ્યાર્થી</div></div>'+
+    '</div>'+
+    '<div class="dash-cols"><div><h3>ગ્રેડ વહેંચણી</h3>'+gradeBars+'</div>'+
+    '<div><h3>વિષયવાર સ્થિતિ</h3><table class="subj-table"><tr><th>વિષય</th><th>સરેરાશ</th><th>સૌથી વધુ</th><th>A ગ્રેડ</th></tr>'+subjRows+'</table></div></div>'+
+    '<div class="dash-bottom">'+
+      '<div class="dash-box"><b class="t">🗓️ હાજરી</b><span class="big">'+(attVals.length?attAvg.toFixed(1)+'%':'—')+'</span> સરેરાશ<br>90% કે વધુ હાજરી: <b>'+att90+'</b> વિદ્યાર્થી</div>'+
+      '<div class="dash-box"><b class="t">🌟 પત્રક-B (વ્યક્તિત્વ વિકાસ)</b><span class="big">'+Math.round(pbAvg)+'</span> / '+pbMaxDash+' સરેરાશ<br>એટલે <b>'+(pbMaxDash?Math.round(pbAvg/pbMaxDash*100):0)+'%</b></div>'+
+      '<div class="dash-box"><b class="t">🏆 પ્રથમ ત્રણ વિદ્યાર્થી</b><ol class="top-list">'+topList+'</ol></div>'+
+    '</div>'+
+    '<p class="dash-note">નોંધ: ઉપરના આંકડા ભરેલા માર્ક્સ પરથી આપોઆપ બને છે. માર્ક્સ બદલાય એટલે ફ્રન્ટ પેજ પણ બદલાઈ જશે.</p>'+
+  '</div>';
   const info=[['શાળાનું નામ',valSafe('schoolName')],['ગામ',valSafe('village')],
     ['તાલુકો',valSafe('talukaDist')],['જીલ્લો',valSafe('district')],
     ['પે.સેન્ટર',valSafe('payCenter')],['પરિણામ તારીખ',valSafe('resultDate')],
@@ -2151,7 +2244,7 @@ printTarij = function(){
   ['A','B','C','D','E'].map(g=>'<th colspan="3" class="grade-head g'+g+'">'+g+'</th>').join('')+'</tr>'+
   '<tr>'+('<td>કુમાર</td><td>કન્યા</td><td>કુલ</td>').repeat(5)+'</tr>'+
   cats.map(k=>rowHtml(k,data[k])).join('')+rowHtml('કુલ',tot,'total-row')+'</table>'+
-  (unknown?'<p class="note">નોંધ: '+unknown+' વિદ્યાર્થીની જાતિ Excel માંથી મળી નથી, General માં ગણ્યા છે.</p>':'')+
+  (unknown?'<p class="note">નોંધ: '+unknown+' વિદ્યાર્થીની જાતિ Excel માંથી મળી નથી, General માં ગણ્યા છે.</p>':'')+dashHtml+
   '<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>';
   doIndividualPrint(html);
 };
@@ -4797,7 +4890,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   };
   var _printTarij=printTarij;
   printTarij=function(){
-    document.body.classList.add('ink-save'); _printTarij();
+    askPrintMode(function(){ _printTarij(); },'તારીજ પત્રક');
   };
 })();
 </script>
