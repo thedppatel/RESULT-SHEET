@@ -659,6 +659,35 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
  body.ink-save .subj-table td{border:1px solid #000}
  body.ink-save .dash-note{color:#000}
 }
+</style><style>
+/* તારીજ એક જ A4 પાનામાં */
+.report.tarij .fancy-head{padding:6px 12px !important}
+.report.tarij .emblem{width:42px !important;height:42px !important;font-size:20pt !important}
+.report.tarij .fancy-head h2{font-size:17pt !important;margin:0 !important}
+.report.tarij .fh-small,.report.tarij .fh-sub{font-size:9pt !important;line-height:1.25}
+.report.tarij .year-pill{padding:4px 10px !important;font-size:9.5pt !important}
+.report.tarij .info-grid{gap:5px !important;padding:7px 12px 0 !important}
+.report.tarij .info-grid>div{padding:3px 8px !important}
+.report.tarij .info-grid span{font-size:8pt !important;line-height:1.2}
+.report.tarij .info-grid b{font-size:10pt !important;line-height:1.25}
+.report.tarij .tarij-table{margin:7px 8px 2px !important;font-size:8.4pt !important}
+.report.tarij .tarij-table th,.report.tarij .tarij-table td{padding:2.2px 1px !important;line-height:1.25}
+.dash{padding:2px 12px 0}
+.dash h3{margin:6px 0 4px;font-size:10.5pt;padding-bottom:2px}
+.kpi{padding:5px 8px}
+.kpi .k-val{font-size:15pt}
+.kpi .k-label,.kpi .k-sub{font-size:8pt;line-height:1.25}
+.bar-row{margin:3.2px 0;font-size:8.6pt}
+.bar-track{height:11px}
+.subj-table{font-size:8.6pt}
+.subj-table th,.subj-table td{padding:2.4px 5px;line-height:1.25}
+.dash-box{padding:5px 9px;font-size:9pt;line-height:1.35}
+.dash-box .big{font-size:12.5pt}
+.top-list li{margin:1px 0}
+.report.tarij .sign-row{padding:20px 16px 10px !important}
+@media print{
+ .report.tarij{page-break-after:avoid !important;break-inside:avoid}
+}
 </style></head>
 <body>
 
@@ -2216,7 +2245,7 @@ printTarij = function(){
   }).join('');
   const topList=sorted.slice(0,3).map(x=>'<li>'+x.st.name+' — <b>'+x.c.pct+'%</b> ('+gradeLetter(x.c.avgGrade)+')</li>').join('');
   const dashHtml='<div class="dash">'+
-    '<h3>📊 વર્ગની એક નજરે માહિતી</h3>'+
+    '<h3>📊 વર્ગની માહિતી</h3>'+
     '<div class="kpi-row">'+
       '<div class="kpi"><div class="k-label">કુલ વિદ્યાર્થી</div><div class="k-val">'+n+'</div><div class="k-sub">કુમાર '+tot.regM+' • કન્યા '+tot.regF+'</div></div>'+
       '<div class="kpi"><div class="k-label">વર્ગ સરેરાશ</div><div class="k-val">'+avgPct.toFixed(1)+'%</div><div class="k-sub">કુલ '+calcs[0].c.maxGrand+' ગુણમાંથી</div></div>'+
@@ -2230,7 +2259,6 @@ printTarij = function(){
       '<div class="dash-box"><b class="t">🌟 પત્રક-B (વ્યક્તિત્વ વિકાસ)</b><span class="big">'+Math.round(pbAvg)+'</span> / '+pbMaxDash+' સરેરાશ<br>એટલે <b>'+(pbMaxDash?Math.round(pbAvg/pbMaxDash*100):0)+'%</b></div>'+
       '<div class="dash-box"><b class="t">🏆 પ્રથમ ત્રણ વિદ્યાર્થી</b><ol class="top-list">'+topList+'</ol></div>'+
     '</div>'+
-    '<p class="dash-note">નોંધ: ઉપરના આંકડા ભરેલા માર્ક્સ પરથી આપોઆપ બને છે. માર્ક્સ બદલાય એટલે ફ્રન્ટ પેજ પણ બદલાઈ જશે.</p>'+
   '</div>';
   const info=[['શાળાનું નામ',valSafe('schoolName')],['ગામ',valSafe('village')],
     ['તાલુકો',valSafe('talukaDist')],['જીલ્લો',valSafe('district')],
