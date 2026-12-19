@@ -598,6 +598,21 @@ html,body{max-width:100%;overflow-x:hidden}
 header>*{min-width:0 !important;max-width:100%}
 header .tabs{flex:1 1 100% !important;width:100% !important;max-width:100% !important;min-width:0 !important;overflow-x:auto !important;overflow-y:hidden !important;flex-wrap:nowrap !important;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
 header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
+</style><style>
+/* તારીજ પત્રક : બ્લેક એન્ડ વ્હાઇટ, શાહી બચત */
+.report.tarij{border:3px double #000 !important;border-radius:0;background:#fff;color:#000}
+.report.tarij .fancy-head{background:#fff !important;color:#000 !important;border-bottom:2.5px solid #000;padding:10px 14px}
+.report.tarij .fancy-head h2,.report.tarij .fh-sub,.report.tarij .fh-small{color:#000 !important;opacity:1 !important}
+.report.tarij .emblem{background:#fff !important;border:2px solid #000 !important;color:#000 !important}
+.report.tarij .year-pill{background:#fff !important;border:1.5px solid #000 !important;color:#000 !important}
+.report.tarij .info-grid>div{background:#fff !important;border:1px solid #000 !important;border-radius:0}
+.report.tarij .info-grid span{color:#000 !important}
+.report.tarij .info-grid b{color:#000 !important}
+.report.tarij .tarij-table th{background:#fff !important;color:#000 !important;border:1px solid #000 !important;font-weight:800}
+.report.tarij .tarij-table td{background:#fff !important;color:#000 !important;border:1px solid #000 !important}
+.report.tarij .tarij-table tr:nth-child(3) td{font-weight:800;border-bottom:2px solid #000 !important}
+.report.tarij .tarij-table .total-row td{background:#fff !important;color:#000 !important;font-weight:800;border-top:2.5px double #000 !important}
+.report.tarij .sign-box{color:#000 !important}
 </style></head>
 <body>
 
@@ -627,7 +642,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
   <button class="btn" onclick="sortNamesNow()">🔤 નામ A-Z ગોઠવો</button>
   <button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="saveNow(true)">💾 ડેટા સેવ કરો</button>
   <span id="saveStatus" style="font-weight:800;color:#14532d"></span>
-  <button class="btn" onclick="loadSampleData()">નમૂના ડેટા ભરો</button>
+  
   <button class="btn" onclick="exportPrintExcel()">🖨️ પ્રિન્ટ-રેડી Excel (.xlsx) ડાઉનલોડ</button>
   <button class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
   <label class="btn" style="margin:0;">
@@ -2033,9 +2048,9 @@ function printTarij(){
   '<div><b>વર્ગ શિક્ષકનું નામ:</b> '+(getClassTeacherName()||'')+'</div>'+
   '<div><b>સી.આર.સી.:</b> '+(valSafe('crc')||'')+'</div></div>'+
   '<table><tr><th rowspan="2">જાતિ</th><th colspan="3">રજી.સંખ્યા</th><th colspan="15">મેળવેલ એકંદર ગુણ</th><th rowspan="2">નોંધ</th></tr>'+
-  '<tr><th>Male</th><th>Female</th><th>Total</th>'+
+  '<tr><th>કુમાર</th><th>કન્યા</th><th>કુલ</th>'+
   ['A','B','C','D','E'].map(g=>'<th colspan="3">'+g+'</th>').join('')+'</tr>'+
-  '<tr><td></td>'+('<td>Male</td><td>Female</td><td>Total</td>').repeat(6)+'<td></td></tr>'+
+  '<tr><td></td>'+('<td>કુમાર</td><td>કન્યા</td><td>કુલ</td>').repeat(6)+'<td></td></tr>'+
   cats.map(k=>rowHtml(k,data[k])).join('')+rowHtml('કુલ',tot)+'</table>'+
   (unknown?'<p style="font-size:10pt">નોંધ: '+unknown+' વિદ્યાર્થીની જાતિ Excel માંથી મળી નથી, General માં ગણ્યા છે.</p>':'')+
   '<div class="signs"><span>વર્ગ શિક્ષકની સહી</span><span>આચાર્યની સહી</span></div></div>';
@@ -2132,9 +2147,9 @@ printTarij = function(){
   fancyHead('પરિણામ પત્રક','પરિશિષ્ટ-ક &nbsp;•&nbsp; ધોરણ-'+classLabel(currentStd,currentSection))+
   '<div class="info-grid tarij-info">'+info.map(x=>'<div><span>'+x[0]+'</span><b>'+(x[1]||'-')+'</b></div>').join('')+'</div>'+
   '<table class="fancy-table tarij-table"><tr><th rowspan="3">જાતિ</th><th colspan="3">રજી.સંખ્યા</th><th colspan="15">મેળવેલ એકંદર ગ્રેડ</th><th rowspan="3">નોંધ</th></tr>'+
-  '<tr><th rowspan="2">Male</th><th rowspan="2">Female</th><th rowspan="2">Total</th>'+
+  '<tr><th rowspan="2">કુમાર</th><th rowspan="2">કન્યા</th><th rowspan="2">કુલ</th>'+
   ['A','B','C','D','E'].map(g=>'<th colspan="3" class="grade-head g'+g+'">'+g+'</th>').join('')+'</tr>'+
-  '<tr>'+('<td>Male</td><td>Female</td><td>Total</td>').repeat(5)+'</tr>'+
+  '<tr>'+('<td>કુમાર</td><td>કન્યા</td><td>કુલ</td>').repeat(5)+'</tr>'+
   cats.map(k=>rowHtml(k,data[k])).join('')+rowHtml('કુલ',tot,'total-row')+'</table>'+
   (unknown?'<p class="note">નોંધ: '+unknown+' વિદ્યાર્થીની જાતિ Excel માંથી મળી નથી, General માં ગણ્યા છે.</p>':'')+
   '<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>';
@@ -4782,7 +4797,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   };
   var _printTarij=printTarij;
   printTarij=function(){
-    askPrintMode(function(){ _printTarij(); },'તારીજ પત્રક');
+    document.body.classList.add('ink-save'); _printTarij();
   };
 })();
 </script>
