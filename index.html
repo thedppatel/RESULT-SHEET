@@ -2821,6 +2821,8 @@ function nipunSchoolRows(){
 }
 function renderNipunSchool(){
   const el=document.getElementById('nipunSchool'); if(!el) return;
+  const role=(document.body&&document.body.dataset)?document.body.dataset.role:'';
+  if(role!=='admin'&&role!=='principal'){ el.innerHTML=''; return; }
   const rows=nipunSchoolRows();
   if(!rows.length){ el.innerHTML='<p>બાલવાટિકા થી ધોરણ ૫ નો ડેટા હજી ભરાયો નથી.</p>'; return; }
   const tot={named:0,assessed:0,emerging:0,progressive:0,nipun:0,pending:0,absent:0,pctSum:0};
@@ -4841,6 +4843,13 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   .fancy{border-color:#1d4ed8}
   .fancy-head{background:linear-gradient(135deg,#1d4ed8,#0d9488)}
   .fancy-table th{background:#1d4ed8;border-color:#1d4ed8}
+  /* તારીજ રંગીન રહે, પણ હળવા રંગમાં જેથી શાહી ઓછી બગડે */
+  .report.tarij .class-tarij-table{width:calc(100% - 24px);margin:8px 12px;table-layout:fixed}
+  .report.tarij .class-tarij-table th{background:#dbeafe!important;color:#1e3a8a!important;border:1px solid #93c5fd!important}
+  .report.tarij .class-tarij-table td{background:#fff!important;color:#1f2937!important;border:1px solid #bfdbfe!important}
+  .report.tarij .class-tarij-table tr:nth-child(even) td{background:#f8fbff!important}
+  .report.tarij .fancy-table.class-tarij-table tr.total-row td{background:#fef9c3!important;color:#713f12!important}
+  .report.tarij .class-tarij-table th:last-child,.report.tarij .class-tarij-table td:last-child{border-right:1.5px solid #93c5fd!important}
   .tarij-table{width:calc(100% - 16px);margin:10px 8px;font-size:8.8pt}
   .tarij-table th,.tarij-table td{padding:3px 1px}
   .tarij-table tr:nth-child(3) td{font-size:7.8pt;font-weight:700}
@@ -4863,6 +4872,14 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     body.ink-save .fancy-table th{background:#f3f4f6!important;color:#000!important;border:1px solid #000!important}
     body.ink-save .fancy-table td{background:#fff!important;border:1px solid #6b7280!important;color:#000!important}
     body.ink-save .fancy-table .total-row td{background:#f3f4f6!important;color:#000!important}
+    body.ink-save .report.tarij .class-tarij-table th{background:#f3f4f6!important;color:#000!important;border:1px solid #000!important}
+    body.ink-save .report.tarij .class-tarij-table td{background:#fff!important;color:#000!important;border:1px solid #6b7280!important}
+    body.ink-save .report.tarij .fancy-table.class-tarij-table tr.total-row td{background:#f3f4f6!important;color:#000!important}
+    body.ink-save .report.tarij .class-tarij-table th:last-child,body.ink-save .report.tarij .class-tarij-table td:last-child{border-right:1.5px solid #000!important}
+    /* તારીજની જમણી બોર્ડર કપાઈ / ખુલ્લી ન રહે */
+    body.print-individual:has(.report.tarij){padding:0!important}
+    body.print-individual #individualPrint{width:100%!important;box-sizing:border-box!important}
+    .report.tarij{width:calc(100% - 2px)!important;max-width:calc(100% - 2px)!important;margin:0 auto!important;box-sizing:border-box!important;border-right:2.5px solid #7fb8a4!important;border-radius:0!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
     body.ink-save .gbadge{background:#fff!important;color:#000!important;border:1.5px solid #000}
     body.ink-save .result-band{background:#fff!important;border:1.5px solid #000!important;color:#000!important}
     body.ink-save .hpc-card .hpc-print-head{border-bottom-color:#000!important}
@@ -4891,6 +4908,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     document.getElementById('printModeTitle').textContent=title;
     overlay.style.display='flex';
   }
+  window.askPrintMode=askPrintMode;
   window.closePrintMode=function(){
     overlay.style.display='none';
     pendingPrint=null;
@@ -6303,7 +6321,7 @@ input[type="number"]{
       ['પે.સેન્ટર',valSafe('payCenter')],['પરિણામ તારીખ',valSafe('resultDate')],
       ['સી.આર.સી.',valSafe('crc')],['સમાવેલા વર્ગ',included.join(', ')]];
     var classTable='<h3 style="text-align:left;margin:14px 18px 4px">વર્ગવાર તારીજ</h3>'+
-      '<table class="fancy-table"><tr><th>વર્ગ</th><th>કુમાર</th><th>કન્યા</th><th>કુલ</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>'+
+      '<table class="fancy-table class-tarij-table"><tr><th>વર્ગ</th><th>કુમાર</th><th>કન્યા</th><th>કુલ</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>'+
       classRows.map(function(r){
         return '<tr><td><b>'+r.label+'</b></td><td>'+r.d.regM+'</td><td>'+r.d.regF+'</td><td><b>'+r.d.regT+'</b></td>'+
           ['A','B','C','D','E'].map(function(g){return '<td>'+r.d.g[g].t+'</td>';}).join('')+'</tr>';
@@ -6323,6 +6341,30 @@ input[type="number"]{
       (unknown?'<p class="note">નોંધ: '+unknown+' વિદ્યાર્થીની જાતિ મળી નથી, General માં ગણ્યા છે.</p>':'')+
       classTable+
       '<div class="sign-row"><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>');
+  };
+
+  // આખી શાળાનું પત્રક વેબ એપમાં ફક્ત આચાર્ય / એડમિનને જ દેખાય
+  var principalCss=document.createElement('style');
+  principalCss.textContent='.nipun-school{display:none!important}'+
+    'body[data-role="admin"] .nipun-school,body[data-role="principal"] .nipun-school{display:block!important}'+
+    '#principalReports{display:none!important}'+
+    'body[data-role="admin"] #principalReports,body[data-role="principal"] #principalReports{display:block!important}';
+  document.head.appendChild(principalCss);
+
+  // આખી શાળાના અહેવાલમાં પણ રંગીન / બ્લેક-વ્હાઇટ બંને વિકલ્પ
+  var _printSchoolNipunReport=window.printSchoolNipunReport;
+  window.printSchoolNipunReport=function(){
+    if(!isPrincipalLogin()){alert('આખી શાળાનો અહેવાલ ફક્ત આચાર્ય લોગીનથી જોઈ શકાય.');return;}
+    if(typeof window.askPrintMode==='function')
+      window.askPrintMode(function(){_printSchoolNipunReport();},'આખી શાળા : નિપુણ સર્વે');
+    else _printSchoolNipunReport();
+  };
+  var _printSchoolTarij=window.printSchoolTarij;
+  window.printSchoolTarij=function(){
+    if(!isPrincipalLogin()){alert('આખી શાળાની તારીજ ફક્ત આચાર્ય લોગીનથી જોઈ શકાય.');return;}
+    if(typeof window.askPrintMode==='function')
+      window.askPrintMode(function(){_printSchoolTarij();},'આખી શાળાની તારીજ');
+    else _printSchoolTarij();
   };
 
   // ---- આચાર્ય પેનલ (ફક્ત આચાર્ય લોગીનમાં દેખાય) ----
@@ -6352,6 +6394,10 @@ input[type="number"]{
     // નિપુણ ટેબમાં આખી શાળાની સ્થિતિ પણ ફક્ત આચાર્યને દેખાય
     var schoolBox=document.querySelector('.nipun-school');
     if(schoolBox) schoolBox.style.display=ok?'':'none';
+    var schoolData=document.getElementById('nipunSchool');
+    if(ok&&schoolData&&!schoolData.innerHTML.trim()&&typeof renderNipunSchool==='function')
+      renderNipunSchool();
+    if(!ok&&schoolData&&schoolData.innerHTML) schoolData.innerHTML='';
   }
   syncPrincipalUI();
   setInterval(syncPrincipalUI,800);
