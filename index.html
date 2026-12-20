@@ -2877,16 +2877,12 @@ function printNipunReport(){
     const s=nipunStats(students,r.key,currentStd);
     return '<tr><td class="left"><b>'+r.short+'</b></td><td>'+s.assessed+'</td><td>'+s.emerging+'</td><td>'+s.progressive+'</td><td>'+s.nipun+'</td><td>'+s.pending+'</td><td>'+s.absent+'</td><td>'+nipunPct(s.avg)+'</td></tr>';
   }).join('');
-  const schoolRows=nipunSchoolRows().map(r=>{
-    const s=r.stats;
-    return '<tr><td class="left"><b>'+classLabel(r.std,r.sec)+'</b></td><td>'+s.named+'</td><td>'+s.assessed+'</td><td>'+s.emerging+'</td><td>'+s.progressive+'</td><td>'+s.nipun+'</td><td>'+s.pending+'</td><td>'+s.absent+'</td><td>'+nipunPct(s.avg)+'</td></tr>';
-  }).join('');
   doIndividualPrint('<div class="report hpc-card fancy nipun-report">'+nipunPrintHead('નિપુણ ગુજરાત : વર્ગ અહેવાલ')+
   '<p style="padding:0 18px"><b>'+NIPUN_TARGETS[currentStd]+'</b><br>કુલ બાળકો : <b>'+stats.named+'</b> • મૂલ્યાંકન : <b>'+stats.assessed+'</b> • 🔴 ઉદયમાન : <b>'+stats.emerging+'</b> • 🟠 પ્રગતિશીલ : <b>'+stats.progressive+'</b> • 🟢 નિપુણ : <b>'+stats.nipun+'</b> • બાકી : <b>'+stats.pending+'</b> • ગેરહાજર : <b>'+stats.absent+'</b> • સરેરાશ : <b>'+nipunPct(stats.avg)+'</b></p>'+
   '<table><tr><th>ક્રમ</th><th>બાળકનું નામ</th><th>વ.પ. નં.</th><th>ગુજરાતી</th><th>ગણિત</th><th>એકંદર સ્થિતિ</th><th>આગામી લક્ષ્ય / નોંધ</th></tr>'+rows+'</table>'+
   '<h3 style="text-align:left;margin:14px 18px 4px">સર્વેવાર પ્રગતિ</h3>'+
   '<table><tr><th>સર્વે</th><th>મૂલ્યાંકન</th><th>ઉદયમાન</th><th>પ્રગતિશીલ</th><th>નિપુણ</th><th>બાકી</th><th>ગેરહાજર</th><th>સરેરાશ</th></tr>'+roundRows+'</table>'+
-  (schoolRows?'<h3 style="text-align:left;margin:14px 18px 4px">આખી શાળા : '+nipunRoundInfo().label+'</h3><table><tr><th>વર્ગ</th><th>બાળકો</th><th>મૂલ્યાંકન</th><th>ઉદયમાન</th><th>પ્રગતિશીલ</th><th>નિપુણ</th><th>બાકી</th><th>ગેરહાજર</th><th>સરેરાશ</th></tr>'+schoolRows+'</table>':'')+
+
   '<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>');
 }
 function exportNipunCSV(){
@@ -6165,6 +6161,200 @@ input[type="number"]{
   window.addEventListener('beforeprint',function(){
     fixPrintTables(document.getElementById('individualPrint'));
   });
+})();
+</script>
+<script>
+// ===== આચાર્ય માટે આખી શાળાના અહેવાલ (ફક્ત આચાર્ય / એડમિન લોગીનમાં) =====
+(function(){
+  function isPrincipalLogin(){
+    return ['admin','principal'].indexOf(document.body.dataset.role||'')>=0;
+  }
+  function loadSnap(std,sec){
+    if(Number(std)===Number(currentStd)&&sec===currentSection){
+      return {students:students,activeSubjects:activeSubjects,meta:{}};
+    }
+    try{
+      var saved=localStorage.getItem(classKey(std+'-'+sec));
+      if(!saved&&sec==='A') saved=localStorage.getItem(classKey(std));
+      if(saved) return JSON.parse(saved);
+    }catch(e){}
+    return null;
+  }
+  function namedList(snap){
+    return ((snap&&snap.students)||[]).filter(function(st){return st&&String(st.name||'').trim();});
+  }
+  function esc(v){return typeof hpcEsc==='function'?hpcEsc(v):String(v==null?'':v);}
+
+  // ---- આખી શાળા : નિપુણ સર્વે ----
+  window.printSchoolNipunReport=function(){
+    if(!isPrincipalLogin()){alert('આખી શાળાનો અહેવાલ ફક્ત આચાર્ય લોગીનથી જોઈ શકાય.');return;}
+    var sel=document.getElementById('principalNipunRound');
+    var round=sel?sel.value:(typeof nipunRound!=='undefined'?nipunRound:'midline');
+    var info=nipunRoundInfo(round);
+    var classes=[];
+    [103,1,2,3,4,5].forEach(function(std){
+      ['A','B','C','D'].forEach(function(sec){
+        var list=namedList(loadSnap(std,sec));
+        if(list.length) classes.push({std:std,sec:sec,list:list,stats:nipunStats(list,round,std)});
+      });
+    });
+    if(!classes.length){alert('બાલવાટિકા થી ધોરણ 5 નો ડેટા હજી ભરાયો નથી.');return;}
+    function totOf(rows){
+      var t={named:0,assessed:0,emerging:0,progressive:0,nipun:0,pending:0,absent:0,pctSum:0};
+      rows.forEach(function(r){['named','assessed','emerging','progressive','nipun','pending','absent','pctSum'].forEach(function(k){t[k]+=r.stats[k]||0;});});
+      t.avg=t.assessed?t.pctSum/t.assessed:null;
+      return t;
+    }
+    var tot=totOf(classes);
+    var rows=classes.map(function(r){
+      var x=r.stats;
+      return '<tr><td class="left"><b>'+classLabel(r.std,r.sec)+'</b></td><td>'+x.named+'</td><td>'+x.assessed+'</td><td>'+x.emerging+'</td><td>'+x.progressive+'</td><td>'+x.nipun+'</td><td>'+x.pending+'</td><td>'+x.absent+'</td><td>'+(x.assessed?nipunPct(x.nipun/x.assessed*100):'—')+'</td><td>'+nipunPct(x.avg)+'</td></tr>';
+    }).join('');
+    rows+='<tr style="font-weight:900;background:#f0fdf4"><td class="left">કુલ</td><td>'+tot.named+'</td><td>'+tot.assessed+'</td><td>'+tot.emerging+'</td><td>'+tot.progressive+'</td><td>'+tot.nipun+'</td><td>'+tot.pending+'</td><td>'+tot.absent+'</td><td>'+(tot.assessed?nipunPct(tot.nipun/tot.assessed*100):'—')+'</td><td>'+nipunPct(tot.avg)+'</td></tr>';
+    // વિષયવાર (પસંદ કરેલો સર્વે)
+    var subjRows=['guj','maths'].map(function(k){
+      var t={emerging:0,progressive:0,nipun:0,pending:0,absent:0,assessed:0,pctSum:0};
+      classes.forEach(function(r){var x=r.stats[k];Object.keys(t).forEach(function(f){t[f]+=x[f]||0;});});
+      return '<tr><td class="left"><b>'+(k==='guj'?'ગુજરાતી':'ગણિત')+'</b></td><td>'+t.assessed+'</td><td>'+t.emerging+'</td><td>'+t.progressive+'</td><td>'+t.nipun+'</td><td>'+t.pending+'</td><td>'+t.absent+'</td><td>'+nipunPct(t.assessed?t.pctSum/t.assessed:null)+'</td></tr>';
+    }).join('');
+    // સર્વેવાર આખી શાળા
+    var roundRows=NIPUN_ROUNDS.map(function(rd){
+      var rr=classes.map(function(r){return {stats:nipunStats(r.list,rd.key,r.std)};});
+      var t=totOf(rr);
+      return '<tr><td class="left"><b>'+rd.short+'</b></td><td>'+t.named+'</td><td>'+t.assessed+'</td><td>'+t.emerging+'</td><td>'+t.progressive+'</td><td>'+t.nipun+'</td><td>'+t.pending+'</td><td>'+t.absent+'</td><td>'+nipunPct(t.avg)+'</td></tr>';
+    }).join('');
+    doIndividualPrint('<div class="report hpc-card fancy nipun-report">'+
+      fancyHead('નિપુણ ગુજરાત : આખી શાળા',esc(valSafe('schoolName'))+' • '+info.label)+
+      '<p style="padding:0 18px">કુલ બાળકો : <b>'+tot.named+'</b> • મૂલ્યાંકન : <b>'+tot.assessed+'</b> • 🔴 ઉદયમાન : <b>'+tot.emerging+'</b> • 🟠 પ્રગતિશીલ : <b>'+tot.progressive+'</b> • 🟢 નિપુણ : <b>'+tot.nipun+'</b> • બાકી : <b>'+tot.pending+'</b> • ગેરહાજર : <b>'+tot.absent+'</b> • સરેરાશ : <b>'+nipunPct(tot.avg)+'</b></p>'+
+      '<h3 style="text-align:left;margin:14px 18px 4px">આખી શાળા : '+info.label+'</h3>'+
+      '<table><tr><th>વર્ગ</th><th>બાળકો</th><th>મૂલ્યાંકન</th><th>ઉદયમાન</th><th>પ્રગતિશીલ</th><th>નિપુણ</th><th>બાકી</th><th>ગેરહાજર</th><th>નિપુણ %</th><th>સરેરાશ</th></tr>'+rows+'</table>'+
+      '<h3 style="text-align:left;margin:14px 18px 4px">વિષયવાર સ્થિતિ : '+info.label+'</h3>'+
+      '<table><tr><th>વિષય</th><th>મૂલ્યાંકન</th><th>ઉદયમાન</th><th>પ્રગતિશીલ</th><th>નિપુણ</th><th>બાકી</th><th>ગેરહાજર</th><th>સરેરાશ</th></tr>'+subjRows+'</table>'+
+      '<h3 style="text-align:left;margin:14px 18px 4px">સર્વેવાર પ્રગતિ : આખી શાળા</h3>'+
+      '<table><tr><th>સર્વે</th><th>બાળકો</th><th>મૂલ્યાંકન</th><th>ઉદયમાન</th><th>પ્રગતિશીલ</th><th>નિપુણ</th><th>બાકી</th><th>ગેરહાજર</th><th>સરેરાશ</th></tr>'+roundRows+'</table>'+
+      '<div class="sign-row"><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>');
+  };
+
+  // ---- આખી શાળાની તારીજ (ધોરણ 3 થી 8) ----
+  window.printSchoolTarij=function(){
+    if(!isPrincipalLogin()){alert('આખી શાળાની તારીજ ફક્ત આચાર્ય લોગીનથી જોઈ શકાય.');return;}
+    var cats=['SC','ST','OBC','General'];
+    function blank(){var d={regM:0,regF:0,regT:0,g:{}};['A','B','C','D','E'].forEach(function(g){d.g[g]={m:0,f:0,t:0};});return d;}
+    var data={}; cats.forEach(function(k){data[k]=blank();});
+    var unknown=0,classRows=[],included=[];
+    var savedSubjects=activeSubjects;
+    var savedInputs={};
+    ['fMax','sMax','tMax','patrakBMax'].forEach(function(id){
+      var e=document.getElementById(id); savedInputs[id]=e?e.value:null;
+    });
+    try{
+      [3,4,5,6,7,8].forEach(function(std){
+        ['A','B','C','D'].forEach(function(sec){
+          var snap=loadSnap(std,sec), list=namedList(snap);
+          if(!list.length) return;
+          included.push(classLabel(std,sec));
+          // એ ધોરણના વિષયો અને ગુણ-પદ્ધતિ પ્રમાણે ગ્રેડ ગણો
+          activeSubjects=(snap.activeSubjects&&snap.activeSubjects.length)
+            ? snap.activeSubjects
+            : JSON.parse(JSON.stringify(PRESETS[std>=6?'std6_8':'std3_5']));
+          var setIn=function(id,v){var e=document.getElementById(id); if(e)e.value=v;};
+          setIn('fMax',40); setIn('sMax',20);
+          setIn('tMax',std>=6?80:40);
+          setIn('patrakBMax',std>=6?400:200);
+          var cd=blank();
+          list.forEach(function(st){
+            var cat=normCat(st.socialCat);
+            if(cats.indexOf(cat)<0){cat='General';unknown++;}
+            var female=/female|કન્યા/i.test(String(st.gender||''));
+            var male=!female&&/male|કુમાર/i.test(String(st.gender||''));
+            var g=gradeLetter(calcStudent(st).avgGrade);
+            if(['A','B','C','D','E'].indexOf(g)<0)g='E';
+            [data[cat],cd].forEach(function(d){
+              d.regT++; if(male)d.regM++; if(female)d.regF++;
+              d.g[g].t++; if(male)d.g[g].m++; if(female)d.g[g].f++;
+            });
+          });
+          classRows.push({label:classLabel(std,sec),d:cd});
+        });
+      });
+    }finally{
+      activeSubjects=savedSubjects;
+      Object.keys(savedInputs).forEach(function(id){
+        var e=document.getElementById(id);
+        if(e&&savedInputs[id]!==null)e.value=savedInputs[id];
+      });
+    }
+    if(!included.length){alert('ધોરણ 3 થી 8 નો ડેટા હજી ભરાયો નથી.');return;}
+    var tot=blank();
+    cats.forEach(function(k){
+      var d=data[k];
+      tot.regM+=d.regM; tot.regF+=d.regF; tot.regT+=d.regT;
+      ['A','B','C','D','E'].forEach(function(g){
+        tot.g[g].m+=d.g[g].m; tot.g[g].f+=d.g[g].f; tot.g[g].t+=d.g[g].t;
+      });
+    });
+    function cell(d,g){var x=d.g[g];return '<td>'+x.m+'</td><td>'+x.f+'</td><td><b>'+x.t+'</b></td>';}
+    function rowHtml(label,d,cls){
+      return '<tr'+(cls?' class="'+cls+'"':'')+'><td><b>'+label+'</b></td><td>'+d.regM+'</td><td>'+d.regF+'</td><td><b>'+d.regT+'</b></td>'+
+        ['A','B','C','D','E'].map(function(g){return cell(d,g);}).join('')+'<td></td></tr>';
+    }
+    var info=[['શાળાનું નામ',valSafe('schoolName')],['ગામ',valSafe('village')],
+      ['તાલુકો',valSafe('talukaDist')],['જીલ્લો',valSafe('district')],
+      ['પે.સેન્ટર',valSafe('payCenter')],['પરિણામ તારીખ',valSafe('resultDate')],
+      ['સી.આર.સી.',valSafe('crc')],['સમાવેલા વર્ગ',included.join(', ')]];
+    var classTable='<h3 style="text-align:left;margin:14px 18px 4px">વર્ગવાર તારીજ</h3>'+
+      '<table class="fancy-table"><tr><th>વર્ગ</th><th>કુમાર</th><th>કન્યા</th><th>કુલ</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th></tr>'+
+      classRows.map(function(r){
+        return '<tr><td><b>'+r.label+'</b></td><td>'+r.d.regM+'</td><td>'+r.d.regF+'</td><td><b>'+r.d.regT+'</b></td>'+
+          ['A','B','C','D','E'].map(function(g){return '<td>'+r.d.g[g].t+'</td>';}).join('')+'</tr>';
+      }).join('')+
+      '<tr class="total-row"><td><b>કુલ</b></td><td>'+tot.regM+'</td><td>'+tot.regF+'</td><td><b>'+tot.regT+'</b></td>'+
+      ['A','B','C','D','E'].map(function(g){return '<td>'+tot.g[g].t+'</td>';}).join('')+'</tr></table>';
+    doIndividualPrint('<div class="report tarij fancy">'+
+      fancyHead('પરિણામ પત્રક','પરિશિષ્ટ-ક &nbsp;•&nbsp; આખી શાળાની તારીજ (ધોરણ 3 થી 8)')+
+      '<div class="info-grid tarij-info">'+info.map(function(x){
+        return '<div><span>'+x[0]+'</span><b>'+esc(x[1]||'-')+'</b></div>';
+      }).join('')+'</div>'+
+      '<table class="fancy-table tarij-table"><tr><th rowspan="3">જાતિ</th><th colspan="3">રજી.સંખ્યા</th><th colspan="15">મેળવેલ એકંદર ગ્રેડ</th><th rowspan="3">નોંધ</th></tr>'+
+      '<tr><th rowspan="2">કુમાર</th><th rowspan="2">કન્યા</th><th rowspan="2">કુલ</th>'+
+      ['A','B','C','D','E'].map(function(g){return '<th colspan="3" class="grade-head g'+g+'">'+g+'</th>';}).join('')+'</tr>'+
+      '<tr>'+('<td>કુમાર</td><td>કન્યા</td><td>કુલ</td>').repeat(5)+'</tr>'+
+      cats.map(function(k){return rowHtml(k,data[k]);}).join('')+rowHtml('કુલ',tot,'total-row')+'</table>'+
+      (unknown?'<p class="note">નોંધ: '+unknown+' વિદ્યાર્થીની જાતિ મળી નથી, General માં ગણ્યા છે.</p>':'')+
+      classTable+
+      '<div class="sign-row"><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>');
+  };
+
+  // ---- આચાર્ય પેનલ (ફક્ત આચાર્ય લોગીનમાં દેખાય) ----
+  var panel=document.createElement('div');
+  panel.id='principalReports';
+  panel.className='no-print';
+  panel.style.cssText='display:none;margin:10px 18px;padding:12px 14px;border:1.5px solid #166534;border-radius:12px;background:#f0fdf4';
+  panel.innerHTML='<b style="color:#14532d">🏫 આચાર્ય માટે : આખી શાળાના અહેવાલ</b>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:8px">'+
+    '<label style="font-size:.85rem;font-weight:800;color:#334155">નિપુણ સર્વે<br>'+
+    '<select id="principalNipunRound" style="padding:8px;border-radius:8px;font-family:inherit;font-weight:700">'+
+    '<option value="baseline">બેઝલાઇન સર્વે</option>'+
+    '<option value="midline">મિડલાઇન સર્વે</option>'+
+    '<option value="current">હાલની સ્થિતિ</option>'+
+    '<option value="endline">એન્ડલાઇન સર્વે</option></select></label>'+
+    '<button type="button" class="btn btn-success" onclick="printSchoolNipunReport()">🎯 આખી શાળા : નિપુણ સર્વે છાપો</button>'+
+    '<button type="button" class="btn btn-primary" onclick="printSchoolTarij()">📋 આખી શાળાની તારીજ છાપો</button>'+
+    '</div>';
+  var bar=document.querySelector('.toolbar');
+  if(bar&&bar.parentNode) bar.parentNode.insertBefore(panel,bar.nextSibling);
+  else document.body.appendChild(panel);
+  var sel=document.getElementById('principalNipunRound');
+  if(sel&&typeof nipunRound!=='undefined') sel.value=nipunRound;
+  function syncPrincipalUI(){
+    var ok=isPrincipalLogin();
+    panel.style.display=ok?'block':'none';
+    // નિપુણ ટેબમાં આખી શાળાની સ્થિતિ પણ ફક્ત આચાર્યને દેખાય
+    var schoolBox=document.querySelector('.nipun-school');
+    if(schoolBox) schoolBox.style.display=ok?'':'none';
+  }
+  syncPrincipalUI();
+  setInterval(syncPrincipalUI,800);
 })();
 </script></body>
 
