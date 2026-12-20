@@ -5985,26 +5985,68 @@ reportHTML=function(st,idx){
     var link=(document.getElementById('gsLink').value||'').trim();
     var m=link.match(/spreadsheets\/d\/([-\w]+)/);
     if(!m){status('લિંક બરાબર નથી. Google Sheet ખોલીને ઉપરની લિંક કૉપી કરીને ચોંટાડો.','#991b1b');return;}
-    var gid=(link.match(/[?&#]gid=(\d+)/)||[])[1]||'0';
+    var id=m[1];
+    var gid=(link.match(/[?&#]gid=(\d+)/)||[])[1];
+    var gidPart=gid?('&gid='+gid):'';   // લિંકમાં gid ન હોય તો પહેલી શીટ આપોઆપ લેવાશે
     try{localStorage.setItem('gsheet_link_'+currentStd+'-'+currentSection,link);}catch(e){}
     status('શીટમાંથી માર્ક્સ લાવું છું…');
     document.getElementById('gsPreview').innerHTML='';
-    var urls=[
-      'https://docs.google.com/spreadsheets/d/'+m[1]+'/gviz/tq?tqx=out:csv&gid='+gid,
-      'https://docs.google.com/spreadsheets/d/'+m[1]+'/export?format=csv&gid='+gid
-    ];
-    var lastErr=null;
-    for(var i=0;i<urls.length;i++){
-      try{
-        var res=await fetch(urls[i],{credentials:'omit'});
-        var text=await res.text();
-        if(!res.ok||/^\s*<!doctype|^\s*<html/i.test(text)) throw new Error('શીટ ખૂલી નહીં');
-        var rows=parseDelimitedText(text)[0].rows;
-        preview(parseRows(rows));
-        return;
-      }catch(err){ lastErr=err; }
+    function fetchCsv(url){
+      return fetch(url,{credentials:'omit'}).then(function(res){
+        return res.text().then(function(text){
+          if(!res.ok) throw new Error('Google એ જવાબ આપ્યો નહીં ('+res.status+')');
+          if(/^\s*<!doctype|^\s*<html/i.test(text)) throw new Error('શીટ ખૂલી નહીં, લોગિન માંગે છે');
+          if(/google\.visualization|setResponse/.test(text.slice(0,200))) throw new Error('શીટનો જવાબ બરાબર આવ્યો નહીં');
+          return parseDelimitedText(text)[0].rows;
+        });
+      });
     }
-    status('❌ શીટ વંચાઈ નહીં. મોટે ભાગે કારણ આ હોય છે: શીટમાં <b>Share → લિંક ધરાવનાર કોઈપણ જોઈ શકે (Viewer)</b> કરેલું નથી. એ કરીને ફરી પ્રયત્ન કરો. અથવા શીટમાં <b>File → Download → Microsoft Excel (.xlsx)</b> કરીને એ ફાઇલ નીચેથી અપલોડ કરો, માર્ક્સ એમાંથી પણ આવી જશે.','#991b1b');
+    function fetchJsonp(){
+      return new Promise(function(resolve,reject){
+        var cb='__gsCb'+Date.now();
+        var sc=document.createElement('script');
+        var timer=setTimeout(function(){cleanup();reject(new Error('જવાબ આવતા વાર લાગી'));},20000);
+        function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=undefined;} if(sc.parentNode)sc.parentNode.removeChild(sc);}
+        window[cb]=function(obj){
+          cleanup();
+          try{
+            if(!obj||obj.status==='error'){
+              var msg=(obj&&obj.errors&&obj.errors[0]&&(obj.errors[0].detailed_message||obj.errors[0].message))||'શીટ વંચાઈ નહીં';
+              reject(new Error(msg)); return;
+            }
+            var rows=(obj.table.rows||[]).map(function(r){
+              return (r.c||[]).map(function(cell){
+                if(!cell) return '';
+                if(typeof cell.v==='number') return String(cell.v);
+                return String(cell.f!==undefined&&cell.f!==null?cell.f:(cell.v!==undefined&&cell.v!==null?cell.v:''));
+              });
+            });
+            resolve(rows);
+          }catch(err){reject(err);}
+        };
+        sc.onerror=function(){cleanup();reject(new Error('શીટ સુધી પહોંચાયું નહીં'));};
+        sc.src='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?headers=0&tqx=out:json;responseHandler:'+cb+gidPart;
+        document.head.appendChild(sc);
+      });
+    }
+    var attempts=[
+      {name:'રસ્તો 1',get:function(){return fetchCsv('https://docs.google.com/spreadsheets/d/'+id+'/export?format=csv'+gidPart);}},
+      {name:'રસ્તો 2',get:function(){return fetchCsv('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=0'+gidPart);}},
+      {name:'રસ્તો 3',get:fetchJsonp}
+    ];
+    var errs=[],parseErr=null;
+    for(var i=0;i<attempts.length;i++){
+      try{
+        var rows=await attempts[i].get();
+        try{ preview(parseRows(rows)); return; }
+        catch(perr){ parseErr=perr; errs.push(attempts[i].name+': શીટ વંચાઈ પણ માર્ક્સ ઓળખાયા નહીં'); }
+      }catch(err){ errs.push(attempts[i].name+': '+(err&&err.message?err.message:err)); }
+    }
+    if(parseErr){
+      status('❌ શીટ વંચાઈ ગઈ, પણ એમાંથી માર્ક્સ ઓળખાયા નહીં: <b>'+esc(parseErr.message)+'</b><br>માર્ક્સ પહેલી શીટમાં જ છે અને મથાળામાં રચનાત્મક / સત્રાંત / સ્વ-અધ્યયન લખેલું છે એ ચકાસો. તોય ન થાય તો શીટનો સ્ક્રીનશોટ મોકલજો.','#991b1b');
+    }else{
+      status('❌ શીટ વંચાઈ નહીં. Viewer કરેલું હોય તો પણ ક્યારેક શાળાના Google ખાતાની ગોઠવણ લિંક વાળાને રોકે છે.<br><small>'+esc(errs.join(' | '))+'</small><br>ત્યાં સુધી બીજો રસ્તો: શીટમાં <b>File → Download → Microsoft Excel (.xlsx)</b> કરીને એ ફાઇલ નીચેથી અપલોડ કરો, માર્ક્સ એમાંથી પણ એટલા જ આવી જશે.','#991b1b');
+    }
   };
   window.importGoogleSheetFile=async function(e){
     var file=e.target.files[0]; if(!file)return;
