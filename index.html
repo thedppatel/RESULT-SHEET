@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>પરિણામ પત્રક | RESULT SHEET | નવું 18-12-2026</title>
-<meta name="app-version" content="2026-12-20-firebase-fix">
+<meta name="app-version" content="2026-12-20-fast-load">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -696,7 +696,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 20-12-2026 સુધારેલું</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 20-12-2026 ઝડપી લોડ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1920,6 +1920,7 @@ async function parseExcelRows(file){
 }
 importCTSExcel = async function(e){
  if(window.__entryLocked){ alert('Firebase જોડાયેલું નથી, ડેટા એન્ટ્રી બંધ છે.'); e.target.value=''; return; }
+ if(window.__allClassesReady&&!__allClassesReady()){ alert('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી CTS અપલોડ કરો, જેથી જૂના માર્ક્સ-નામ જળવાઈ રહે.'); e.target.value=''; return; }
  const file=e.target.files[0]; if(!file) return;
  try{
   const sheets=await parseExcelRows(file);
@@ -5192,7 +5193,8 @@ window.FIREBASE_CONFIG = {
   function setStatus(msg,color){ if(st){st.textContent=msg; st.style.color=color;} }
 
   // ===== ઇન્ટરનેટ / Firebase ડેટા વગર એન્ટ્રી બંધ =====
-  var fbConnected=false, teachersReady=false, schoolsReady=false;
+  var fbConnected=false, fbConnectedAt=0, teachersReady=false, schoolsReady=false;
+  var loadStartedAt=0;
   var entryLocked=true, lockMessage='', hasUnlocked=false;
   var DATA_CHANGE=/^(updField|updEntryField|updEntryNameEn|updScore|updEntryScore|updEntrySubjectValue|updPatrakB|pbUpd|updHpcLevel|updHpcNote|updNipunNote|updNipunScore|updNipunTotal|updNipunAbsent|setDomainLevel|setParentMobile|assignUnmatched|nipunDraftTotals|applyClassPreset|setNipunDate)\b/;
   var DATA_CLICK=/^(addStudent|delStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste|sortNamesNow|addTeacher|deleteTeacher|saveSchool|deleteSchool|regenSchoolPin|renewEditingSchool|applyScanMarks|applyGoogleSheetMarks|fetchGoogleSheetMarks)\b/;
@@ -5204,6 +5206,13 @@ window.FIREBASE_CONFIG = {
   document.head.appendChild(lockStyle);
   var lockBanner=document.createElement('div');
   lockBanner.id='entryLockBanner'; lockBanner.className='no-print'; lockBanner.style.display='none';
+  lockBanner.style.pointerEvents='auto';
+  var lockText=document.createElement('span');
+  var lockRetry=document.createElement('button');
+  lockRetry.textContent='ફરી પ્રયત્ન કરો';
+  lockRetry.style.cssText='margin-left:10px;background:#fff;color:#991b1b;border:0;border-radius:8px;padding:6px 12px;font-weight:800;cursor:pointer';
+  lockRetry.onclick=function(){ if(window.__retryFirebaseLoad) __retryFirebaseLoad(); };
+  lockBanner.appendChild(lockText); lockBanner.appendChild(lockRetry);
   document.body.appendChild(lockBanner);
   function handlerName(el,attr){ var h=el.getAttribute?el.getAttribute(attr):''; return h?h.trim():''; }
   function isAllowedControl(el){
@@ -5230,7 +5239,7 @@ window.FIREBASE_CONFIG = {
     var show=entryLocked&&!!window.__loggedInSchool;
     var disp=show?'block':'none';
     if(lockBanner.style.display!==disp) lockBanner.style.display=disp;
-    if(show&&lockBanner.textContent!==lockMessage) lockBanner.textContent=lockMessage;
+    if(show&&lockText.textContent!==lockMessage) lockText.textContent=lockMessage;
     window.__entryLocked=entryLocked;
   }
   function updateEntryLock(){
@@ -5238,14 +5247,27 @@ window.FIREBASE_CONFIG = {
     if(!window.__loggedInSchool) reason='login';
     else if(window.__firebaseSdkFailed) reason='sdk';
     else if(!fbConnected) reason='offline';
-    else if(!cloudReady||!teachersReady||!schoolsReady) reason='loading';
+    else if(!(typeof currentClassDataReady==='function'&&currentClassDataReady())||
+            ((!teachersReady||!schoolsReady)&&!(fbConnectedAt&&Date.now()-fbConnectedAt>8000))) reason='loading';
     lockMessage=reason==='sdk'
       ? '🔴 Firebase લોડ થયું નથી — ડેટા એન્ટ્રી બંધ છે. પેજ બંધ કરીને ફરી ખોલો.'
       : reason==='offline'
       ? '🔴 ઇન્ટરનેટ નથી — ડેટા એન્ટ્રી બંધ છે. ઇન્ટરનેટ આવતાં Firebase માંથી ડેટા લોડ થઈને એન્ટ્રી ખૂલશે.'
       : reason==='loading'
-      ? '☁️ Firebase માંથી ડેટા લોડ થાય છે… ત્યાં સુધી એન્ટ્રી બંધ છે.'
+      ? (function(){
+          if(!loadStartedAt) loadStartedAt=Date.now();
+          var pending=[];
+          if(!(typeof currentClassDataReady==='function'&&currentClassDataReady())) pending.push('આ વર્ગનો ડેટા');
+          if(!teachersReady) pending.push('શિક્ષકોની યાદી');
+          if(!schoolsReady) pending.push('શાળાઓની યાદી');
+          var err=(typeof loadErrors!=='undefined'&&loadErrors)?Object.keys(loadErrors).map(function(k){return loadErrors[k];}).filter(Boolean)[0]:'';
+          var sec=Math.round((Date.now()-loadStartedAt)/1000);
+          return err
+            ? '🔴 Firebase માંથી ડેટા આવ્યો નહીં ('+err+') — એન્ટ્રી બંધ છે.'
+            : '☁️ Firebase માંથી '+pending.join(', ')+' લોડ થાય છે… ('+sec+' સેકન્ડ) ત્યાં સુધી એન્ટ્રી બંધ છે.';
+        })()
       : '';
+    if(reason!=='loading') loadStartedAt=0;
     var newLocked=!!reason;
     if(newLocked!==entryLocked){
       entryLocked=newLocked;
@@ -5330,7 +5352,7 @@ window.FIREBASE_CONFIG = {
     if(window.applyRemoteTeachers) applyRemoteTeachers(snap.val());
     updateEntryLock();
   },function(e){
-    teachersReady=false; updateEntryLock();
+    teachersReady=false; (loadErrors=loadErrors||{}).teachers=e.code||e.message; updateEntryLock();
     setStatus('🔴 શિક્ષકોની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
   });
   schoolsRef.on('value',function(snap){
@@ -5338,22 +5360,27 @@ window.FIREBASE_CONFIG = {
     if(window.applyRemoteSchools) applyRemoteSchools(snap.val());
     updateEntryLock();
   },function(e){
-    schoolsReady=false; updateEntryLock();
+    schoolsReady=false; (loadErrors=loadErrors||{}).schools=e.code||e.message; updateEntryLock();
     setStatus('🔴 શાળાઓની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
   });
   var lastSent={};       // key -> updatedAt (પોતાનો જ ડેટા પાછો આવે તો અવગણવા)
-  var cloudReady=false;  // Firebase નો પહેલો ડેટા આવ્યા પછી જ સેવ ઉપર જાય
+  var cloudReady=false;  // ખુલ્લા વર્ગનો ડેટા આવ્યા પછી જ એન્ટ્રી ખૂલે
+  var readyKeys={}, classListeners={}, loadErrors={};
   var readyWaiters=[];
+  window.__allClassesReady=function(){ return Object.keys(readyKeys).length>=36; };
+  function currentClassDataReady(){ return !!readyKeys[currentStd+'-'+currentSection]; }
   var dirtyKeys={};      // સાચો ફેરફાર થયો હોય અને હજી ઉપર ગયો ન હોય એવા વર્ગો
-  function markReady(){
-    cloudReady=true; window.__cloudSynced=true;
-    readyWaiters.splice(0).forEach(function(r){r();});
+  function markReady(key){
+    if(!key||key===currentStd+'-'+currentSection){ cloudReady=true; window.__cloudSynced=true; }
+    readyWaiters=readyWaiters.filter(function(w){
+      if(!key||w.key===key){ w.resolve(); return false; } return true;
+    });
     updateEntryLock();
   }
-  function waitReady(){
-    if(cloudReady) return Promise.resolve();
+  function waitReady(key){
+    if(readyKeys[key]) return Promise.resolve();
     return Promise.race([
-      new Promise(function(r){readyWaiters.push(r);}),
+      new Promise(function(r){readyWaiters.push({key:key,resolve:r});}),
       new Promise(function(r){setTimeout(r,10000);})
     ]);
   }
@@ -5436,8 +5463,8 @@ window.FIREBASE_CONFIG = {
       return Promise.resolve(false);
     }
     dirtyKeys[key]=true; // સેવ પૂરું ન થાય ત્યાં સુધી બહારનો ડેટા આ વર્ગ પર ન લાગે
-    if(!fbConnected||!cloudReady){
-      setStatus('🔴 ઇન્ટરનેટ નથી — ફેરફાર Firebase માં ગયો નથી','#b91c1c');
+    if(!fbConnected||!readyKeys[key]){
+      setStatus('🔴 આ વર્ગનો ડેટા હજી લોડ થયો નથી — ફેરફાર Firebase માં ગયો નથી','#b91c1c');
       return Promise.resolve(false);
     }
     lastUpdatedAt=Math.max(Date.now(),lastUpdatedAt+1);
@@ -5445,7 +5472,7 @@ window.FIREBASE_CONFIG = {
     data.deviceId=deviceId;
     lastSent[key]=data.updatedAt;
     var run=function(){
-      return waitReady().then(function(){
+      return waitReady(key).then(function(){
       return rootRef.child(key).transaction(function(current){
         if(current&&!force){
           var curFilled=filledMarks(current), newFilled=filledMarks(data);
@@ -5532,64 +5559,89 @@ window.FIREBASE_CONFIG = {
     out.updatedAt=cloud.updatedAt; out.deviceId=cloud.deviceId;
     return out;
   }
-  // કોઈપણ ડિવાઇસમાં ફેરફાર થાય એટલે અહીં તરત જ આવે
-  function onClassesValue(snap){
-    markReady();
-    var remote=snap.val()||{};
-    var currentKey=currentStd+'-'+currentSection;
-    var needReload=false;
-
-    Object.keys(remote).forEach(function(key){
-      var cloud=normalizeFromDb(remote[key]);
-      if(!cloud) return;
-      if(cloud.deviceId===deviceId) return; // પોતાના ડિવાઇસનો ડેટા પાછો લાગુ ન કરવો
-      if(lastSent[key]&&(cloud.updatedAt||0)<=lastSent[key]) return; // જૂનો પડઘો
-      if(dirtyKeys[key]) return; // આ ડિવાઇસમાં ફેરફાર બાકી છે, એ ઉપર જશે
-      var local=localSnap(key);
-      var cloudNamed=namedCount(cloud), localNamed=namedCount(local);
-      var cloudFilled=filledMarks(cloud), localFilled=filledMarks(local);
-      if(cloudNamed===0) return;
-      // Firebase માં નામ કે માર્ક્સ ઓછા હોય તો આ ડિવાઇસનો ડેટા ભૂંસવો નહીં,
-      // બંને ભેળવી દો જેથી એક પણ નામ/માર્ક ખોવાય નહીં
-      if(localNamed>0&&(cloudNamed<localNamed||cloudFilled<localFilled)){
-        var merged=mergeCloudIntoLocal(local,cloud);
-        if(JSON.stringify(merged.students)!==JSON.stringify(local.students)){
-          try{ localStorage.setItem(classKey(key)+'_backup',JSON.stringify(local)); }catch(e){}
-          localStorage.setItem(classKey(key),JSON.stringify(merged));
-          if(key===currentKey) needReload=true;
-        }
-        setStatus('🟠 Firebase માં '+key+' નો ડેટા ઓછો હતો, આ ડિવાઇસના નામ-માર્ક્સ જાળવી રાખ્યા છે','#b45309');
-        return;
+  // કોઈપણ ડિવાઇસમાં ફેરફાર થાય એટલે અહીં તરત જ આવે.
+  // દરેક વર્ગ અલગ સાંભળીએ છીએ, જેથી ખુલ્લો વર્ગ ઝડપથી લોડ થાય
+  // અને બાકીના વર્ગો પાછળ લોડ થતા રહે.
+  function applyRemoteClass(key,remoteVal){
+    readyKeys[key]=true; delete loadErrors[key];
+    if(key===currentStd+'-'+currentSection) markReady(key);
+    var cloud=normalizeFromDb(remoteVal);
+    if(!cloud){ updateEntryLock(); return; }
+    if(cloud.deviceId===deviceId){ updateEntryLock(); return; }
+    if(lastSent[key]&&(cloud.updatedAt||0)<=lastSent[key]){ updateEntryLock(); return; }
+    if(dirtyKeys[key]){ flushDirtyClasses(); updateEntryLock(); return; }
+    var local=localSnap(key);
+    var cloudNamed=namedCount(cloud), localNamed=namedCount(local);
+    var cloudFilled=filledMarks(cloud), localFilled=filledMarks(local);
+    if(cloudNamed===0){ updateEntryLock(); return; }
+    // Firebase માં નામ કે માર્ક્સ ઓછા હોય તો આ ડિવાઇસનો ડેટા ભૂંસવો નહીં,
+    // બંને ભેળવી દો જેથી એક પણ નામ/માર્ક ખોવાય નહીં
+    if(localNamed>0&&(cloudNamed<localNamed||cloudFilled<localFilled)){
+      var merged=mergeCloudIntoLocal(local,cloud);
+      if(JSON.stringify(merged.students)!==JSON.stringify(local.students)){
+        try{ localStorage.setItem(classKey(key)+'_backup',JSON.stringify(local)); }catch(e){}
+        localStorage.setItem(classKey(key),JSON.stringify(merged));
+        if(key===currentStd+'-'+currentSection) reloadCurrentClass();
       }
-      var cloudJson=JSON.stringify(cloud);
-      if(local&&JSON.stringify(local.students)===JSON.stringify(cloud.students)&&JSON.stringify(local.activeSubjects||[])===JSON.stringify(cloud.activeSubjects||[])&&JSON.stringify(local.meta||{})===JSON.stringify(cloud.meta||{})) return;
-      try{
-        if(localNamed>0) localStorage.setItem(classKey(key)+'_backup',JSON.stringify(local));
-      }catch(e){}
-      localStorage.setItem(classKey(key),cloudJson);
-      if(key===currentKey) needReload=true;
-    });
-
-    if(needReload) reloadCurrentClass();
+      setStatus('🟠 Firebase માં '+key+' નો ડેટા ઓછો હતો, આ ડિવાઇસના નામ-માર્ક્સ જાળવી રાખ્યા છે','#b45309');
+      updateEntryLock(); return;
+    }
+    if(local&&JSON.stringify(local.students)===JSON.stringify(cloud.students)&&JSON.stringify(local.activeSubjects||[])===JSON.stringify(cloud.activeSubjects||[])&&JSON.stringify(local.meta||{})===JSON.stringify(cloud.meta||{})){ updateEntryLock(); return; }
+    try{
+      if(localNamed>0) localStorage.setItem(classKey(key)+'_backup',JSON.stringify(local));
+    }catch(e){}
+    localStorage.setItem(classKey(key),JSON.stringify(cloud));
+    if(key===currentStd+'-'+currentSection) reloadCurrentClass();
     flushDirtyClasses();
+    updateEntryLock();
   }
-
-  function onClassesError(e){
-    cloudReady=false; window.__cloudSynced=false; updateEntryLock();
-    setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+(e.code||e.message)+' (Rules તપાસો)','#b91c1c');
+  function onClassError(key,e){
+    loadErrors[key]=e.code||e.message||'ભૂલ';
+    if(key===currentStd+'-'+currentSection){ cloudReady=false; window.__cloudSynced=false; }
+    setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+loadErrors[key]+' (Rules તપાસો)','#b91c1c');
+    updateEntryLock();
   }
-  rootRef.on('value',onClassesValue,onClassesError);
+  function attachClassListeners(){
+    Object.keys(classListeners).forEach(function(k){
+      try{ classListeners[k].ref.off('value',classListeners[k].cb); }catch(e){}
+    });
+    classListeners={};
+    [103,1,2,3,4,5,6,7,8].forEach(function(std){
+      ['A','B','C','D'].forEach(function(sec){
+        var key=std+'-'+sec, ref=rootRef.child(key);
+        var cb=function(snap){ applyRemoteClass(key,snap.val()); };
+        var eb=function(e){ onClassError(key,e); };
+        classListeners[key]={ref:ref,cb:cb};
+        ref.on('value',cb,eb);
+      });
+    });
+  }
+  window.__retryFirebaseLoad=function(){
+    loadStartedAt=Date.now();
+    if(!teachersReady) teachersRef.once('value').then(function(snap){
+      teachersReady=true; if(window.applyRemoteTeachers) applyRemoteTeachers(snap.val()); updateEntryLock();
+    }).catch(function(e){ (loadErrors=loadErrors||{}).teachers=e.code||e.message; updateEntryLock(); });
+    if(!schoolsReady) schoolsRef.once('value').then(function(snap){
+      schoolsReady=true; if(window.applyRemoteSchools) applyRemoteSchools(snap.val()); updateEntryLock();
+    }).catch(function(e){ (loadErrors=loadErrors||{}).schools=e.code||e.message; updateEntryLock(); });
+    var key=currentStd+'-'+currentSection;
+    if(!readyKeys[key]) rootRef.child(key).once('value').then(function(snap){
+      applyRemoteClass(key,snap.val());
+    }).catch(function(e){ onClassError(key,e); });
+    updateEntryLock();
+  };
+  attachClassListeners();
   // લોગિન / વર્ષ બદલાય ત્યારે એ શાળા-વર્ષના ખાના સાથે જોડાઓ
   function setCloudRoot(){
-    try{ rootRef.off('value',onClassesValue); }catch(e){}
     rootRef=classesRefFor(currentCloudSchool,currentCloudYear);
     cloudReady=false; window.__cloudSynced=false;
+    readyKeys={}; loadErrors={};
     dirtyKeys={};
     setStatus('☁️ Firebase માંથી ડેટા લાવું છું…','#b45309');
     updateEntryLock();
     firstLoad=true;
     lastSent={};
-    rootRef.on('value',onClassesValue,onClassesError);
+    attachClassListeners();
   }
   window.cloudSetSchool=function(sid){
     sid=sid||'home';
@@ -5606,12 +5658,12 @@ window.FIREBASE_CONFIG = {
 
   db.ref('.info/connected').on('value',function(s){
     if(s.val()===true){
-      fbConnected=true;
+      fbConnected=true; fbConnectedAt=Date.now();
       setStatus('☁️ Firebase જોડાયું, ડેટા લોડ કરું છું…','#b45309');
       updateEntryLock();
       flushRegistries();
     }else{
-      fbConnected=false; cloudReady=false; teachersReady=false; schoolsReady=false;
+      fbConnected=false; fbConnectedAt=0; cloudReady=false; teachersReady=false; schoolsReady=false;
       setStatus('🔴 ઇન્ટરનેટ નથી — ડેટા એન્ટ્રી બંધ છે','#b91c1c');
       updateEntryLock();
     }
@@ -5645,7 +5697,7 @@ window.FIREBASE_CONFIG = {
     return true;
   };
   function flushDirtyClasses(){
-    if(!fbConnected||!cloudReady||!window.__loggedInSchool) return;
+    if(!fbConnected||!window.__loggedInSchool) return;
     Object.keys(dirtyKeys).forEach(function(key){
       var snap=localSnap(key);
       if(snap&&namedCount(snap)>0) cloudSaveClass(key,snap).catch(function(){});
@@ -6751,6 +6803,7 @@ input[type="number"]{
     btn.textContent='🛟 જૂનો બેકઅપ મળ્યો છે ('+c.map(function(x){return x.key+': '+named(x.backup)+' નામ';}).join(', ')+') — પાછો લાવો';
     btn.onclick=function(){
       if(window.__entryLocked){ alert('પહેલા Firebase જોડાય અને ડેટા લોડ થાય, પછી બેકઅપ પાછો લાવો.'); return; }
+      if(window.__allClassesReady&&!__allClassesReady()){ alert('બધા વર્ગોનો ડેટા હજી લોડ થાય છે, થોડી વાર પછી બેકઅપ પાછો લાવો.'); return; }
       if(!confirm('જૂનો બેકઅપ પાછો મૂકું?\n\n'+c.map(function(x){return x.key+': હાલ '+named(x.local)+' નામ, બેકઅપમાં '+named(x.backup)+' નામ';}).join('\n'))) return;
       c.forEach(function(x){
         localStorage.setItem(classKey(x.key),JSON.stringify(x.backup));
