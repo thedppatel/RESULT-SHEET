@@ -3038,6 +3038,7 @@ function renderEntryStudent(){
     +'<label>English Name (A-Z ક્રમ માટે, સુધારી શકાય)<input value="'+entryEsc(st.nameEn||'')+'" onchange="updEntryNameEn(this.value)"></label>'
     +'<label>ગુજરાતી નામ ફરી બનાવો<button class="btn" style="display:block;margin-top:4px;width:100%" onclick="regenEntryGujName()">English પરથી ગુજરાતી બનાવો</button></label>'
     +'<label>વ.પ.નં.<input value="'+entryEsc(st.grNo||'')+'" onchange="updEntryField(\'grNo\',this.value)"></label>'
+     +'<label>વાલીનો મોબાઇલ નંબર<input inputmode="numeric" maxlength="10" value="'+entryEsc(st.parentMobile||'')+'" onchange="updEntryField(\'parentMobile\',this.value)"></label>'
     +'<label>લિંગ<select onchange="updEntryField(\'gender\',this.value)"><option value="">--</option><option value="Male"'+(st.gender==='Male'?' selected':'')+'>કુમાર</option><option value="Female"'+(st.gender==='Female'?' selected':'')+'>કન્યા</option></select></label>'
     +'<label>જાતિ<select onchange="updEntryField(\'socialCat\',this.value)"><option value="">--</option>'+['General','OBC','SC','ST'].map(c=>'<option'+(st.socialCat===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label>'
     +'<label>જન્મ તારીખ<input value="'+entryEsc(st.dob||'')+'" placeholder="DD/MM/YYYY" onchange="updEntryField(\'dob\',this.value)"></label>'
@@ -5627,6 +5628,431 @@ reportHTML=function(st,idx){
       }catch(e){}
     },1500);
   };
+})();
+</script>
+<script>
+// ===== વાલીના મોબાઇલ નંબર : અલગ યાદીમાંથી જોડો =====
+(function(){
+  var unmatched=[];
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function digits(v){return String(v==null?'':v).replace(/\D/g,'');}
+  function findMobile(text){
+    var t=String(text||'').replace(/[\s\-()]/g,'');
+    var m=t.match(/(?:\+?91)?([6-9]\d{9})(?!\d)/);
+    return m?m[1]:'';
+  }
+  function norm(v){
+    return String(v||'').toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF]/g,'');
+  }
+  function namedStudents(){
+    return students.map(function(st,i){return {st:st,i:i};}).filter(function(x){return String(x.st.name||'').trim();});
+  }
+  function matchStudent(rowText,cells){
+    var list=namedStudents();
+    // 1) વ.પ. નંબરથી
+    var grCells=(cells||[]).map(function(c){return digits(c);}).filter(function(d){return d.length>=1&&d.length<=6;});
+    for(var a=0;a<list.length;a++){
+      var gr=digits(list[a].st.grNo);
+      if(gr&&grCells.indexOf(gr)>=0) return list[a];
+    }
+    // 2) પૂરા નામથી (ગુજરાતી કે English)
+    var rowNorm=norm(rowText);
+    var exact=list.filter(function(x){
+      var n1=norm(x.st.name),n2=norm(x.st.nameEn);
+      return (n1&&rowNorm.indexOf(n1)>=0)||(n2&&rowNorm.indexOf(n2)>=0);
+    });
+    if(exact.length===1) return exact[0];
+    // 3) નામના શબ્દોથી, સૌથી વધુ મળતા હોય એ એક જ હોય તો
+    var scored=list.map(function(x){
+      var toks=String((x.st.name||'')+' '+(x.st.nameEn||'')).split(/\s+/).map(norm).filter(function(t){return t.length>=3;});
+      var score=0; toks.forEach(function(t){if(rowNorm.indexOf(t)>=0)score++;});
+      return {x:x,score:score};
+    }).filter(function(y){return y.score>=2;}).sort(function(p,q){return q.score-p.score;});
+    if(scored.length&&(!scored[1]||scored[0].score>scored[1].score)) return scored[0].x;
+    return null;
+  }
+  function applyRows(rows){
+    var matched=0; unmatched=[];
+    rows.forEach(function(r){
+      var mob=findMobile(r.text);
+      if(!mob) return;
+      var hit=matchStudent(r.text,r.cells);
+      if(hit){ hit.st.parentMobile=mob; matched++; }
+      else unmatched.push({text:r.text.replace(/\s+/g,' ').trim(),mobile:mob});
+    });
+    if(matched) saveClass();
+    renderParentMobile(matched);
+  }
+  window.importParentMobiles=async function(e){
+    var file=e.target.files[0]; if(!file)return;
+    try{
+      var sheets=await parseExcelRows(file), rows=[];
+      sheets.forEach(function(sh){
+        sh.rows.forEach(function(row){
+          var cells=row.map(function(c){return String(c==null?'':c).trim();});
+          rows.push({text:cells.join(' '),cells:cells});
+        });
+      });
+      applyRows(rows);
+    }catch(err){ alert('ફાઇલ વાંચવામાં ભૂલ: '+err.message); }
+    e.target.value='';
+  };
+  window.applyParentMobilePaste=function(){
+    var txt=document.getElementById('pmPaste').value||'';
+    var rows=txt.split(/\n+/).map(function(line){return {text:line,cells:line.split(/[\t,;]+/)};});
+    applyRows(rows);
+  };
+  window.setParentMobile=function(idx,val){
+    var mob=findMobile(val)||digits(val).slice(-10);
+    students[idx].parentMobile=mob;
+    saveClass(); renderParentMobile();
+  };
+  window.assignUnmatched=function(k,sel){
+    if(sel.value==='')return;
+    students[Number(sel.value)].parentMobile=unmatched[k].mobile;
+    unmatched.splice(k,1);
+    saveClass(); renderParentMobile();
+  };
+  function renderParentMobile(matchedNow){
+    var body=document.getElementById('pmBody'); if(!body)return;
+    var list=namedStudents();
+    var have=list.filter(function(x){return findMobile(x.st.parentMobile);}).length;
+    var html='<p style="font-weight:800;color:#14532d;margin:4px 0">'+classLabel(currentStd,currentSection)+' : '+list.length+' વિદ્યાર્થીમાંથી '+have+' ના વાલીના નંબર જોડાયા છે.'+
+      (matchedNow!==undefined?' આ વખતે '+matchedNow+' નંબર જોડાયા.':'')+'</p>';
+    if(unmatched.length){
+      html+='<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;margin:8px 0"><b>આ '+unmatched.length+' નંબર કોના છે એ ઓળખાયું નથી.</b> સામેથી વિદ્યાર્થી પસંદ કરો એટલે જોડાઈ જશે.';
+      unmatched.forEach(function(u,k){
+        html+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><span style="flex:1;min-width:180px">'+esc(u.text)+' <b>'+u.mobile+'</b></span>'+
+          '<select onchange="assignUnmatched('+k+',this)" style="padding:8px;border-radius:8px;font-family:inherit"><option value="">વિદ્યાર્થી પસંદ કરો</option>'+
+          list.map(function(x){return '<option value="'+x.i+'">'+esc(x.st.name)+'</option>';}).join('')+'</select></div>';
+      });
+      html+='</div>';
+    }
+    html+='<table style="width:100%;border-collapse:collapse;font-size:.95rem"><tr><th style="text-align:left;padding:6px;border-bottom:2px solid #cbd5e1">વિદ્યાર્થી</th><th style="text-align:left;padding:6px;border-bottom:2px solid #cbd5e1">વાલીનો મોબાઇલ</th></tr>';
+    list.forEach(function(x){
+      html+='<tr><td style="padding:5px 6px;border-bottom:1px solid #e2e8f0">'+esc(x.st.name)+(x.st.grNo?' <small>(વ.પ. '+esc(x.st.grNo)+')</small>':'')+'</td>'+
+        '<td style="padding:5px 6px;border-bottom:1px solid #e2e8f0"><input inputmode="numeric" maxlength="10" value="'+esc(x.st.parentMobile||'')+'" placeholder="10 અંક" onchange="setParentMobile('+x.i+',this.value)" style="width:130px;padding:8px;border:1.5px solid '+(findMobile(x.st.parentMobile)?'#86efac':'#fca5a5')+';border-radius:8px;font-family:inherit"></td></tr>';
+    });
+    html+='</table>';
+    body.innerHTML=html;
+  }
+  window.openParentMobile=function(){
+    var ov=document.getElementById('pmOverlay');
+    if(!ov){
+      ov=document.createElement('div'); ov.id='pmOverlay';
+      ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10002;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+      ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;max-width:680px;width:100%;box-sizing:border-box">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#14532d">📱 વાલીના મોબાઇલ નંબર</h2>'+
+        '<button class="btn" onclick="document.getElementById(\'pmOverlay\').style.display=\'none\'">બંધ કરો</button></div>'+
+        '<p style="color:#475569">અલગ યાદીની ફાઇલ અપલોડ કરો. યાદીમાં <b>વિદ્યાર્થીનું નામ કે વ.પ. નંબર અને વાલીનો મોબાઇલ</b> હોય એટલું પૂરતું છે, ખાનાનો ક્રમ ગમે તે હોય તો ચાલશે. નંબર હાલના ધોરણના વિદ્યાર્થીઓ સાથે જોડાશે, એટલે પહેલા સાચું ધોરણ પસંદ કરી લેજો.</p>'+
+        '<label class="btn btn-success" style="display:inline-block;margin:0">📥 યાદીની ફાઇલ અપલોડ કરો (.xlsx/.csv)<input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv,.txt" onchange="importParentMobiles(event)" hidden></label>'+
+        '<details style="margin-top:12px"><summary style="font-weight:800;cursor:pointer">અથવા યાદી અહીં ચોંટાડો (paste)</summary>'+
+        '<textarea id="pmPaste" rows="6" placeholder="દરેક લીટીમાં એક વિદ્યાર્થી: નામ અને મોબાઇલ નંબર" style="width:100%;box-sizing:border-box;margin-top:8px;padding:10px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit"></textarea>'+
+        '<button class="btn btn-primary" onclick="applyParentMobilePaste()">નંબર જોડો</button></details>'+
+        '<div id="pmBody" style="margin-top:12px"></div></div>';
+      document.body.appendChild(ov);
+    }
+    ov.style.display='flex';
+    renderParentMobile();
+  };
+  var bar=document.querySelector('.toolbar');
+  if(bar){
+    var b=document.createElement('button');
+    b.className='btn'; b.textContent='📱 વાલીના મોબાઇલ નંબર જોડો';
+    b.onclick=function(){openParentMobile();};
+    bar.appendChild(b);
+  }
+})();
+</script>
+<script>
+// ===== Google Sheet લિંકથી માર્ક્સ લાવો =====
+(function(){
+  var pending=null;
+  var SUBMAP=[['સામાજિક વિજ્ઞાન','ss'],['સૌની આસપાસ','env'],['પર્યાવરણ','env'],['ગુજરાતી','guj'],['ગણિત','maths'],['હિન્દી','hindi'],['હિંદી','hindi'],['અંગ્રેજી','eng'],['વિજ્ઞાન','sci'],['સંસ્કૃત','sans'],['ચિત્રકામ','art']];
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function gujNum(v){return String(v==null?'':v).replace(/[૦-૯]/g,function(d){return '૦૧૨૩૪૫૬૭૮૯'.indexOf(d);});}
+  function numVal(v){
+    var t=gujNum(v).trim();
+    if(!t||/^(ab|absent|-|—|ગેરહાજર)$/i.test(t)) return null;
+    t=t.replace(/,/g,'');
+    if(!/^-?\d+(\.\d+)?$/.test(t)) return null;
+    return Number(t);
+  }
+  function normName(v){return String(v||'').toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF]/g,'');}
+  function digits(v){return gujNum(v).replace(/\D/g,'');}
+  function status(msg,color){
+    var el=document.getElementById('gsStatus');
+    if(el){el.innerHTML=msg;el.style.color=color||'#334155';}
+  }
+  function subjectKey(label){
+    var clean=String(label||'').replace(/વિષય\s*[-:]/g,'').trim();
+    for(var i=0;i<SUBMAP.length;i++) if(clean.indexOf(SUBMAP[i][0])>=0) return {key:SUBMAP[i][1],label:'વિષય-'+clean};
+    return {key:(typeof slugKey==='function'?slugKey('વિષય-'+clean):'sub_'+clean.replace(/\s+/g,'_')),label:'વિષય-'+clean};
+  }
+  function compType(cell){
+    var t=String(cell||'');
+    if(/રચનાત્મક|formative/i.test(t)) return 'f';
+    if(/સ્વ[\s-]*અધ્યયન|self/i.test(t)) return 's';
+    if(/સત્રાંત|term/i.test(t)) return 't';
+    return '';
+  }
+  function parseRows(rows){
+    rows=(rows||[]).map(function(r){return (r||[]).map(function(c){return String(c==null?'':c).trim();});});
+    var maxCols=0; rows.forEach(function(r){maxCols=Math.max(maxCols,r.length);});
+    var compIdx=-1;
+    for(var i=0;i<Math.min(rows.length,15);i++){
+      var n=rows[i].filter(function(c){return /રચનાત્મક/.test(c);}).length;
+      if(n>=1&&rows[i].some(function(c){return /સત્રાંત|સ્વ[\s-]*અધ્યયન/.test(c);})){compIdx=i;break;}
+    }
+    if(compIdx<0) throw new Error('શીટમાં રચનાત્મક / સત્રાંત / સ્વ-અધ્યયન વાળી હરોળ મળી નથી. માર્ક્સ પહેલી શીટમાં છે એ ચકાસો.');
+    var subjIdx=-1,termIdx=-1;
+    for(var j=compIdx-1;j>=Math.max(0,compIdx-4);j--){
+      if(subjIdx<0&&rows[j].some(function(c){return /વિષય/.test(c);})) subjIdx=j;
+      if(termIdx<0&&rows[j].some(function(c){return /પ્રથમ\s*સત્ર|દ્વિતીય\s*સત્ર/.test(c);})) termIdx=j;
+    }
+    function ffill(row){
+      var out=[],last='';
+      for(var c=0;c<maxCols;c++){ var v=row&&row[c]?row[c]:''; if(v)last=v; out.push(last); }
+      return out;
+    }
+    var subjFill=ffill(subjIdx>=0?rows[subjIdx]:[]), termFill=ffill(termIdx>=0?rows[termIdx]:[]);
+    // મથાળાની બધી હરોળો ભેગી કરીને ખાના ઓળખો
+    var head=[];
+    for(var c=0;c<maxCols;c++){
+      var parts=[];
+      for(var r=0;r<=compIdx;r++) if(rows[r][c]) parts.push(rows[r][c]);
+      head.push(parts.join(' '));
+    }
+    var nameCol=-1,grCol=-1,dobCol=-1,pbCol=-1;
+    head.forEach(function(h,c){
+      var hn=normName(h);
+      if(nameCol<0&&/વિદ્યાર્થી/.test(h)&&/નામ/.test(h)) nameCol=c;
+      if(grCol<0&&(hn.indexOf('વપનંબર')>=0||hn.indexOf('grno')>=0||/વ\.?\s*પ\.?\s*નં/.test(h))) grCol=c;
+      if(dobCol<0&&/જન્મ/.test(h)) dobCol=c;
+      if(pbCol<0&&(/વ્યક્તિત્વ/.test(h)||hn.indexOf('પત્રકબ')>=0||/patrak\s*-?\s*b/i.test(h))) pbCol=c;
+    });
+    if(nameCol<0) head.forEach(function(h,c){ if(nameCol<0&&/નામ/.test(h)) nameCol=c; });
+    if(nameCol<0) nameCol=1;
+    // માર્ક્સના ખાના
+    var cols=[],subjects={},subjectOrder=[];
+    for(var c2=0;c2<maxCols;c2++){
+      var type=compType(rows[compIdx][c2]);
+      if(!type) continue;
+      var subj=subjectKey(subjFill[c2]);
+      if(!subjFill[c2]) continue;
+      var term=/દ્વિતીય|બીજ/.test(termFill[c2])?2:1;
+      cols.push({col:c2,key:subj.key,label:subj.label,field:type+term});
+      if(!subjects[subj.key]){subjects[subj.key]={key:subj.key,label:subj.label,count:0};subjectOrder.push(subj.key);}
+    }
+    if(!cols.length) throw new Error('વિષયના માર્ક્સના ખાના ઓળખાયા નથી.');
+    // શીટમાં લખેલું ધોરણ
+    var stdInSheet=null;
+    for(var r2=0;r2<Math.min(rows.length,4)&&!stdInSheet;r2++){
+      var m=gujNum(rows[r2].join(' ')).match(/ધોરણ\s*-?\s*([1-8])/);
+      if(m) stdInSheet=Number(m[1]);
+    }
+    var list=[];
+    for(var r3=compIdx+1;r3<rows.length;r3++){
+      var row=rows[r3], name=(row[nameCol]||'').trim();
+      if(name.length<3) continue;
+      if(/વિદ્યાર્થી|કુલ|સરેરાશ|ટકા|ગ્રેડ/.test(name)&&!/ભાઈ|બેન/.test(name)) continue;
+      if(!/[\u0A80-\u0AFFa-zA-Z]/.test(name)) continue;
+      var marks={},any=false;
+      cols.forEach(function(mc){
+        var v=numVal(row[mc.col]);
+        if(v!==null){ if(!marks[mc.key])marks[mc.key]={}; marks[mc.key][mc.field]=v; subjects[mc.key].count++; any=true; }
+      });
+      var gender='',socialCat='';
+      row.forEach(function(cell){
+        if(/^male$/i.test(cell)||cell==='કુમાર') gender='Male';
+        if(/^female$/i.test(cell)||cell==='કન્યા') gender='Female';
+        if(/^(general|obc|sc|st)$/i.test(cell)) socialCat=cell.toUpperCase()==='GENERAL'?'General':cell.toUpperCase();
+      });
+      list.push({name:name,grNo:grCol>=0?digits(row[grCol]):'',gender:gender,socialCat:socialCat,
+        dob:dobCol>=0?(row[dobCol]||'').trim().replace(/-/g,'/'):'',marks:marks,any:any,
+        patrakB:pbCol>=0?numVal(row[pbCol]):null,matchIdx:-1});
+    }
+    if(!list.length) throw new Error('શીટમાં વિદ્યાર્થીઓની હરોળ મળી નથી.');
+    return {list:list,subjects:subjectOrder.map(function(k){return subjects[k];}),stdInSheet:stdInSheet};
+  }
+  function matchAll(parsed){
+    var used={};
+    parsed.list.forEach(function(p){
+      var idx=-1;
+      if(p.grNo) idx=students.findIndex(function(st,i){return !used[i]&&digits(st.grNo)===p.grNo;});
+      if(idx<0){
+        var pn=normName(p.name);
+        idx=students.findIndex(function(st,i){return !used[i]&&String(st.name||'').trim()&&(normName(st.name)===pn||normName(st.nameEn)===pn);});
+      }
+      if(idx<0){
+        var ptoks=p.name.split(/\s+/).map(normName).filter(function(t){return t.length>=3;});
+        var scored=students.map(function(st,i){
+          if(used[i]||!String(st.name||'').trim()) return {i:i,score:0};
+          var sn=normName(st.name)+'|'+normName(st.nameEn),score=0;
+          ptoks.forEach(function(t){if(sn.indexOf(t)>=0)score++;});
+          return {i:i,score:score};
+        }).filter(function(x){return x.score>=2;}).sort(function(a,b){return b.score-a.score;});
+        if(scored.length&&(!scored[1]||scored[0].score>scored[1].score)) idx=scored[0].i;
+      }
+      p.matchIdx=idx;
+      if(idx>=0) used[idx]=true;
+    });
+  }
+  function preview(parsed){
+    pending=parsed; matchAll(parsed);
+    var matched=parsed.list.filter(function(p){return p.matchIdx>=0;});
+    var unmatched=parsed.list.filter(function(p){return p.matchIdx<0;});
+    var withMarks=parsed.list.filter(function(p){return p.any;});
+    var scheme=(typeof markScheme==='function')?markScheme():{f:40,s:20,t:40};
+    var maxOf={f:scheme.f,t:scheme.t,s:scheme.s};
+    var overwrite=0,overMax=[];
+    matched.forEach(function(p){
+      var st=students[p.matchIdx];
+      Object.keys(p.marks).forEach(function(k){
+        Object.keys(p.marks[k]).forEach(function(f){
+          var old=st.scores&&st.scores[k]?st.scores[k][f]:'';
+          if(old!==''&&old!==undefined&&old!==null&&Number(old)!==p.marks[k][f]) overwrite++;
+          if(p.marks[k][f]>maxOf[f[0]]) overMax.push(p.name+' : '+k+' '+f+' = '+p.marks[k][f]);
+        });
+      });
+    });
+    var html='';
+    if(parsed.stdInSheet&&parsed.stdInSheet!==currentStd)
+      html+='<p style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px;font-weight:800;color:#991b1b">⚠️ શીટમાં ધોરણ '+parsed.stdInSheet+' લખેલું છે, પણ હાલ પસંદ કરેલું ધોરણ '+esc(classLabel(currentStd,currentSection))+' છે. માર્ક્સ ખોટા ધોરણમાં ન જાય એ માટે પહેલા સાચું ધોરણ પસંદ કરો.</p>';
+    html+='<p style="font-weight:800;color:#14532d">શીટમાં '+parsed.list.length+' વિદ્યાર્થી મળ્યા, '+withMarks.length+' ના માર્ક્સ છે. એમાંથી '+matched.length+' હાલના '+esc(classLabel(currentStd,currentSection))+' સાથે ઓળખાયા.</p>';
+    html+='<p>'+parsed.subjects.map(function(s){
+      var inApp=activeSubjects.some(function(a){return a.key===s.key;});
+      return '<span style="display:inline-block;background:'+(inApp?'#dcfce7':'#fef9c3')+';border-radius:14px;padding:3px 10px;margin:2px;font-weight:700">'+esc(s.label.replace('વિષય-',''))+' : '+s.count+' માર્ક્સ'+(inApp?'':' (નવો વિષય ઉમેરાશે)')+'</span>';
+    }).join('')+'</p>';
+    if(overwrite) html+='<p style="color:#92400e;font-weight:700">નોંધ: '+overwrite+' માર્ક્સ એપમાં પહેલેથી છે અને શીટ કરતા જુદા છે, એ શીટના માર્ક્સથી બદલાઈ જશે. શીટમાં ખાલી ખાના એપના માર્ક્સ ભૂંસશે નહીં.</p>';
+    if(overMax.length) html+='<p style="color:#991b1b;font-weight:700">⚠️ વધુમાં વધુ માર્ક્સ કરતા વધારે હોય એવા '+overMax.length+' માર્ક્સ છે, ચકાસી લેજો: '+esc(overMax.slice(0,5).join(' ; '))+'</p>';
+    if(unmatched.length){
+      var fewInClass=students.filter(function(st){return String(st.name||'').trim();}).length<5;
+      html+='<div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:10px;margin:8px 0"><b>આ '+unmatched.length+' વિદ્યાર્થી ઓળખાયા નથી.</b> દરેક માટે શું કરવું એ પસંદ કરો.';
+      unmatched.forEach(function(p){
+        var k=parsed.list.indexOf(p);
+        html+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px"><span style="flex:1;min-width:170px">'+esc(p.name)+(p.grNo?' <small>(વ.પ. '+esc(p.grNo)+')</small>':'')+'</span>'+
+          '<select id="gsUn'+k+'" style="padding:8px;border-radius:8px;font-family:inherit;max-width:230px">'+
+          '<option value="skip"'+(fewInClass?'':' selected')+'>છોડી દો</option>'+
+          '<option value="new"'+(fewInClass?' selected':'')+'>નવા વિદ્યાર્થી તરીકે ઉમેરો</option>'+
+          students.map(function(st,i){return String(st.name||'').trim()?'<option value="'+i+'">'+esc(st.name)+'</option>':'';}).join('')+
+          '</select></div>';
+      });
+      html+='</div>';
+    }
+    html+='<button class="btn btn-success" style="font-size:1.05rem;padding:11px 20px" onclick="applyGoogleSheetMarks()">✅ આ માર્ક્સ '+esc(classLabel(currentStd,currentSection))+' માં લાવો</button>';
+    document.getElementById('gsPreview').innerHTML=html;
+    status('ઝલક તૈયાર છે. બરાબર લાગે તો નીચેનું લીલું બટન દબાવો.','#14532d');
+  }
+  window.applyGoogleSheetMarks=function(){
+    if(!pending)return;
+    // ખૂટતા વિષય ઉમેરો જેથી માર્ક્સ ખોવાય નહીં
+    pending.subjects.forEach(function(s){
+      if(!activeSubjects.some(function(a){return a.key===s.key;})) activeSubjects.push({key:s.key,label:s.label});
+    });
+    var done=0,added=0,skipped=0;
+    pending.list.forEach(function(p,k){
+      var idx=p.matchIdx;
+      if(idx<0){
+        var sel=document.getElementById('gsUn'+k), v=sel?sel.value:'skip';
+        if(v==='skip'){skipped++;return;}
+        if(v==='new'){
+          students.push({name:p.name,grNo:p.grNo||'',gender:p.gender||'',socialCat:p.socialCat||'',dob:p.dob||'',d1:'',d2:'',presentDays:'',patrakB:'',scores:{}});
+          idx=students.length-1; added++;
+        }else idx=Number(v);
+      }
+      var st=students[idx];
+      if(!st.scores)st.scores={};
+      Object.keys(p.marks).forEach(function(key){
+        if(!st.scores[key])st.scores[key]={};
+        Object.keys(p.marks[key]).forEach(function(f){st.scores[key][f]=p.marks[key][f];});
+      });
+      if(p.patrakB!==null&&p.patrakB!==undefined) st.patrakB=p.patrakB;
+      if(!st.grNo&&p.grNo)st.grNo=p.grNo;
+      if(!st.gender&&p.gender)st.gender=p.gender;
+      if(!st.socialCat&&p.socialCat)st.socialCat=p.socialCat;
+      if(!st.dob&&p.dob)st.dob=p.dob;
+      done++;
+    });
+    pending=null;
+    document.getElementById('gsPreview').innerHTML='';
+    if(typeof recalcAll==='function')recalcAll();
+    if(typeof renderEntry==='function'){try{renderEntry();}catch(e){}}
+    if(typeof saveNow==='function')saveNow(false); else saveClass();
+    status('✅ થઈ ગયું! '+done+' વિદ્યાર્થીના માર્ક્સ '+esc(classLabel(currentStd,currentSection))+' માં આવી ગયા'+(added?', '+added+' નવા વિદ્યાર્થી ઉમેરાયા':'')+(skipped?', '+skipped+' છોડી દીધા':'')+'. પરિણામ પત્રકમાં ચકાસી લો.','#14532d');
+  };
+  window.fetchGoogleSheetMarks=async function(){
+    var link=(document.getElementById('gsLink').value||'').trim();
+    var m=link.match(/spreadsheets\/d\/([-\w]+)/);
+    if(!m){status('લિંક બરાબર નથી. Google Sheet ખોલીને ઉપરની લિંક કૉપી કરીને ચોંટાડો.','#991b1b');return;}
+    var gid=(link.match(/[?&#]gid=(\d+)/)||[])[1]||'0';
+    try{localStorage.setItem('gsheet_link_'+currentStd+'-'+currentSection,link);}catch(e){}
+    status('શીટમાંથી માર્ક્સ લાવું છું…');
+    document.getElementById('gsPreview').innerHTML='';
+    var urls=[
+      'https://docs.google.com/spreadsheets/d/'+m[1]+'/gviz/tq?tqx=out:csv&gid='+gid,
+      'https://docs.google.com/spreadsheets/d/'+m[1]+'/export?format=csv&gid='+gid
+    ];
+    var lastErr=null;
+    for(var i=0;i<urls.length;i++){
+      try{
+        var res=await fetch(urls[i],{credentials:'omit'});
+        var text=await res.text();
+        if(!res.ok||/^\s*<!doctype|^\s*<html/i.test(text)) throw new Error('શીટ ખૂલી નહીં');
+        var rows=parseDelimitedText(text)[0].rows;
+        preview(parseRows(rows));
+        return;
+      }catch(err){ lastErr=err; }
+    }
+    status('❌ શીટ વંચાઈ નહીં. મોટે ભાગે કારણ આ હોય છે: શીટમાં <b>Share → લિંક ધરાવનાર કોઈપણ જોઈ શકે (Viewer)</b> કરેલું નથી. એ કરીને ફરી પ્રયત્ન કરો. અથવા શીટમાં <b>File → Download → Microsoft Excel (.xlsx)</b> કરીને એ ફાઇલ નીચેથી અપલોડ કરો, માર્ક્સ એમાંથી પણ આવી જશે.','#991b1b');
+  };
+  window.importGoogleSheetFile=async function(e){
+    var file=e.target.files[0]; if(!file)return;
+    status('ફાઇલ વાંચું છું…');
+    try{
+      var sheets=await parseExcelRows(file);
+      var chosen=sheets[0];
+      for(var i=0;i<sheets.length;i++){
+        if(sheets[i].rows.some(function(r){return r.some(function(c){return /રચનાત્મક/.test(String(c||''));});})){chosen=sheets[i];break;}
+      }
+      preview(parseRows(chosen.rows));
+    }catch(err){ status('❌ '+esc(err.message),'#991b1b'); }
+    e.target.value='';
+  };
+  window.openGoogleSheetMarks=function(){
+    var ov=document.getElementById('gsOverlay');
+    if(!ov){
+      ov=document.createElement('div'); ov.id='gsOverlay';
+      ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10002;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+      ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;max-width:700px;width:100%;box-sizing:border-box">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#14532d">🔗 Google Sheet માંથી માર્ક્સ</h2>'+
+        '<button class="btn" onclick="document.getElementById(\'gsOverlay\').style.display=\'none\'">બંધ કરો</button></div>'+
+        '<p style="color:#475569">પહેલા ઉપરથી <b>સાચું ધોરણ</b> પસંદ કરો, પછી એ ધોરણની Google Sheet ની લિંક ચોંટાડો. માર્ક્સ <b>પહેલી શીટમાંથી</b> આવશે. શીટમાં <b>Share → લિંક ધરાવનાર કોઈપણ જોઈ શકે (Viewer)</b> કરેલું હોવું જોઈએ.</p>'+
+        '<p id="gsClass" style="font-weight:800;color:#1e3a8a"></p>'+
+        '<input id="gsLink" type="url" placeholder="Google Sheet ની લિંક અહીં ચોંટાડો" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:1rem">'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">'+
+        '<button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="fetchGoogleSheetMarks()">માર્ક્સ લાવો</button>'+
+        '<label class="btn" style="margin:0">અથવા ડાઉનલોડ કરેલી Excel ફાઇલ અપલોડ કરો<input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importGoogleSheetFile(event)" hidden></label></div>'+
+        '<p id="gsStatus" style="font-weight:700"></p>'+
+        '<div id="gsPreview"></div></div>';
+      document.body.appendChild(ov);
+    }
+    ov.style.display='flex';
+    document.getElementById('gsClass').textContent='હાલ પસંદ કરેલું ધોરણ: '+classLabel(currentStd,currentSection)+' — માર્ક્સ આ જ ધોરણમાં આવશે.';
+    var saved='';
+    try{saved=localStorage.getItem('gsheet_link_'+currentStd+'-'+currentSection)||'';}catch(e){}
+    document.getElementById('gsLink').value=saved;
+    status(saved?'આ ધોરણની લિંક પહેલેથી સેવ છે. શીટમાં માર્ક્સ બદલ્યા હોય તો "માર્ક્સ લાવો" ફરી દબાવો એટલે નવા માર્ક્સ આવી જશે.':'');
+    document.getElementById('gsPreview').innerHTML='';
+    pending=null;
+  };
+  var bar=document.querySelector('.toolbar');
+  if(bar){
+    var b=document.createElement('button');
+    b.className='btn btn-success'; b.textContent='🔗 Google Sheet લિંકથી માર્ક્સ લાવો';
+    b.onclick=function(){openGoogleSheetMarks();};
+    bar.appendChild(b);
+  }
 })();
 </script></body>
 
