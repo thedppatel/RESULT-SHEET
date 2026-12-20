@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>પરિણામ પત્રક | RESULT SHEET | નવું 18-12-2026</title>
-<meta name="app-version" content="2026-12-20-config-inside">
+<meta name="app-version" content="2026-12-20-no-save-button">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -696,7 +696,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 18-12-2026</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 20-12-2026</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -715,7 +715,6 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
   <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
   <button class="btn btn-success" style="font-size:1rem;padding:10px 16px" onclick="switchTab('entry')">✏️ માર્ક્સ એન્ટ્રી ફોર્મ ખોલો</button>
   <button class="btn" onclick="sortNamesNow()">🔤 નામ A-Z ગોઠવો</button>
-  <button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="saveNow(true)">💾 ડેટા સેવ કરો</button>
   <span id="saveStatus" style="font-weight:800;color:#14532d"></span>
   
   <button class="btn" onclick="exportPrintExcel()">🖨️ પ્રિન્ટ-રેડી Excel (.xlsx) ડાઉનલોડ</button>
@@ -786,7 +785,6 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <div class="entry-modes">
       <button class="entry-mode-btn" id="entryModeStudent" onclick="setEntryMode('student')">👤 વિદ્યાર્થીવાર</button>
       <button class="entry-mode-btn" id="entryModeSubject" onclick="setEntryMode('subject')">📚 વિષયવાર</button>
-      <button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="saveNow(true)">💾 સેવ કરો</button>
     </div>
   </div>
   <div id="entryBody"></div>
@@ -1443,6 +1441,7 @@ function importJSON(e) {
   if (!file) return;
   const reader = new FileReader();
   reader.onload = ev => {
+    if(window.__entryLocked){ alert('ઇન્ટરનેટ નથી, ડેટા એન્ટ્રી બંધ છે.'); return; }
     try {
       const d = JSON.parse(ev.target.result);
       const fileYear=d.acadYear||(d.meta&&d.meta.acadYear)||'';
@@ -1458,6 +1457,7 @@ function importJSON(e) {
       if (Array.isArray(d.students)) students = d.students;
       if(typeof selectedAcadYear==='function') document.getElementById('acadYear').value=selectedAcadYear();
       renderTable();
+      if(window.__directSaveCurrentClass) __directSaveCurrentClass();
     } catch { alert('અમાન્ય JSON ફાઇલ!'); }
   };
   reader.readAsText(file);
@@ -1919,6 +1919,7 @@ async function parseExcelRows(file){
   throw new Error('જૂની .xls ફાઇલ માટે ઇન્ટરનેટ જોઈએ. ફાઇલને .xlsx અથવા .csv માં સેવ કરીને અપલોડ કરો.');
 }
 importCTSExcel = async function(e){
+ if(window.__entryLocked){ alert('ઇન્ટરનેટ નથી, ડેટા એન્ટ્રી બંધ છે.'); e.target.value=''; return; }
  const file=e.target.files[0]; if(!file) return;
  try{
   const sheets=await parseExcelRows(file);
@@ -3689,6 +3690,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   };
 
   window.applyScanMarks=function(){
+    if(window.__entryLocked){ alert('ઇન્ટરનેટ નથી, ડેટા એન્ટ્રી બંધ છે.'); return; }
     const list=namedStudents();
     const sub=document.getElementById('scanSubject').value;
     const sem=document.getElementById('scanSem').value;
@@ -5207,242 +5209,32 @@ window.FIREBASE_CONFIG = {
     return db.ref('resultSheet/schools/'+id).remove();
   };
   teachersRef.on('value',function(snap){
+    teachersReady=true;
     if(window.applyRemoteTeachers) applyRemoteTeachers(snap.val());
-  },function(){});
+    updateEntryLock();
+  },function(e){
+    teachersReady=false; updateEntryLock();
+    setStatus('🔴 શિક્ષકોની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
+  });
   schoolsRef.on('value',function(snap){
+    schoolsReady=true;
     if(window.applyRemoteSchools) applyRemoteSchools(snap.val());
-  },function(){});
+    updateEntryLock();
+  },function(e){
+    schoolsReady=false; updateEntryLock();
+    setStatus('🔴 શાળાઓની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
+  });
   var lastSent={};       // key -> updatedAt (પોતાનો જ ડેટા પાછો આવે તો અવગણવા)
   var cloudReady=false;  // Firebase નો પહેલો ડેટા આવ્યા પછી જ સેવ ઉપર જાય
   var readyWaiters=[];
   var dirtyKeys={};      // સાચો ફેરફાર થયો હોય અને હજી ઉપર ગયો ન હોય એવા વર્ગો
-  function markReady(){
-    cloudReady=true; window.__cloudSynced=true;
-    readyWaiters.splice(0).forEach(function(r){r();});
-  }
-  function waitReady(){
-    if(cloudReady) return Promise.resolve();
-    return Promise.race([
-      new Promise(function(r){readyWaiters.push(r);}),
-      new Promise(function(r){setTimeout(r,10000);})
-    ]);
-  }
-  var pendingReload=false;
-  var lastInputAt=0;
-  document.addEventListener('input',function(){lastInputAt=Date.now();},true);
-  var firstLoad=true;
 
-  function namedCount(snap){
-    return ((snap&&snap.students)||[]).filter(function(s){return s&&String(s.name||'').trim();}).length;
-  }
-  function cleanForDb(snap){
-    // undefined કાઢી નાખો, નહીંતર Realtime Database ભૂલ આપે
-    return JSON.parse(JSON.stringify(snap||{}));
-  }
-  function normalizeFromDb(data){
-    if(!data||typeof data!=='object') return data;
-    ['students','activeSubjects'].forEach(function(k){
-      var v=data[k];
-      if(v&&!Array.isArray(v)&&typeof v==='object'){
-        data[k]=Object.keys(v).sort(function(a,b){return Number(a)-Number(b);})
-          .map(function(i){return v[i];});
-      }
-      if(!data[k]) data[k]=[];
-    });
-    (data.students||[]).forEach(function(s){
-      if(s&&!s.scores) s.scores={};
-    });
-    return data;
-  }
-  function localSnap(key){
-    try{ return JSON.parse(localStorage.getItem(classKey(key))||'null'); }
-    catch(e){ return null; }
-  }
-
-  var saveChains={};      // દરેક વર્ગના સેવ એક પછી એક, જૂનું સેવ નવા પર ન ચડે
-  var lastUpdatedAt=0;
-  var guardUploadAt={};
-  function sanitizeKeys(v){
-    // Firebase ના ખાનાના નામમાં . # $ [ ] / ન ચાલે, એ બદલી નાખો
-    if(Array.isArray(v)) return v.map(sanitizeKeys);
-    if(v&&typeof v==='object'){
-      var o={};
-      Object.keys(v).forEach(function(k){
-        o[String(k).replace(/[.\#\$\[\]\/]/g,'_')]=sanitizeKeys(v[k]);
-      });
-      return o;
-    }
-    return v;
-  }
-  function filledMarks(snap){
-    var n=0;
-    ((snap&&snap.students)||[]).forEach(function(st){
-      if(!st) return;
-      if(st.patrakB!==''&&st.patrakB!==null&&st.patrakB!==undefined) n++;
-      var sc=st.scores||{};
-      Object.keys(sc).forEach(function(k){
-        var o=sc[k]||{};
-        Object.keys(o).forEach(function(f){
-          if(o[f]!==''&&o[f]!==null&&o[f]!==undefined) n++;
-        });
-      });
-    });
-    return n;
-  }
-  window.cloudSaveClass=function(key,snap,force){
-    if(window.__loggedInSchool&&window.__loggedInSchool!==currentCloudSchool){
-      return Promise.resolve(false);
-    }
-    if(snap&&snap.acadYear&&snap.acadYear!==currentCloudYear){
-      return Promise.resolve(false); // બીજા વર્ષનો ડેટા આ વર્ષના ખાનામાં ન જાય
-    }
-    if(snap&&snap.schoolId&&snap.schoolId!==currentCloudSchool){
-      return Promise.resolve(false); // બીજી શાળાનો ડેટા આ શાળાના ખાનામાં ન જાય
-    }
-    key=String(key);
-    var data=sanitizeKeys(cleanForDb(snap));
-    // ખાલી વર્ગથી Firebase નો ભરેલો ડેટા ક્યારેય ભૂંસવો નહીં
-    if(namedCount(data)===0){
-      return Promise.resolve(false);
-    }
-    dirtyKeys[key]=true; // સેવ પૂરું ન થાય ત્યાં સુધી બહારનો ડેટા આ વર્ગ પર ન લાગે
-    lastUpdatedAt=Math.max(Date.now(),lastUpdatedAt+1);
-    data.updatedAt=lastUpdatedAt;
-    data.deviceId=deviceId;
-    lastSent[key]=data.updatedAt;
-    var run=function(){
-      return waitReady().then(function(){
-      return rootRef.child(key).transaction(function(current){
-        if(current&&!force){
-          var curFilled=filledMarks(current), newFilled=filledMarks(data);
-          var curNamed=namedCount(current), newNamed=namedCount(data);
-          // વધુ નામ/માર્ક્સ વાળો ડેટા જૂના ઓછા ડેટાથી ભૂંસવો નહીં
-          if(curFilled-newFilled>=10&&newFilled<curFilled/2) return;
-          if(curNamed-newNamed>=5&&newNamed<curNamed/2) return;
-        }
-        return data;
-      });
-      }).then(function(res){
-        if(res&&res.committed===false){
-          setStatus('🟠 બીજા ડિવાઇસમાં વધુ માર્ક્સ છે, જૂનો ડેટા ઉપર લખાયો નથી','#b45309');
-          return false;
-        }
-        // આ ડિવાઇસની નકલ પર પણ એ જ સમય નોંધો, જેથી જૂનો પડઘો નવો ન લાગે
-        try{
-          var lk=classKey(key), loc=JSON.parse(localStorage.getItem(lk)||'null');
-          if(loc&&JSON.stringify(sanitizeKeys(loc.students))===JSON.stringify(data.students)){
-            loc.updatedAt=data.updatedAt; loc.deviceId=deviceId;
-            localStorage.setItem(lk,JSON.stringify(loc));
-          }
-        }catch(e){}
-        delete dirtyKeys[key];
-        setStatus('🟢 Firebase Live સેવ થયું ✓ બધા ડિવાઇસમાં એક જ ડેટા','#15803d');
-        return true;
-      });
-    };
-    saveChains[key]=(saveChains[key]||Promise.resolve()).then(run,run);
-    return saveChains[key].catch(function(e){
-      setStatus('🔴 Firebase સેવ ભૂલ: '+(e.code||e.message)+' (Rules તપાસો)','#b91c1c');
-      throw e;
-    });
-  };
-  function reloadCurrentClass(){
-    var ae=document.activeElement;
-    var editing=ae&&['INPUT','SELECT','TEXTAREA'].indexOf(ae.tagName)>-1&&(Date.now()-lastInputAt<2000);
-    if(editing){
-      // શિક્ષક લખતા હોય ત્યારે ખલેલ ન પાડવી, થોડી વાર પછી લાગુ કરવું
-      if(!pendingReload){
-        pendingReload=true;
-        setTimeout(function(){ pendingReload=false; reloadCurrentClass(); },2500);
-      }
-      return;
-    }
-    var realSave=saveClass;
-    saveClass=function(){};   // જૂનો ડેટા નવા પર સેવ ન થઈ જાય
-    try{ switchClass(currentStd+'-'+currentSection); }
-    finally{ saveClass=realSave; }
-  }
-
-  // કોઈપણ ડિવાઇસમાં ફેરફાર થાય એટલે અહીં તરત જ આવે
-  function onClassesValue(snap){
-    markReady();
-    var remote=snap.val()||{};
-    var currentKey=currentStd+'-'+currentSection;
-    var needReload=false;
-
-    Object.keys(remote).forEach(function(key){
-      var cloud=normalizeFromDb(remote[key]);
-      if(!cloud) return;
-      if(cloud.deviceId===deviceId) return; // પોતાના ડિવાઇસનો ડેટા પાછો લાગુ ન કરવો
-      if(lastSent[key]&&(cloud.updatedAt||0)<=lastSent[key]) return; // જૂનો પડઘો
-      if(dirtyKeys[key]) return; // આ ડિવાઇસમાં ફેરફાર બાકી છે, એ ઉપર જશે
-      var local=localSnap(key);
-      var cloudNamed=namedCount(cloud), localNamed=namedCount(local);
-      var cloudFilled=filledMarks(cloud), localFilled=filledMarks(local);
-      // Firebase માં નામ/માર્ક્સ ઘણા ઓછા હોય તો આ ડિવાઇસનો ડેટા ભૂંસવો નહીં
-      if(localNamed>0&&(cloudNamed===0||
-         (localNamed-cloudNamed>=5&&cloudNamed<localNamed/2)||
-         (localFilled-cloudFilled>=10&&cloudFilled<localFilled/2))){
-        setStatus('🟠 Firebase માં '+key+' નો ડેટા ઓછો છે, આ ડિવાઇસનો ડેટા જાળવી રાખ્યો છે. બરાબર હોય તો સેવ કરો દબાવો.','#b45309');
-        return;
-      }
-      if(cloudNamed===0) return;
-      var cloudJson=JSON.stringify(cloud);
-      if(local&&JSON.stringify(local.students)===JSON.stringify(cloud.students)) return;
-      try{
-        if(localNamed>0) localStorage.setItem(classKey(key)+'_backup',JSON.stringify(local));
-      }catch(e){}
-      localStorage.setItem(classKey(key),cloudJson);
-      if(key===currentKey) needReload=true;
-    });
-
-    if(needReload) reloadCurrentClass();
-  }
-
-  function onClassesError(e){
-    markReady();
-    setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+(e.code||e.message)+' (Rules તપાસો)','#b91c1c');
-  }
-  rootRef.on('value',onClassesValue,onClassesError);
-  // લોગિન / વર્ષ બદલાય ત્યારે એ શાળા-વર્ષના ખાના સાથે જોડાઓ
-  function setCloudRoot(){
-    try{ rootRef.off('value',onClassesValue); }catch(e){}
-    rootRef=classesRefFor(currentCloudSchool,currentCloudYear);
-    cloudReady=false; window.__cloudSynced=false;
-    dirtyKeys={};
-    setStatus('☁️ Firebase માંથી ડેટા લાવું છું…','#b45309');
-    firstLoad=true;
-    lastSent={};
-    rootRef.on('value',onClassesValue,onClassesError);
-  }
-  window.cloudSetSchool=function(sid){
-    sid=sid||'home';
-    if(sid===currentCloudSchool) return;
-    currentCloudSchool=sid;
-    setCloudRoot();
-  };
-  window.cloudSetYear=function(yr){
-    yr=yr||BASE_ACAD_YEAR;
-    if(yr===currentCloudYear) return;
-    currentCloudYear=yr;
-    setCloudRoot();
-  };
-
-  db.ref('.info/connected').on('value',function(s){
-    if(s.val()===true){
-      setStatus('🟢 Firebase Live જોડાયેલું ✓ બધા ડિવાઇસમાં એક જ ડેટા','#15803d');
-    }else{
-      setStatus('🔴 ઇન્ટરનેટ નથી — ડેટા આ ડિવાઇસમાં સેવ છે, ઇન્ટરનેટ આવતાં Firebase માં જશે','#b91c1c');
-    }
-  });
-
-  // બીજી એપની જેમ: ફક્ત સાચો ફેરફાર થાય ત્યારે જ Firebase માં મોકલો.
-  // વર્ગ બદલવો, પેજ ખૂલવું, ટેબલ ફરી બનવું — એમાંથી કંઈ ઉપર ન જાય.
-  var DATA_CHANGE=/^(updField|updEntryField|updEntryNameEn|updScore|updEntryScore|updEntrySubjectValue|updPatrakB|pbUpd|updHpcLevel|updHpcNote|updNipunNote|updNipunScore|updNipunTotal|updNipunAbsent|setDomainLevel|setParentMobile|assignUnmatched|nipunDraftTotals|applyClassPreset|setNipunDate)\b/;
-  var DATA_CLICK=/^(addStudent|delStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste)\b/;
+  // ===== ઇન્ટરનેટ / Firebase ડેટા વગર એન્ટ્રી બંધ =====
+  var fbConnected=false, teachersReady=false, schoolsReady=false;
+  var entryLocked=true, lockMessage='', hasUnlocked=false;
   var editTimers={};
-  function scheduleEditSave(keyOverride){
-    if(!window.__loggedInSchool) return;
+  function scheduleEditSave(keyOverride,delay){
+    if(!window.__loggedInSchool||entryLocked) return;
     var key=keyOverride||(currentStd+'-'+currentSection);
     dirtyKeys[key]=true;
     clearTimeout(editTimers[key]);
@@ -5457,7 +5249,40 @@ window.FIREBASE_CONFIG = {
         if(!snap) return;
       }
       cloudSaveClass(key,snap).catch(function(){});
-    },1200);
+    },delay===undefined?250:delay);
+  }
+
+  // બીજા મોડ્યુલમાંથી પણ સીધું Firebase માં મોકલવા માટે
+  window.__directSaveCurrentClass=function(){
+    if(entryLocked) return false;
+    scheduleEditSave(currentStd+'-'+currentSection,0);
+    return true;
+  };
+  // ઇન્ટરનેટ જતાં અટકેલો ફેરફાર, પાછું આવે ત્યારે મોકલો
+  function flushDirtyClasses(){
+    if(!fbConnected||!cloudReady||!window.__loggedInSchool) return;
+    Object.keys(dirtyKeys).forEach(function(key){
+      var snap=localSnap(key);
+      if(snap&&namedCount(snap)>0) cloudSaveClass(key,snap).catch(function(){});
+      else delete dirtyKeys[key];
+    });
+  }
+  function flushRegistries(){
+    if(!fbConnected) return;
+    [['parinam_teachers_v1','parinam_teachers_updated',teachersRef],
+     ['parinam_schools_v1','parinam_schools_updated',schoolsRef]].forEach(function(cfg){
+      var localAt=Number(localStorage.getItem(cfg[1])||0);
+      if(!localAt) return;
+      cfg[2].once('value').then(function(snap){
+        var remote=snap.val()||{};
+        var remoteAt=Number(remote.updatedAt||0);
+        if(localAt>remoteAt){
+          var items=[];
+          try{ items=JSON.parse(localStorage.getItem(cfg[0])||'[]'); }catch(e){}
+          return cfg[2].set({items:items,updatedAt:localAt});
+        }
+      }).catch(function(){});
+    });
   }
   document.addEventListener('change',function(e){
     var h=e.target&&e.target.getAttribute?e.target.getAttribute('onchange'):'';
@@ -5473,7 +5298,7 @@ window.FIREBASE_CONFIG = {
     var h=el?el.getAttribute('onclick'):'';
     if(h&&DATA_CLICK.test(h.trim())){
       var key=currentStd+'-'+currentSection; // ક્લિક વખતનો જ વર્ગ
-      setTimeout(function(){scheduleEditSave(key);},50);
+      setTimeout(function(){scheduleEditSave(key,0);},50);
     }
   });
 })();
@@ -5742,8 +5567,8 @@ reportHTML=function(st,idx){
 };
 </script>
 <script>
-// saveClass ફક્ત આ ડિવાઇસમાં સેવ કરે છે. Firebase માં સેવ ફક્ત સાચા
-// ફેરફાર વખતે, માર્ક્સ લાવતી વખતે અને સેવ કરો બટનથી જ થાય છે.
+// સેવ બટન નથી. દરેક સાચો ફેરફાર સીધો Firebase માં જાય છે,
+// અને ઇન્ટરનેટ ન હોય ત્યારે ડેટા એન્ટ્રી બંધ રહે છે.
 </script>
 <script>
 // ===== વાલીના મોબાઇલ નંબર : અલગ યાદીમાંથી જોડો =====
@@ -5795,7 +5620,7 @@ reportHTML=function(st,idx){
       if(hit){ hit.st.parentMobile=mob; matched++; }
       else unmatched.push({text:r.text.replace(/\s+/g,' ').trim(),mobile:mob});
     });
-    if(matched) saveClass();
+    if(matched){ saveClass(); if(window.__directSaveCurrentClass) __directSaveCurrentClass(); }
     renderParentMobile(matched);
   }
   window.importParentMobiles=async function(e){
@@ -6060,6 +5885,7 @@ reportHTML=function(st,idx){
     status('ઝલક તૈયાર છે. બરાબર લાગે તો નીચેનું લીલું બટન દબાવો.','#14532d');
   }
   window.applyGoogleSheetMarks=async function(){
+    if(window.__entryLocked){ status('🔴 ઇન્ટરનેટ નથી — ડેટા એન્ટ્રી બંધ છે.','#991b1c'); return; }
     if(!pending)return;
     // ખૂટતા વિષય ઉમેરો જેથી માર્ક્સ ખોવાય નહીં
     pending.subjects.forEach(function(s){
@@ -6096,7 +5922,7 @@ reportHTML=function(st,idx){
     status('માર્ક્સ આવી ગયા, Firebase માં સેવ કરું છું… થોડી વાર રાહ જુઓ.','#92400e');
     var cloudOk=false;
     if(typeof saveNow==='function') cloudOk=await saveNow(false); else saveClass();
-    status('✅ થઈ ગયું! '+done+' વિદ્યાર્થીના માર્ક્સ '+esc(classLabel(currentStd,currentSection))+' માં આવી ગયા'+(added?', '+added+' નવા વિદ્યાર્થી ઉમેરાયા':'')+(skipped?', '+skipped+' છોડી દીધા':'')+'. '+(cloudOk?'Firebase માં પણ સેવ થઈ ગયું, હવે બીજા ડિવાઇસમાં પણ દેખાશે.':'⚠️ Firebase માં સેવ થયું નથી. ઇન્ટરનેટ તપાસીને સેવ કરો બટન દબાવજો, ત્યાં સુધી બીજા ડિવાઇસમાં નહીં દેખાય.'),cloudOk?'#14532d':'#991b1c');
+    status('✅ થઈ ગયું! '+done+' વિદ્યાર્થીના માર્ક્સ '+esc(classLabel(currentStd,currentSection))+' માં આવી ગયા'+(added?', '+added+' નવા વિદ્યાર્થી ઉમેરાયા':'')+(skipped?', '+skipped+' છોડી દીધા':'')+'. '+(cloudOk?'Firebase માં પણ સેવ થઈ ગયું, હવે બીજા ડિવાઇસમાં પણ દેખાશે.':'⚠️ Firebase માં સેવ થયું નથી. ઇન્ટરનેટ તપાસીને ઇન્ટરનેટ આવતાં આ ફેરફાર Firebase માં જશે.'),cloudOk?'#14532d':'#991b1c');
   };
   window.fetchGoogleSheetMarks=async function(){
     var link=(document.getElementById('gsLink').value||'').trim();
