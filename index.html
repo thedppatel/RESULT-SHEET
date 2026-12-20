@@ -6345,10 +6345,13 @@ input[type="number"]{
 
   // આખી શાળાનું પત્રક વેબ એપમાં ફક્ત આચાર્ય / એડમિનને જ દેખાય
   var principalCss=document.createElement('style');
-  principalCss.textContent='.nipun-school{display:none!important}'+
+  // આ નિયમ ફક્ત સ્ક્રીન માટે : પ્રિન્ટમાં આચાર્ય પેનલ આવે જ નહીં,
+  // નહીંતર રિપોર્ટ એક પેજની બહાર જાય છે
+  principalCss.textContent='@media screen{.nipun-school{display:none!important}'+
     'body[data-role="admin"] .nipun-school,body[data-role="principal"] .nipun-school{display:block!important}'+
     '#principalReports{display:none!important}'+
-    'body[data-role="admin"] #principalReports,body[data-role="principal"] #principalReports{display:block!important}';
+    'body[data-role="admin"] #principalReports,body[data-role="principal"] #principalReports{display:block!important}}'+
+    '@media print{#principalReports{display:none!important}}';
   document.head.appendChild(principalCss);
 
   // આખી શાળાના અહેવાલમાં પણ રંગીન / બ્લેક-વ્હાઇટ બંને વિકલ્પ
