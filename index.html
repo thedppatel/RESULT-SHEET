@@ -6120,6 +6120,52 @@ input[type="number"]{
     if(isNum(e.target)&&document.activeElement===e.target) e.preventDefault();
   },{passive:false,capture:true});
 })();
+</script>
+<style>
+/* લાંબું ટેબલ બીજા પેજમાં જાય તો કૉલમ હેડર દરેક પેજ પર ફરી છપાય */
+@media print{
+  thead{display:table-header-group}
+  tfoot{display:table-footer-group}
+  tr{page-break-inside:avoid;break-inside:avoid}
+  body.print-individual .report.fancy:not(.marksheet){overflow:visible !important}
+}
+</style>
+<script>
+// છપાતા અહેવાલમાં ટેબલની પહેલી હેડર હરોળને <thead> બનાવો,
+// જેથી નામ બીજા પેજમાં જાય ત્યારે કૉલમ હેડર બીજા પેજ પર પણ આવે.
+(function(){
+  function fixPrintTables(root){
+    if(!root) return;
+    root.querySelectorAll('table').forEach(function(tbl){
+      if(tbl.querySelector(':scope > thead')) return;
+      var rows=tbl.querySelectorAll(':scope > tbody > tr, :scope > tr');
+      if(rows.length<2) return;
+      var first=rows[0], second=rows[1];
+      // પહેલી હરોળ હેડર હોય અને બીજી હરોળ માહિતીની હોય તો જ
+      // (તારીજ જેવા ત્રણ હરોળના હેડરને અડવું નહીં)
+      if(!first.querySelector('th')||first.querySelector('td')) return;
+      if(!second.querySelector('td')) return;
+      var thead=document.createElement('thead');
+      thead.appendChild(first);
+      tbl.insertBefore(thead,tbl.firstChild);
+    });
+  }
+  if(typeof doIndividualPrint==='function'){
+    var origPrint=doIndividualPrint;
+    window.doIndividualPrint=function(html){
+      var holder=document.getElementById('individualPrint');
+      if(holder){
+        holder.innerHTML=html;
+        fixPrintTables(holder);
+        html=holder.innerHTML;
+      }
+      return origPrint(html);
+    };
+  }
+  window.addEventListener('beforeprint',function(){
+    fixPrintTables(document.getElementById('individualPrint'));
+  });
+})();
 </script></body>
 
 </html>
