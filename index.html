@@ -463,6 +463,24 @@ body.print-individual @page{size:A4 portrait} .report{page-break-after:always;bo
 .left-badge{display:inline-block;margin-top:2px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;border-radius:10px;padding:1px 7px;font-size:.72rem;font-weight:800;white-space:nowrap}
 tr.left-student{background:#fffbeb}
 @media print{tr.left-student{display:none!important}}
+.ms-page{display:flex;flex-direction:column}
+.ms-box{position:relative;border:2px solid #1e3a8a;border-radius:16px;padding:20px 22px 14px;margin:28px 20px 6px;background:#fff}
+.ms-box-title{position:absolute;top:-15px;left:50%;transform:translateX(-50%);background:#1e3a8a;color:#fff;font-weight:800;border-radius:999px;padding:4px 28px;font-size:12pt;white-space:nowrap}
+.ms-row{display:flex;gap:26px;margin:15px 0}
+.ms-page1 .ms-row{margin:19px 0}
+.ms-field{flex:1;display:flex;align-items:baseline;gap:9px;min-width:0}
+.ms-field.wide{flex:1.6}
+.ms-field label{font-weight:800;color:#1e3a8a;white-space:nowrap;font-size:12pt}
+.ms-field .v{flex:1;border-bottom:2px dotted #94a3b8;font-weight:700;font-size:12.5pt;padding-bottom:3px;min-height:1.25em;word-break:break-word}
+.ms-field .v .sub{display:block;font-size:10.5pt;color:#475569;font-weight:600}
+.ms-std-row{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:7px 16px;margin:2px 0 10px}
+.ms-std-row .ms-field .v{border-bottom-color:#93c5fd}
+.ms-addr .v{min-height:2.5em}
+.ms-pagefoot{margin-top:auto;text-align:center;color:#64748b;font-weight:700;font-size:9.5pt;padding:8px}
+body.ink-save .ms-box{border-color:#000}
+body.ink-save .ms-box-title{background:#000}
+body.ink-save .ms-field label{color:#000}
+body.ink-save .ms-std-row{background:#fff;border-color:#9ca3af}
 .sign-box{border-top:1.5px solid #334155;padding-top:5px;font-weight:700;min-width:170px;text-align:center}
 .tarij-table{font-size:9.5pt;width:calc(100% - 24px);margin:12px}
 .tarij-table th,.tarij-table td{padding:4px 2px}.note{padding:0 18px;font-size:10pt}
@@ -700,7 +718,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 20-12-2026 ઝડપી લોડ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 20-12-2026 બે પેજ માર્કશીટ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -713,7 +731,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 
 <div class="class-bar no-print"><b>👩‍🏫 તમારું ધોરણ પસંદ કરો:</b><button class="cls-btn" data-cls="1" onclick="switchClass(1)">ધોરણ 1</button><button class="cls-btn" data-cls="2" onclick="switchClass(2)">ધોરણ 2</button><button class="cls-btn" data-cls="3" onclick="switchClass(3)">ધોરણ 3</button><button class="cls-btn" data-cls="4" onclick="switchClass(4)">ધોરણ 4</button><button class="cls-btn" data-cls="5" onclick="switchClass(5)">ધોરણ 5</button><button class="cls-btn" data-cls="6" onclick="switchClass(6)">ધોરણ 6</button><button class="cls-btn" data-cls="7" onclick="switchClass(7)">ધોરણ 7</button><button class="cls-btn" data-cls="8" onclick="switchClass(8)">ધોરણ 8</button><span style="font-size:.82rem">દરેક ધોરણનો ડેટા અલગ સેવ થશે</span></div><div class="toolbar">
   <label class="btn btn-success" id="ctsUploadBtn" style="margin:0;display:none">
-    📥 CTS Excel અપલોડ કરો — પૂરું નામ (.xlsx/.xls/.csv)
+    📥 CTS Excel અપલોડ કરો — નામ + ચાઈલ્ડ યુઆઈડી (.xlsx/.xls/.csv)
     <input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importCTSExcel(event)" hidden>
   </label>
   <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
@@ -747,6 +765,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
   <input type="hidden" id="district" value="અમદાવાદ">
   <input type="hidden" id="payCenter" value="">
   <input type="hidden" id="crc" value="">
+  <input type="hidden" id="schoolDise" value="">
   <input type="hidden" id="stdClass" value="6-અ">
   <input type="hidden" id="acadYear" value="2026-27">
   <input type="hidden" id="totalWorkDays" value="120">
@@ -1633,7 +1652,7 @@ function presetFor(std){ return std>=6&&std<=8 ? 'std6_8' : std>=3&&std<=5 ? 'st
 function valSafe(id){ const e=document.getElementById(id); return e?e.value:''; }
 snapshot = function(){ return {meta:{schoolName:valSafe('schoolName'),talukaDist:valSafe('talukaDist'),
   village:valSafe('village'),district:valSafe('district'),payCenter:valSafe('payCenter'),
-  resultDate:valSafe('resultDate'),classTeacher:valSafe('classTeacher'),classTeacherYear:valSafe('classTeacherYear'),crc:valSafe('crc'),
+  resultDate:valSafe('resultDate'),classTeacher:valSafe('classTeacher'),classTeacherYear:valSafe('classTeacherYear'),crc:valSafe('crc'),schoolDise:valSafe('schoolDise'),
   workDaysTotal:valSafe('workDaysTotal'),stdPreset:valSafe('stdPreset'),stdClass:valSafe('stdClass'),
   acadYear:selectedAcadYear(),totalWorkDays:valSafe('totalWorkDays'),patrakBMax:valSafe('patrakBMax'),
   fMax:valSafe('fMax'),sMax:valSafe('sMax'),tMax:valSafe('tMax'),hpcTerm:valSafe('hpcTerm')},
@@ -1843,6 +1862,19 @@ function detectImportCols(row){
     if(['gender','sex','લિંગ'].includes(h)) f.gender=c;
     if(['socialcat','socialcategory','category','castecategory','જાતિ'].includes(h)) f.social=c;
     if(['dob','dateofbirth','birthdate','જન્મતારીખ'].includes(h)) f.dob=c;
+    // ચાઈલ્ડ યુઆઈડી (આધાર ડાયસ નંબર) અને શાળાનો ડાયસકોડ
+    const isSchoolDise=(/school|શાળા/.test(h)&&/dise|udise|ડાયસ/.test(h))
+      ||['disecode','udisecode','schooldisecode','schooludisecode','dise','udise','ડાયસકોડ','શાળાનોડાયસકોડ'].includes(h);
+    if(isSchoolDise) f.schoolDise=c;
+    else if(/childuid|childunique|studentuid|aadhardise|aadhar|apaar|uniqueid|studentunique/.test(h)
+      ||['uid','pen','pennumber','childid','studentid','diseid','studentdiseid','ચાઈલ્ડયુઆઈડી','આધારડાયસ','આધારડાયસનંબર'].includes(h)
+      ||/ચાઈલ્ડ|આધાર/.test(h)) f.childUid=c;
+    if(isMother) f.mother=c;
+    if(isFather) f.father=c;
+    if(isGuardian) f.guardian=c;
+    if(['medium','mediumofinstruction','instructionmedium','માધ્યમ'].includes(h)) f.medium=c;
+    if(/address|સરનામું|રહેઠાણ/.test(h)&&!/school|શાળા/.test(h)) f.address=c;
+    if(/mobile|contact|મોબાઈલ|સંપર્ક/.test(h)&&!/school|teacher|principal|શાળા|શિક્ષક/.test(h)) f.mobile=c;
   });
   if(f.names.length) f.name=f.names[0];
   if(f.firsts.length) f.first=f.firsts[0];
@@ -1978,7 +2010,7 @@ importCTSExcel = async function(e){
  const file=e.target.files[0]; if(!file) return;
  try{
   const sheets=await parseExcelRows(file);
-  const groups={}, seen={}; let total=0, skipped={}, noName=0, headersSeen=[], nameColsSeen=[];
+  const groups={}, seen={}; let total=0, skipped={}, noName=0, headersSeen=[], nameColsSeen=[], detectedSchoolDise='', uidCount=0;
   sheets.forEach(({name:sheetName,rows})=>{
    let hi=-1, cols={}, bestScore=-1;
    for(let r=0;r<Math.min(rows.length,50);r++){
@@ -1991,6 +2023,8 @@ importCTSExcel = async function(e){
      if(f.section!==undefined) score+=1;
      if(f.gr!==undefined) score+=1;
      if(f.gender!==undefined) score+=1;
+     if(f.childUid!==undefined) score+=2;
+     if(f.mother!==undefined) score+=1;
      if(score>bestScore){bestScore=score;hi=r;cols=f;headersSeen=rows[r];}
      if(score>=10) break;
    }
@@ -2043,13 +2077,22 @@ importCTSExcel = async function(e){
      const secInStd=rawStd.match(/[- ]\s*([ABCDઅબકડ])\s*$/i);
      if(cols.section===undefined&&secInStd) sec=normSection(secInStd[1]);
      const gr = cols.gr!==undefined ? String(row[cols.gr]||'').trim().replace(/\.0$/,'') : '';
+     const cleanId=v=>String(v??'').trim().replace(/\.0$/,'').replace(/[\s-]/g,'');
+     const childUid=cols.childUid!==undefined?cleanId(row[cols.childUid]):'';
+     if(childUid) uidCount++;
+     const schoolDiseVal=cols.schoolDise!==undefined?cleanId(row[cols.schoolDise]):'';
+     if(schoolDiseVal&&!detectedSchoolDise) detectedSchoolDise=schoolDiseVal;
+     const cellTxt=c=>c!==undefined?String(row[c]||'').trim():'';
      const key = std+'-'+sec;
      const nn = normalizeStudentName(name,nameParts,false);
-     const dedupe = gr ? 'gr'+gr : 'nm'+(nn.en||nn.guj).toLowerCase();
+     const dedupe = childUid ? 'uid'+childUid : gr ? 'gr'+gr : 'nm'+(nn.en||nn.guj).toLowerCase();
      seen[key]=seen[key]||new Set();
      if(seen[key].has(dedupe)) continue;
      seen[key].add(dedupe);
-     (groups[key]=groups[key]||[]).push({name:nn.guj,nameEn:nn.en,grNo:gr,
+     (groups[key]=groups[key]||[]).push({name:nn.guj,nameEn:nn.en,grNo:gr,childUid:childUid,
+       fatherName:cellTxt(cols.father)||middleVal||'',motherName:cellTxt(cols.mother),
+       guardianName:cellTxt(cols.guardian),medium:cellTxt(cols.medium),address:cellTxt(cols.address),
+       parentMobile:cols.mobile!==undefined?String(row[cols.mobile]||'').replace(/\D/g,'').slice(-10):'',
        gender: cols.gender!==undefined?normGender(row[cols.gender]):'',
        socialCat: normCat(cols.social!==undefined?row[cols.social]:''),
        std,section:sec,dob:cols.dob!==undefined?cleanDOB(row[cols.dob]):'',d1:'',d2:'',presentDays:'',patrakB:'',scores:{}});
@@ -2069,7 +2112,7 @@ importCTSExcel = async function(e){
     let old=[],oldMeta={},oldSnap={}; try{ oldSnap=JSON.parse(localStorage.getItem(classKey(key))||'{}'); old=oldSnap.students||[]; oldMeta=oldSnap.meta||{}; }catch(_){}
     const matchedOld=new Set();
     groups[key].forEach(st=>{
-      const o=old.find(x=>!matchedOld.has(x)&&((x.grNo&&st.grNo&&String(x.grNo)===String(st.grNo))||x.name===st.name||(x.nameEn&&st.nameEn&&x.nameEn.toLowerCase()===st.nameEn.toLowerCase())));
+      const o=old.find(x=>!matchedOld.has(x)&&((x.childUid&&st.childUid&&String(x.childUid)===String(st.childUid))||(x.grNo&&st.grNo&&String(x.grNo)===String(st.grNo))||x.name===st.name||(x.nameEn&&st.nameEn&&x.nameEn.toLowerCase()===st.nameEn.toLowerCase())));
       if(o){
         matchedOld.add(o);
         const merged=Object.assign({},o,st);
@@ -2082,7 +2125,8 @@ importCTSExcel = async function(e){
         merged.scores=o.scores||{}; merged.d1=o.d1; merged.d2=o.d2;
         merged.presentDays=o.presentDays||''; merged.patrakB=o.patrakB;
         merged.patrakBDetail=o.patrakBDetail; merged.hpc=o.hpc||{}; merged.nipun=o.nipun||{};
-        merged.parentMobile=o.parentMobile||st.parentMobile||'';
+        merged.parentMobile=st.parentMobile||o.parentMobile||'';
+        ['childUid','fatherName','motherName','guardianName','medium','address'].forEach(k=>{ if(!st[k]&&o[k]) merged[k]=o[k]; });
         Object.assign(st,merged);
       }
     });
@@ -2094,6 +2138,7 @@ importCTSExcel = async function(e){
     snap.meta.manualOrder=oldMeta.manualOrder||'';
     snap.meta.nipunDates=oldMeta.nipunDates||'{}';
     snap.meta.stdClass=classLabel(std,sec); snap.meta.stdPreset=presetFor(std);
+    if(detectedSchoolDise) snap.meta.schoolDise=detectedSchoolDise;
     Object.assign(snap.meta, schemeForStd(std));
     snap.currentStd=std; snap.currentSection=sec;
     snap.activeSubjects=(oldSnap.activeSubjects&&oldSnap.activeSubjects.length)?JSON.parse(JSON.stringify(oldSnap.activeSubjects)):JSON.parse(JSON.stringify(PRESETS[presetFor(std)]));
@@ -2121,6 +2166,7 @@ importCTSExcel = async function(e){
     if(window.cloudSaveClass) cloudSaveClass(key,snap);
     summary.push(classLabel(std,sec)+': '+groups[key].length+' વિદ્યાર્થી'+(retainedCounts[key]?' (જૂના '+retainedCounts[key]+' જાળવી રાખ્યા)':''));
   });
+  if(detectedSchoolDise){ const de=document.getElementById('schoolDise'); if(de) de.value=detectedSchoolDise; }
   const currentKey=currentStd+'-'+currentSection;
   const targetKey=groups[currentKey]?currentKey:sortedKeys.slice().sort((a,b)=>groups[b].length-groups[a].length)[0];
   // switchClass પહેલા હાલનો વર્ગ સેવ કરે છે; અપલોડ પહેલા સ્ક્રીન પર ખાલી હરોળો હોય તો
@@ -2135,6 +2181,8 @@ importCTSExcel = async function(e){
   const sampleNames=(groups[targetKey]||[]).slice(0,3).map(s=>s.name).filter(Boolean);
   if(sampleNames.length) msg+='\n\nનામ આ રીતે આવ્યા છે:\n'+sampleNames.join('\n');
   if(nameColsSeen.length) msg+='\n\nExcel માં નામના ખાના મળ્યા: '+nameColsSeen.join(', ');
+  msg+=uidCount?'\nચાઈલ્ડ યુઆઈડી મળ્યા: '+uidCount+' વિદ્યાર્થીના':'\n⚠️ Excel માં ચાઈલ્ડ યુઆઈડી નું ખાનું મળ્યું નથી. માર્કશીટમાં એ ખાનું ખાલી રહેશે, માર્ક્સ એન્ટ્રી ફોર્મમાં હાથે ભરી શકાશે.';
+  if(detectedSchoolDise) msg+='\nશાળાનો ડાયસકોડ: '+detectedSchoolDise;
   const sk=Object.keys(skipped);
   if(sk.length) msg+='\n\n⚠️ આ ધોરણ વાળા લીધા નથી: '+sk.map(k=>k+' ('+skipped[k]+')').join(', ');
   if(noName) msg+='\n⚠️ નામ વગરની '+noName+' હરોળ છોડી';
@@ -2244,6 +2292,89 @@ function fancyHead(title,sub){
     '<h2>'+title+'</h2><div class="fh-sub">'+sub+'</div></div>'+
     '<div class="year-pill">વર્ષ<br><b>'+valSafe('acadYear')+'</b></div></div>';
 }
+
+// ===== પત્રક-F બે પેજ માર્કશીટ =====
+function msEsc(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function msYearFull(){
+  const y=(typeof selectedAcadYear==='function')?selectedAcadYear():valSafe('acadYear');
+  const m=String(y).match(/^(\d{4})-(\d{2})$/);
+  return m?m[1]+'-'+(Number(m[1])+1):y;
+}
+function msSchoolDise(st){
+  return valSafe('schoolDise')||((st&&st.childUid&&String(st.childUid).length>=11)?String(st.childUid).slice(0,11):'');
+}
+function msTaluka(){
+  const td=valSafe('talukaDist');
+  const m=td.match(/તા\.?\s*([^,]+)/);
+  return m?m[1].trim():td;
+}
+function msFather(st){
+  if(st.fatherName) return st.fatherName;
+  if(st.guardianName) return st.guardianName;
+  const en=String(st.nameEn||'').trim().split(/\s+/).filter(Boolean);
+  if(en.length>=3) return en.slice(1,-1).join(' ');
+  const gu=String(st.name||'').trim().split(/\s+/).filter(Boolean);
+  if(gu.length>=3) return gu.slice(1,-1).join(' ');
+  return '';
+}
+function msNameHtml(st){
+  const en=String(st.nameEn||'').trim().toUpperCase();
+  const gu=String(st.name||'').trim();
+  if(en&&gu&&en.toLowerCase()!==gu.toLowerCase())
+    return msEsc(en)+'<span class="sub">'+msEsc(gu)+'</span>';
+  return msEsc(en||gu);
+}
+function msDob(st){
+  const d=String(st.dob||'').trim();
+  const m=d.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if(m) return m[1]+'/'+String(m[2]).padStart(2,'0')+'/'+String(m[3]).padStart(2,'0');
+  return d;
+}
+function msField(label,value,cls){
+  return '<div class="ms-field '+(cls||'')+'"><label>'+label+' :</label><div class="v">'+(value||'')+'</div></div>';
+}
+function patrakFHead(term){
+  return '<div class="fancy-head"><div class="emblem">📖</div><div class="fh-mid">'+
+    '<div class="fh-small">જિલ્લા શિક્ષણ સમિતિ, '+msEsc(valSafe('district')||'અમદાવાદ')+'</div>'+
+    '<h2>શાળાકીય સર્વગ્રાહી મૂલ્યાંકન</h2>'+
+    '<div class="fh-sub">પ્રગતિ પત્રક &nbsp;•&nbsp; પત્રક-F &nbsp;•&nbsp; PROGRESS REPORT'+(term?' &nbsp;•&nbsp; '+term:'')+'</div></div>'+
+    '<div class="year-pill">વર્ષ<br><b>'+msYearFull()+'</b></div></div>';
+}
+function patrakFPage1(st,idx,term,workDays,present,attPct){
+  return '<div class="ms-page ms-page1">'+patrakFHead(term)+
+  '<div class="ms-box"><div class="ms-box-title">શાળાની વિગત</div>'+
+    '<div class="ms-row">'+msField('શાળાનું નામ',msEsc(valSafe('schoolName')))+'</div>'+
+    '<div class="ms-row">'+msField('શાળાનો ડાયસકોડ',msEsc(msSchoolDise(st)),'wide')+msField('ક્લસ્ટર',msEsc(valSafe('crc')))+'</div>'+
+    '<div class="ms-row">'+msField('તાલુકો',msEsc(msTaluka()))+msField('જિલ્લો',msEsc(valSafe('district')))+'</div>'+
+  '</div>'+
+  '<div class="ms-box"><div class="ms-box-title">વિદ્યાર્થીની વિગત</div>'+
+    '<div class="ms-row ms-std-row">'+msField('ધોરણ',currentStd===103?'બાલવાટિકા':currentStd)+msField('વર્ગ',msEsc(currentSection))+'</div>'+
+    '<div class="ms-row">'+msField('નામ',msNameHtml(st))+'</div>'+
+    '<div class="ms-row">'+msField('જન્મ તારીખ',msEsc(msDob(st)))+msField('ચાઈલ્ડ યુઆઈડી',msEsc(st.childUid||''),'wide')+'</div>'+
+    '<div class="ms-row">'+msField('કાર્ય દિવસ',msEsc(workDays))+msField('હાજર દિવસ',msEsc(present))+msField('હાજરી',msEsc(attPct))+'</div>'+
+    '<div class="ms-row">'+msField('પિતા/વાલીનું નામ',msEsc(msFather(st)))+'</div>'+
+    '<div class="ms-row">'+msField('માતાનું નામ',msEsc(st.motherName||''))+'</div>'+
+    '<div class="ms-row">'+msField('જ.ર. નં.',msEsc(st.grNo||''))+msField('માધ્યમ',msEsc(st.medium||'Gujarati'))+msField('સંપર્ક નંબર',msEsc(st.parentMobile||''))+'</div>'+
+    '<div class="ms-row ms-addr">'+msField('સરનામું',msEsc(st.address||''))+'</div>'+
+  '</div>'+
+  '<div class="ms-pagefoot">પત્રક-F &nbsp;•&nbsp; પાનું 1 / 2</div></div>';
+}
+function patrakFPage2Top(st,idx,term){
+  return patrakFHead(term)+
+  '<div class="ms-box">'+
+    '<div class="ms-row">'+msField('શાળાનું નામ',msEsc(valSafe('schoolName')))+'</div>'+
+    '<div class="ms-row">'+msField('શાળાનો ડાયસકોડ',msEsc(msSchoolDise(st)),'wide')+msField('ધોરણ',currentStd===103?'બાલવાટિકા':currentStd)+msField('વર્ગ',msEsc(currentSection))+'</div>'+
+    '<div class="ms-row">'+msField('નામ',msNameHtml(st))+'</div>'+
+    '<div class="ms-row">'+msField('ચાઈલ્ડ યુઆઈડી',msEsc(st.childUid||''),'wide')+msField('હાજરી પત્રક નંબર',idx+1)+'</div>'+
+  '</div>';
+}
+function patrakFFoot(){
+  return '<div class="ms-foot"><div>સ્થળ : મુ.'+msEsc(valSafe('village')||'')+', '+msEsc(valSafe('talukaDist'))+'.<br>તારીખ : '+msEsc(valSafe('resultDate'))+'</div>'+
+  '<div class="sign-box">વાલીની સહી</div></div>'+
+  '<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div>'+
+  '<div class="ms-pagefoot">પત્રક-F &nbsp;•&nbsp; પાનું 2 / 2</div>';
+}
+
 reportHTML = function(st,idx){
   const c=calcStudent(st), pbMax=Number(valSafe('patrakBMax'))||400;
   const workDays=Number(valSafe('workDaysTotal'))||230;
@@ -2251,24 +2382,15 @@ reportHTML = function(st,idx){
     const label=s.label.replace(/^વિષય\s*-\s*/,'');
     return '<tr><td>'+(i+1)+'</td><td class="left">'+label+'</td><td>200</td><td><b>'+sc.subTotal+'</b></td><td>'+gradeBadge(gradeLetter(sc.grade))+'</td><td></td></tr>'; }).join('');
   rows+='<tr><td>'+(activeSubjects.length+1)+'</td><td class="left">વ્યક્તિત્વ વિકાસ</td><td>'+pbMax+'</td><td><b>'+c.pbScore+'</b></td><td>'+gradeBadge(gradeLetter(c.pbGrade))+'</td><td></td></tr>';
+  const present=(c.presentDays===''||c.presentDays===undefined)?'':c.presentDays;
+  const att=(c.attPct==='-'||c.attPct===undefined)?'':c.attPct+' %';
   return '<div class="report marksheet fancy">'+
-  fancyHead('શાળાકીય સર્વગ્રાહી મૂલ્યાંકન', valSafe('schoolName'))+
-  '<div class="info-grid">'+
-    '<div class="info-wide"><span>વિદ્યાર્થીનું નામ</span><b>'+st.name+'</b></div>'+
-    '<div><span>ધોરણ</span><b>'+classLabel(currentStd,currentSection)+'</b></div>'+
-    '<div><span>હાજરીપત્રક નંબર</span><b>'+(idx+1)+'</b></div>'+
-    '<div><span>વ.પ. નંબર</span><b>'+(st.grNo||'-')+'</b></div>'+
-    '<div><span>જન્મ તારીખ</span><b>'+(st.dob||'____________')+'</b></div>'+
-    '<div><span>કામના દિવસ</span><b>'+workDays+'</b></div>'+
-    '<div><span>હાજર દિવસ</span><b>'+(c.presentDays===''||c.presentDays===undefined?'-':c.presentDays)+'</b></div>'+
-    '<div><span>હાજરીના ટકા</span><b>'+(c.attPct==='-'?'-':c.attPct+' %')+'</b></div>'+
-  '</div>'+
-  '<table class="fancy-table"><tr><th>ક્રમ</th><th>વિષય</th><th>કુલ ગુણ</th><th>મેળવેલ ગુણ</th><th>મેળવેલ ગ્રેડ</th><th>વિશેષ નોંધ</th></tr>'+rows+
+  patrakFPage1(st,idx,'',workDays,present,att)+
+  '<div class="ms-page">'+patrakFPage2Top(st,idx,'')+
+  '<table class="fancy-table"><tr><th>ક્રમ</th><th>વિષય</th><th>કુલ ગુણ</th><th>મેળવેલ ગુણ</th><th>મેળવેલ ગ્રેડ</th><th>વિષયના સંદર્ભમાં વિશેષ નોંધ</th></tr>'+rows+
   '<tr class="total-row"><td></td><td class="left">કુલ ગુણ</td><td>'+c.maxGrand+'</td><td>'+c.grandTotal+'</td><td>'+gradeBadge(gradeLetter(c.avgGrade))+'</td><td></td></tr></table>'+
   '<div class="result-band"><span>મેળવેલ એકંદરે ગ્રેડ : <b>'+gradeLetter(c.avgGrade)+'</b></span><span>ટકાવારી : <b>'+c.pct+' %</b></span></div>'+
-  '<div class="ms-foot"><div>સ્થળ : '+valSafe('schoolName')+', મુ.'+(valSafe('village')||'')+', '+valSafe('talukaDist')+'.<br>તારીખ : '+valSafe('resultDate')+'</div>'+
-  '<div class="sign-box">વાલીની સહી</div></div>'+
-  '<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>';
+  patrakFFoot()+'</div></div>';
 };
 printTarij = function(){
   const list=students.filter(s=>s.name&&s.name.trim()&&!s.leftAfterSem1);
@@ -3119,7 +3241,12 @@ function renderEntryStudent(){
      +'<label>વાલીનો મોબાઇલ નંબર<input inputmode="numeric" maxlength="10" value="'+entryEsc(st.parentMobile||'')+'" onchange="updEntryField(\'parentMobile\',this.value)"></label>'
     +'<label>લિંગ<select onchange="updEntryField(\'gender\',this.value)"><option value="">--</option><option value="Male"'+(st.gender==='Male'?' selected':'')+'>કુમાર</option><option value="Female"'+(st.gender==='Female'?' selected':'')+'>કન્યા</option></select></label>'
     +'<label>જાતિ<select onchange="updEntryField(\'socialCat\',this.value)"><option value="">--</option>'+['General','OBC','SC','ST'].map(c=>'<option'+(st.socialCat===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label>'
-    +'<label>જન્મ તારીખ<input value="'+entryEsc(st.dob||'')+'" placeholder="DD/MM/YYYY" onchange="updEntryField(\'dob\',this.value)"></label>'
+     +'<label>જન્મ તારીખ<input value="'+entryEsc(st.dob||'')+'" placeholder="DD/MM/YYYY" onchange="updEntryField(\'dob\',this.value)"></label>'
+    +'<label>ચાઈલ્ડ યુઆઈડી (આધાર ડાયસ નંબર)<input inputmode="numeric" value="'+entryEsc(st.childUid||'')+'" onchange="updEntryField(\'childUid\',this.value.replace(/[\\s-]/g,\'\'))"></label>'
+    +'<label>પિતા/વાલીનું નામ<input value="'+entryEsc(st.fatherName||st.guardianName||'')+'" onchange="updEntryField(\'fatherName\',this.value)"></label>'
+    +'<label>માતાનું નામ<input value="'+entryEsc(st.motherName||'')+'" onchange="updEntryField(\'motherName\',this.value)"></label>'
+    +'<label>માધ્યમ<input value="'+entryEsc(st.medium||'')+'" placeholder="Gujarati" onchange="updEntryField(\'medium\',this.value)"></label>'
+    +'<label>સરનામું<input value="'+entryEsc(st.address||'')+'" onchange="updEntryField(\'address\',this.value)"></label>'
     +'<label>પ્રથમ સત્ર હાજર દિવસ<input type="number" min="0" value="'+entryEsc(st.d1??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'d1\',this.value)"></label>'
     +'<label>દ્વિતીય સત્ર હાજર દિવસ<input type="number" min="0" '+(st.leftAfterSem1?'disabled ':'')+'value="'+entryEsc(st.d2??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'d2\',this.value)"></label>'
     +'<label>કુલ હાજર દિવસ (સીધા ભરવા હોય તો)<input type="number" min="0" '+(st.leftAfterSem1?'disabled ':'')+'value="'+entryEsc(st.presentDays??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'presentDays\',this.value)"></label>'
@@ -3897,7 +4024,10 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   table.ps-table td.ps-name{text-align:left;font-size:8.5pt;line-height:1.1;padding-left:2px}
   .ps-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:8.5pt}
   @media print{
-    .marksheet{height:280mm;max-height:280mm;overflow:hidden;display:flex;flex-direction:column;box-sizing:border-box}
+    .marksheet{height:auto;max-height:none;overflow:visible;display:block}
+    .marksheet .ms-page{height:279mm;overflow:hidden;page-break-after:always;break-after:page;box-sizing:border-box}
+    .report.marksheet:last-child .ms-page:last-child{page-break-after:auto;break-after:auto}
+    .marksheet .ms-box{margin:24px 14px 4px;padding:18px 18px 10px}
     .marksheet .fancy-head{padding:8px 14px}
     .marksheet .emblem{width:52px;height:52px;font-size:24pt}
     .marksheet .fancy-head h2{font-size:19pt}
@@ -3906,12 +4036,12 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     .marksheet .info-grid>div{padding:4px 8px}
     .marksheet .info-grid b{font-size:11pt}
     .marksheet .info-wide b{font-size:13pt}
-    .marksheet .fancy-table{margin:8px 12px;font-size:10.5pt;width:calc(100% - 24px)}
+    .marksheet .fancy-table{margin:10px 12px;font-size:11.5pt;width:calc(100% - 24px)}
     .marksheet .fancy-table th{padding:4px}
-    .marksheet .fancy-table td{padding:3.5px 4px}
+    .marksheet .fancy-table td{padding:9px 6px}
     .marksheet .result-band{margin:0 12px;padding:7px;font-size:12pt}
     .marksheet .ms-foot{margin-top:auto;padding:8px 14px 0}
-    .marksheet .sign-row{padding:24px 14px 10px}
+    .marksheet .sign-row{padding:36px 14px 8px}
   }`;
   document.head.appendChild(css);
 
@@ -4123,6 +4253,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     setIf('district',rec.district);
     setIf('payCenter',rec.payCenter);
     setIf('crc',rec.crc);
+    setIf('schoolDise',rec.dise);
     if(rec.taluka||rec.district){
       setIf('talukaDist',(rec.taluka?'તા. '+rec.taluka:'')+
         (rec.district?(rec.taluka?', ':'')+'જિ. '+rec.district:''));
@@ -6106,22 +6237,12 @@ reportHTML=function(st,idx){
  var pd=(st.d1!==''&&st.d1!=null)?st.d1:(c.presentDays===''?'':c.presentDays);
  var att=(pd===''||pd==null)?'-':(pd/wd*100).toFixed(2)+' %';
  return '<div class="report marksheet fancy">'+
-  fancyHead('શાળાકીય સર્વગ્રાહી મૂલ્યાંકન — પ્રથમ સત્ર',valSafe('schoolName'))+
-  '<div class="info-grid">'+
-   '<div class="info-wide"><span>વિદ્યાર્થીનું નામ</span><b>'+st.name+'</b></div>'+
-   '<div><span>ધોરણ</span><b>'+classLabel(currentStd,currentSection)+'</b></div>'+
-   '<div><span>હાજરીપત્રક નંબર</span><b>'+(idx+1)+'</b></div>'+
-   '<div><span>વ.પ. નંબર</span><b>'+(st.grNo||'-')+'</b></div>'+
-   '<div><span>જન્મ તારીખ</span><b>'+(st.dob||'____________')+'</b></div>'+
-   '<div><span>કામના દિવસ (પ્રથમ સત્ર)</span><b>'+wd+'</b></div>'+
-   '<div><span>હાજર દિવસ</span><b>'+(pd===''||pd==null?'-':pd)+'</b></div>'+
-   '<div><span>હાજરીના ટકા</span><b>'+att+'</b></div></div>'+
-  '<table class="fancy-table"><tr><th>ક્રમ</th><th>વિષય</th><th>કુલ ગુણ</th><th>મેળવેલ ગુણ</th><th>મેળવેલ ગ્રેડ</th><th>વિશેષ નોંધ</th></tr>'+rows+
+  patrakFPage1(st,idx,'પ્રથમ સત્ર',wd,(pd===''||pd==null)?'':pd,att==='-'?'':att)+
+  '<div class="ms-page">'+patrakFPage2Top(st,idx,'પ્રથમ સત્ર')+
+  '<table class="fancy-table"><tr><th>ક્રમ</th><th>વિષય</th><th>કુલ ગુણ</th><th>મેળવેલ ગુણ</th><th>મેળવેલ ગ્રેડ</th><th>વિષયના સંદર્ભમાં વિશેષ નોંધ</th></tr>'+rows+
   '<tr class="total-row"><td></td><td class="left">કુલ ગુણ</td><td>'+maxG+'</td><td>'+Math.round(tot*100)/100+'</td><td>'+gradeBadge(gr)+'</td><td></td></tr></table>'+
   '<div class="result-band"><span>પ્રથમ સત્રનો એકંદરે ગ્રેડ : <b>'+gr+'</b></span><span>ટકાવારી : <b>'+pct+' %</b></span></div>'+
-  '<div class="ms-foot"><div>સ્થળ : '+valSafe('schoolName')+', મુ.'+(valSafe('village')||'')+', '+valSafe('talukaDist')+'.<br>તારીખ : '+valSafe('resultDate')+'</div>'+
-  '<div class="sign-box">વાલીની સહી</div></div>'+
-  '<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>';
+  patrakFFoot()+'</div></div>';
 };
 </script>
 <script>
