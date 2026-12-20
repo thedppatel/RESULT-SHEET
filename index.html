@@ -6096,6 +6096,30 @@ reportHTML=function(st,idx){
     bar.appendChild(b);
   }
 })();
+</script>
+<style>
+/* માર્ક્સના ખાનામાં ઉપર-નીચે એરો (spinner) ન દેખાય, જેથી ભૂલથી માર્ક્સ વધઘટ ન થાય */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
+input[type="number"]{
+  -moz-appearance:textfield;
+  appearance:textfield;
+}
+</style>
+<script>
+// માઉસ વ્હીલ કે કીબોર્ડના ઉપર-નીચે એરોથી પણ માર્ક્સ ન બદલાય
+(function(){
+  function isNum(el){return el&&el.tagName==='INPUT'&&el.type==='number';}
+  document.addEventListener('keydown',function(e){
+    if(isNum(e.target)&&(e.key==='ArrowUp'||e.key==='ArrowDown')) e.preventDefault();
+  },true);
+  document.addEventListener('wheel',function(e){
+    if(isNum(e.target)&&document.activeElement===e.target) e.preventDefault();
+  },{passive:false,capture:true});
+})();
 </script></body>
 
 </html>
