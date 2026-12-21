@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | RESULT SHEET | નવું 18-12-2026</title>
-<meta name="app-version" content="2026-12-20-fast-load">
+<title>પરિણામ પત્રક | RESULT SHEET | નવું 21-12-2026</title>
+<meta name="app-version" content="2026-12-21-sem2-row-colors">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -297,6 +297,10 @@
   table.patrak-table tbody tr:hover {
     filter: brightness(0.97);
   }
+  /* પરિણામ પત્રક : એક રો સફેદ, બીજી આછી રાખોડી (સ્ક્રીન + પ્રિન્ટ) */
+  #patrakTable tbody tr:nth-child(odd):not(.left-student)>td{background:#fff}
+  #patrakTable tbody tr:nth-child(even):not(.left-student)>td{background:#f1f5f9}
+  #patrakTable tbody tr.left-student>td{background:#fffbeb}
   table.patrak-table input {
     width: 100%;
     border: none;
@@ -596,6 +600,15 @@ table.nipun-table .total-inp{width:50px!important}
 .nipun-school th,.nipun-school td{border:1px solid #cbd5e1;padding:6px;text-align:center}
 .nipun-school th{background:#f0fdf4}
 .nipun-school tr[data-open]{cursor:pointer}.nipun-school tr[data-open]:hover{background:#f0fdf4}
+  /* નિપુણ ગુજરાત : એક રો સફેદ, બીજી આછી રાખોડી (સ્ક્રીન + પ્રિન્ટ) */
+  table.nipun-table tbody tr:nth-child(odd)>td{background:#fff}
+  table.nipun-table tbody tr:nth-child(even)>td{background:#f1f5f9}
+  .nipun-school tbody tr:nth-child(odd)>td{background:#fff}
+  .nipun-school tbody tr:nth-child(even)>td{background:#f1f5f9}
+  .nipun-school tbody tr.total-row>td{background:#f0fdf4!important}
+  .nipun-report table tr:nth-child(even)>td{background:#fff}
+  .nipun-report table tr:nth-child(odd):not(:first-child)>td{background:#f1f5f9}
+  .nipun-report table tr.total-row>td{background:#f0fdf4!important}
 .nipun-report{max-width:980px}.nipun-report table{font-size:9.5pt}.nipun-report td.left{text-align:left}
 @media(max-width:640px){.nipun-tools label{flex:1 1 42%}.nipun-tools select,.nipun-tools input{width:100%}.nipun-tools input[type=number]{width:100%}}
 
@@ -757,7 +770,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 ટેબ પ્રમાણે બટન ગોઠવ્યા</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 સત્ર-2 સુધારો + રો રંગ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -3005,6 +3018,7 @@ function applyNipunTotals(silent){
   renderNipun();
 }
 function updNipunScore(idx,subject,v){
+  if(!students[idx]||['guj','maths'].indexOf(subject)<0) return;
   const e=nipunEntry(students[idx]), total=Number(e[subject].total)||1;
   let score=v===''?'':Number(v);
   if(score!==''&&(isNaN(score)||score<0)) score=0;
@@ -3013,12 +3027,14 @@ function updNipunScore(idx,subject,v){
   saveClass(); renderNipun();
 }
 function updNipunTotal(idx,subject,v){
+  if(!students[idx]||['guj','maths'].indexOf(subject)<0) return;
   const e=nipunEntry(students[idx]); let total=Math.max(1,Number(v)||1);
   e[subject].total=total;
   if(Number(e[subject].score)>total) e[subject].score=total;
   nipunDraftTotals=null; saveClass(); renderNipun();
 }
 function updNipunAbsent(idx,subject,checked){
+  if(!students[idx]||['guj','maths'].indexOf(subject)<0) return;
   const e=nipunEntry(students[idx]);
   e[subject].absent=!!checked;
   if(checked) e[subject].score='';
@@ -3181,7 +3197,7 @@ function renderNipunSchool(){
   const avg=tot.assessed?tot.pctSum/tot.assessed:null;
   el.innerHTML='<div style="overflow-x:auto"><table><thead><tr><th>વર્ગ</th><th>બાળકો</th><th>મૂલ્યાંકન</th><th>🔴 ઉદયમાન</th><th>🟠 પ્રગતિશીલ</th><th>🟢 નિપુણ</th><th>બાકી</th><th>ગેરહાજર</th><th>નિપુણ %</th><th>સરેરાશ</th></tr></thead><tbody>'+
     rows.map(r=>{ const s=r.stats; return '<tr data-open="1" onclick="nipunOpenClass('+r.std+',\''+r.sec+'\')"><td><b>'+classLabel(r.std,r.sec)+'</b></td><td>'+s.named+'</td><td>'+s.assessed+'</td><td>'+s.emerging+'</td><td>'+s.progressive+'</td><td>'+s.nipun+'</td><td>'+s.pending+'</td><td>'+s.absent+'</td><td>'+(s.assessed?nipunPct(s.nipun/s.assessed*100):'—')+'</td><td>'+nipunPct(s.avg)+'</td></tr>'; }).join('')+
-    '<tr style="font-weight:900;background:#f0fdf4"><td>કુલ</td><td>'+tot.named+'</td><td>'+tot.assessed+'</td><td>'+tot.emerging+'</td><td>'+tot.progressive+'</td><td>'+tot.nipun+'</td><td>'+tot.pending+'</td><td>'+tot.absent+'</td><td>'+(tot.assessed?nipunPct(tot.nipun/tot.assessed*100):'—')+'</td><td>'+nipunPct(avg)+'</td></tr>'+
+    '<tr class="total-row" style="font-weight:900;background:#f0fdf4"><td>કુલ</td><td>'+tot.named+'</td><td>'+tot.assessed+'</td><td>'+tot.emerging+'</td><td>'+tot.progressive+'</td><td>'+tot.nipun+'</td><td>'+tot.pending+'</td><td>'+tot.absent+'</td><td>'+(tot.assessed?nipunPct(tot.nipun/tot.assessed*100):'—')+'</td><td>'+nipunPct(avg)+'</td></tr>'+
     '</tbody></table></div>';
 }
 function nipunOpenClass(std,sec){ switchClass(std+'-'+sec); switchTab('nipun'); }
@@ -5563,7 +5579,7 @@ window.FIREBASE_CONFIG = {
   var entryLocked=true, lockMessage='', hasUnlocked=false;
   var DATA_CHANGE=/^(updField|updEntryField|updEntryNameEn|updScore|updEntryScore|updEntrySubjectValue|updPatrakB|pbUpd|updHpcLevel|updHpcNote|updNipunNote|updNipunScore|updNipunTotal|updNipunAbsent|setDomainLevel|setParentMobile|assignUnmatched|nipunDraftTotals|applyClassPreset|setNipunDate)\b/;
   var DATA_CLICK=/^(addStudent|delStudent|toggleLeftStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste|sortNamesNow|addTeacher|deleteTeacher|saveSchool|deleteSchool|regenSchoolPin|renewEditingSchool|applyScanMarks|applyGoogleSheetMarks|fetchGoogleSheetMarks)\b/;
-  var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openGoogleSheetMarks|openScanPanel|pbSem|pbIdx|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
+  var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openGoogleSheetMarks|openScanPanel|pbSem|pbIdx|setPbSem|setPbStudent|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
   var ALLOWED_CHANGE=/^(selectEntryStudent|entrySubjectKey|entrySearch|nipunFilter|nipunSort|setNipunRound)\b/;
   var ALLOWED_INPUT=/^(nipunSearch|renderSchoolList|entrySearch)\b/;
   var lockStyle=document.createElement('style');
@@ -6125,7 +6141,7 @@ window.FIREBASE_CONFIG = {
     }
   });
 })();
-</script></script>
+</script>
 <script>
 // ===== વર્ગ શિક્ષક: શિક્ષકોની યાદીમાંથી ઓટોમેટિક =====
 window.getClassTeacherName=function(){
@@ -6204,7 +6220,9 @@ function pbPer(){return Number(currentStd)>=6?10:5;}
 function pbMax(){return 40*pbPer();}
 function pbSet(){return Number(currentStd)>=6?PB68:PB35;}
 function applyPbMax(){var e=document.getElementById('patrakBMax');if(e)e.value=pbMax();}
-function pbData(st){if(!st.patrakBDetail)st.patrakBDetail={s1:{},s2:{}};return st.patrakBDetail;}
+function pbData(st){if(!st.patrakBDetail||typeof st.patrakBDetail!=='object')st.patrakBDetail={};if(!st.patrakBDetail.s1||typeof st.patrakBDetail.s1!=='object')st.patrakBDetail.s1={};if(!st.patrakBDetail.s2||typeof st.patrakBDetail.s2!=='object')st.patrakBDetail.s2={};return st.patrakBDetail;}
+function setPbSem(sem){pbSem=(Number(sem)===2?2:1);renderPatrakB();}
+function setPbStudent(i){pbIdx=Number(i)||0;renderPatrakB();var d=document.getElementById('pbDetail');if(d)d.scrollIntoView();}
 function pbTotal(st,sem){var d=pbData(st)['s'+sem]||{},t=0,n=0;for(var i=0;i<40;i++){if(d[i]!==undefined&&d[i]!==''){t+=Number(d[i])||0;n++;}}return{total:t,filled:n};}
 function pbSync(st){var a=pbTotal(st,1),b=pbTotal(st,2);if(a.filled||b.filled){st.patrakB=Math.round((a.total+b.total)/((a.filled&&b.filled)?2:1));}}
 function pbEsc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -6218,7 +6236,7 @@ function renderPatrakB(){
  var over=list.filter(function(x){return Number(x[0].patrakB)>mx;}).length;
  var h='<div class="hpc-banner">🌟 <b>પત્રક-B : વ્યક્તિત્વ વિકાસ</b> — '+classLabel(currentStd,currentSection)+' માટે '+(Number(currentStd)>=6?'ધોરણ 6 થી 8':'ધોરણ 3 થી 5')+' ના 40 વિધાનો. દરેક વિધાનના <b>'+per+' ગુણ</b>, સત્રના કુલ <b>'+mx+'</b>. બંને સત્રની <b>સરેરાશ ('+mx+' માંથી)</b> પરિણામ પત્રક અને માર્કશીટમાં ઓટોમેટિક જશે.</div>';
  if(over)h+='<div class="hpc-banner" style="background:#fef2f2;border-color:#fecaca">⚠️ '+over+' વિદ્યાર્થીના પત્રક-B ગુણ '+mx+' કરતા વધારે ભરેલા છે (જૂની 400 વાળી એન્ટ્રી). એ વિદ્યાર્થીના 40 વિધાન અહીં ભરશો એટલે સાચા થઈ જશે.</div>';
- h+='<div class="hpc-tools no-print"><button class="btn '+(pbSem===1?'btn-success':'btn-dark')+'" onclick="pbSem=1;renderPatrakB()">સત્ર-1</button><button class="btn '+(pbSem===2?'btn-success':'btn-dark')+'" onclick="pbSem=2;renderPatrakB()">સત્ર-2</button>';
+ h+='<div class="hpc-tools no-print"><button class="btn '+(pbSem===1?'btn-success':'btn-dark')+'" onclick="setPbSem(1)">સત્ર-1</button><button class="btn '+(pbSem===2?'btn-success':'btn-dark')+'" onclick="setPbSem(2)">સત્ર-2</button>';
  h+='<label><b>બધા વિદ્યાર્થીને બધા વિધાનમાં:</b> <input type="number" id="pbFillAll" min="0" max="'+per+'" style="width:60px;padding:7px"> ગુણ</label><button class="btn btn-dark" onclick="pbFillAllNow()">ભરી દો</button>';
  h+='<button class="btn btn-success" onclick="printPatrakBClass()">🖨️ આખા વર્ગનું પત્રક-B પ્રિન્ટ</button></div>';
  if(!list.length){el.innerHTML=h+'<p>આ વર્ગમાં વિદ્યાર્થી નથી.</p>';return;}
@@ -6226,7 +6244,7 @@ function renderPatrakB(){
  list.forEach(function(x){var st=x[0],i=x[1],d=pbData(st)['s'+pbSem]||{};
   h+='<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:600">'+pbEsc(st.name)+'</td>';
   set.areas.forEach(function(a){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;h+='<td>'+t+'</td>';});
-  h+='<td><b>'+pbTotal(st,pbSem).total+'</b></td><td><b>'+(st.patrakB===''||st.patrakB==null?'-':st.patrakB)+'</b></td><td class="no-print"><button class="btn btn-sm btn-dark" onclick="pbIdx='+i+';renderPatrakB();document.getElementById(\'pbDetail\').scrollIntoView()">40 વિધાન ભરો</button></td></tr>';});
+  h+='<td><b>'+pbTotal(st,pbSem).total+'</b></td><td><b>'+(st.patrakB===''||st.patrakB==null?'-':st.patrakB)+'</b></td><td class="no-print"><button class="btn btn-sm btn-dark" onclick="setPbStudent('+i+')">40 વિધાન ભરો</button></td></tr>';});
  h+='</tbody></table>';
  var st=students[pbIdx];
  if(st&&st.leftAfterSem1&&pbSem===2){h+='<div class="hpc-banner">🚪 <b>'+pbEsc(st.name||'')+'</b> શાળા છોડી ગયેલ છે, એટલે સત્ર-2 ના પત્રક-B વિધાન ભરવાના નથી. સત્ર-1 ના ગુણ રહેશે.</div>';}
@@ -6237,7 +6255,7 @@ function renderPatrakB(){
   h+='<p><b>સત્ર-'+pbSem+' કુલ: '+pbTotal(st,pbSem).total+' / '+mx+'</b> &nbsp;•&nbsp; <b>બંને સત્રની સરેરાશ: '+(st.patrakB==null?'-':st.patrakB)+' / '+mx+'</b></p></div>';}
  el.innerHTML=h;
 }
-function pbUpd(i,k,v){var st=students[i],d=pbData(st)['s'+pbSem];if(v==='')delete d[k];else d[k]=Math.max(0,Math.min(pbPer(),Number(v)||0));pbSync(st);saveClass();renderPatrakB();renderTable();}
+function pbUpd(i,k,v){var st=students[i];if(!st)return;var d=pbData(st)['s'+pbSem];if(v==='')delete d[k];else d[k]=Math.max(0,Math.min(pbPer(),Number(v)||0));pbSync(st);saveClass();renderPatrakB();renderTable();}
 function pbFillAllNow(){var v=document.getElementById('pbFillAll').value;if(v===''){alert('પહેલા ગુણ લખો.');return;}v=Math.max(0,Math.min(pbPer(),Number(v)||0));if(!confirm('સત્ર-'+pbSem+' માં બધા વિદ્યાર્થીના બધા 40 વિધાનમાં '+v+' ગુણ ભરી દઉં? પહેલા ભરેલા ગુણ બદલાઈ જશે.'))return;students.forEach(function(st){if(!st.name||!st.name.trim())return;if(pbSem===2&&st.leftAfterSem1)return;var d=pbData(st)['s'+pbSem];for(var k=0;k<40;k++)d[k]=v;pbSync(st);});saveClass();renderPatrakB();renderTable();}
 function printPatrakBClass(){
  var set=pbSet(),per=pbPer(),mx=pbMax();
@@ -7019,7 +7037,7 @@ input[type="number"]{
       var x=r.stats;
       return '<tr><td class="left"><b>'+classLabel(r.std,r.sec)+'</b></td><td>'+x.named+'</td><td>'+x.assessed+'</td><td>'+x.emerging+'</td><td>'+x.progressive+'</td><td>'+x.nipun+'</td><td>'+x.pending+'</td><td>'+x.absent+'</td><td>'+(x.assessed?nipunPct(x.nipun/x.assessed*100):'—')+'</td><td>'+nipunPct(x.avg)+'</td></tr>';
     }).join('');
-    rows+='<tr style="font-weight:900;background:#f0fdf4"><td class="left">કુલ</td><td>'+tot.named+'</td><td>'+tot.assessed+'</td><td>'+tot.emerging+'</td><td>'+tot.progressive+'</td><td>'+tot.nipun+'</td><td>'+tot.pending+'</td><td>'+tot.absent+'</td><td>'+(tot.assessed?nipunPct(tot.nipun/tot.assessed*100):'—')+'</td><td>'+nipunPct(tot.avg)+'</td></tr>';
+    rows+='<tr class="total-row" style="font-weight:900;background:#f0fdf4"><td class="left">કુલ</td><td>'+tot.named+'</td><td>'+tot.assessed+'</td><td>'+tot.emerging+'</td><td>'+tot.progressive+'</td><td>'+tot.nipun+'</td><td>'+tot.pending+'</td><td>'+tot.absent+'</td><td>'+(tot.assessed?nipunPct(tot.nipun/tot.assessed*100):'—')+'</td><td>'+nipunPct(tot.avg)+'</td></tr>';
     // વિષયવાર (પસંદ કરેલો સર્વે)
     var subjRows=['guj','maths'].map(function(k){
       var t={emerging:0,progressive:0,nipun:0,pending:0,absent:0,assessed:0,pctSum:0};
