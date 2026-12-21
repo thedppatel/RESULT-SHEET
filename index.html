@@ -524,6 +524,27 @@ details.hpc-student summary{cursor:pointer;padding:11px 14px;font-weight:800;bac
 .hpc-print-notes{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px;font-size:9.5pt}
 .hpc-print-notes div{border:1px dashed #94a3b8;border-radius:8px;padding:5px 8px;min-height:34px}
 @media(max-width:640px){.hpc-item{grid-template-columns:1fr}.hpc-print-notes{grid-template-columns:1fr}}
+/* HPC કાર્ડ આખું એક A4 પેજમાં આવે એ માટે થોડું સંકોચેલું (બાળકનું નામ એટલું જ મોટું) */
+.report.hpc-card:not(.nipun-report){padding:9px 12px!important;page-break-inside:avoid;break-inside:avoid}
+.report.hpc-card:not(.nipun-report):last-child{page-break-after:auto;break-after:auto}
+.hpc-card:not(.nipun-report) .hpc-print-head{padding-bottom:4px;margin-bottom:6px;font-size:9.5pt;line-height:1.3}
+.hpc-card:not(.nipun-report) .hpc-print-head h2{font-size:16pt}
+.hpc-card:not(.nipun-report) .info-grid{grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;padding:8px 2px 2px}
+.hpc-card:not(.nipun-report) .info-wide{grid-column:span 2}
+.hpc-card:not(.nipun-report) .info-grid>div:nth-child(6){grid-column:span 2}
+.hpc-card:not(.nipun-report) .info-grid>div{padding:6px 9px}
+.hpc-card:not(.nipun-report) .info-grid span{font-size:8.5pt;line-height:1.25}
+.hpc-card:not(.nipun-report) .info-grid b{font-size:11pt;line-height:1.3}
+.hpc-card:not(.nipun-report) .info-wide b{font-size:15pt}
+.hpc-card:not(.nipun-report) .hpc-legend{margin:4px 0 1px;font-size:9.5pt}
+.hpc-card:not(.nipun-report) table{font-size:9pt!important;margin-top:3px!important;line-height:1.3}
+.hpc-card:not(.nipun-report) th,.hpc-card:not(.nipun-report) td{padding:3px 5px!important}
+.hpc-card:not(.nipun-report) th:nth-child(n+3){font-size:8.5pt}
+.hpc-card:not(.nipun-report) .hpc-sym{font-size:13pt}
+.hpc-card:not(.nipun-report) .hpc-lvl{font-size:13pt;width:64px}
+.hpc-card:not(.nipun-report) .hpc-print-notes{gap:6px 12px;margin-top:7px;font-size:9pt;line-height:1.3}
+.hpc-card:not(.nipun-report) .hpc-print-notes div{padding:5px 8px;min-height:32px}
+.hpc-card:not(.nipun-report) .sign-row{padding:30px 16px 12px}
 
 /* ===== નિપુણ ગુજરાત (બાલવાટિકા થી ધો.5) ===== */
 .nipun-banner{background:linear-gradient(135deg,#fff7ed,#ecfdf5);border:1.5px solid #f59e0b;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-weight:600;line-height:1.65}
@@ -724,7 +745,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 નવા વર્ષમાં વિદ્યાર્થીઓ આપોઆપ ઉપરના ધોરણમાં</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 HPC કાર્ડ એક પેજમાં</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -2713,8 +2734,7 @@ function hpcCardHTML(st,idx){
   '<div><span>જન્મ તારીખ</span><b>'+hpcEsc(st.dob||'-')+'</b></div>'+
   '<div><span>હાજરી</span><b>'+(c.presentDays===''||c.presentDays===undefined?'-':c.presentDays)+' / '+workDays+' દિવસ</b></div>'+
   '</div>'+
-  '<div class="hpc-legend"><span>~ પ્રારંભિક (ઝરણું)</span><span>Δ વિકાસશીલ (પર્વત)</span><span>☆ પ્રવીણ (આકાશ)</span></div>'+
-  '<table><tr><th>વિકાસ ક્ષેત્ર</th><th>અવલોકન વિધાન</th><th><span class="hpc-sym">~</span><br>પ્રારંભિક<br>(ઝરણું)</th><th><span class="hpc-sym">Δ</span><br>વિકાસશીલ<br>(પર્વત)</th><th><span class="hpc-sym">☆</span><br>પ્રવીણ<br>(આકાશ)</th></tr>'+rows+'</table>'+
+  '<table><tr><th>વિકાસ ક્ષેત્ર</th><th>અવલોકન વિધાન</th><th><span class="hpc-sym">~</span> પ્રારંભિક<br>(ઝરણું)</th><th><span class="hpc-sym">Δ</span> વિકાસશીલ<br>(પર્વત)</th><th><span class="hpc-sym">☆</span> પ્રવીણ<br>(આકાશ)</th></tr>'+rows+'</table>'+
   '<div class="hpc-print-notes">'+notes+'</div>'+
   '<div class="sign-row"><div class="sign-box">વાલીની સહી</div><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div>'+
   '<div style="text-align:center;font-size:8.5pt;color:#475569">તારીખ: '+hpcEsc(valSafe('resultDate'))+' &nbsp;•&nbsp; આ કાર્ડમાં ગુણ, ટકા કે ક્રમ આપવામાં આવતા નથી.</div></div>';
@@ -2722,13 +2742,13 @@ function hpcCardHTML(st,idx){
 function printHpcStudent(idx){
   if(!isHpcClass()){ alert('HPC કાર્ડ માટે બાલવાટિકા, ધોરણ ૧ કે ૨ પસંદ કરો.'); return; }
   if(!students[idx]||!students[idx].name||!students[idx].name.trim()){ alert('પહેલા વિદ્યાર્થીનું નામ ભરો.'); return; }
-  doIndividualPrint(hpcCardHTML(students[idx],idx));
+  doIndividualPrint(hpcCardHTML(students[idx],idx),'6mm');
 }
 function printHpcAll(){
   if(!isHpcClass()){ alert('HPC કાર્ડ માટે ઉપરથી બાલવાટિકા, ધોરણ ૧ કે ૨ પસંદ કરો.'); switchTab('hpc'); return; }
   const list=students.map((s,i)=>[s,i]).filter(([s])=>s.name&&s.name.trim());
   if(!list.length){ alert('કોઈ વિદ્યાર્થીનું નામ ભરેલું નથી.'); return; }
-  doIndividualPrint(list.map(([s,i])=>hpcCardHTML(s,i)).join(''));
+  doIndividualPrint(list.map(([s,i])=>hpcCardHTML(s,i)).join(''),'6mm');
 }
 // ટેબ, પ્રિન્ટ અને સારાંશને HPC સાથે જોડો
 const _switchTabHpc=switchTab;
