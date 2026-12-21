@@ -664,6 +664,17 @@ table.nipun-table .total-inp{width:50px!important}
 .entry-part-btns{display:flex;gap:7px;flex-wrap:wrap}
 .entry-part-btn{border:2px solid #16a34a;background:#fff;color:#14532d;border-radius:20px;padding:8px 13px;font-weight:800;cursor:pointer;font-family:inherit}
 .entry-part-btn.active{background:#16a34a;color:#fff}
+.swift-panel{border:2px solid #7c3aed;background:#f5f3ff;border-radius:13px;padding:12px;margin-bottom:12px}
+.swift-panel h3{margin:0 0 8px;color:#5b21b6}
+.swift-grid{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.swift-grid label{font-size:.82rem;font-weight:800;color:#475569}
+.swift-grid select,.swift-grid input{display:block;margin-top:4px;padding:9px;border:1.5px solid #c4b5fd;border-radius:9px;font-weight:700;font-family:inherit;font-size:1rem;background:#fff}
+.swift-grid input[type=number]{width:110px}
+.swift-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.swift-bookmark{display:inline-block;background:#7c3aed;color:#fff!important;font-weight:900;text-decoration:none;padding:12px 16px;border-radius:24px;cursor:grab;box-shadow:0 3px 10px rgba(124,58,237,.35)}
+.swift-bookmark:active{cursor:grabbing}
+.swift-summary{font-weight:800;color:#5b21b6;margin-top:10px}
+.swift-steps{margin:8px 0 0;padding-left:22px;line-height:1.75;font-weight:600;color:#334155}
 </style>
 <style>
 /* ફોન્ટ: આંકડા/તારીખ Roboto, ગુજરાતી લખાણ Hind Vadodara */
@@ -3394,6 +3405,7 @@ loadNipunMeta();
 <script>
 // ===== માર્ક્સ એન્ટ્રી ફોર્મ =====
 let entryMode='student', entryStudentIdx=0, entrySubjectKey='', entryPart='t1';
+let swiftPosOverride='', swiftStart=1, swiftCount='', swiftMarksType='part';
 const ENTRY_PARTS=[
   {key:'f1',label:'પ્રથમ સત્ર : રચનાત્મક મૂલ્યાંકન',short:'રચનાત્મક'},
   {key:'t1',label:'પ્રથમ સત્ર : સત્રાંત લેખિત પરીક્ષા',short:'સત્રાંત'},
@@ -3556,12 +3568,13 @@ function renderEntrySubject(){
   const isExtra=['patrakB','d1','d2','presentDays'].includes(entryPart);
   const filled=named.filter(x=>entryValue(x.st,entrySubjectKey,entryPart)!==''&&entryValue(x.st,entrySubjectKey,entryPart)!==null).length;
   let html='<div class="entry-tools">'
-    +'<label>વિષય<select '+(isExtra?'disabled':'')+' onchange="entrySubjectKey=this.value;renderEntry()">'
+    +'<label>વિષય<select '+(isExtra?'disabled':'')+' onchange="entrySubjectKey=this.value;swiftPosOverride=\'\';renderEntry()">'
     +activeSubjects.map(s=>'<option value="'+entryEsc(s.key)+'"'+(s.key===entrySubjectKey?' selected':'')+'>'+entryEsc(s.label)+'</option>').join('')+'</select></label>'
     +'<div style="flex:1 1 100%"><div style="font-size:.82rem;font-weight:800;color:#334155;margin-bottom:6px">કયા ગુણ ભરવા છે? (બટન પસંદ કરો)</div><div class="entry-part-btns">'
     +ENTRY_PARTS.map(p=>'<button class="entry-part-btn'+(p.key===entryPart?' active':'')+'" onclick="entryPart=\''+p.key+'\';renderEntry()">'+p.label+' / '+entryPartMax(p.key)+'</button>').join('')+'</div></div>'
     +'<span class="entry-progress">ભરાયા: '+filled+' / '+named.length+(leftSkipped?' • 🚪 શાળા છોડી ગયેલા '+leftSkipped+' આ યાદીમાં નથી':'')+'</span>'
     +'<span class="entry-progress">'+entryProgressText()+'</span></div>';
+  html+=swiftPanelHTML();
   if(!named.length){ body.innerHTML=html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p>'; return; }
   html+='<div class="entry-list">';
   named.forEach(({st,i})=>{
@@ -3587,6 +3600,7 @@ function updEntrySubjectValue(idx,el){
   }
   saveClass();
   el.closest('.entry-row').classList.toggle('done',v!=='');
+  refreshSwiftBookmark();
 }
 function entryEnter(e){
   if(e.key!=='Enter') return;
@@ -3596,6 +3610,311 @@ function entryEnter(e){
   if(inputs[i+1]){ inputs[i+1].focus(); inputs[i+1].select(); }
   else e.target.blur();
 }
+
+// ===== SwiftChat ઓટો માર્ક્સ એન્ટ્રી (પસંદ કરેલો વિષય) =====
+// વેબ એપ બીજી સાઇટને સીધી કાબૂમાં લઈ શકતી નથી, એટલે પસંદ કરેલા વિષયના
+// ગુણ સાથેનું બુકમાર્ક બટન બને છે. SwiftChat ના ફોર્મ પર એ બટન દબાવતાં
+// જૂના Excel મેક્રો જેવું જ કામ થાય છે: વિદ્યાર્થી પસંદ, Present, ગુણ, Save, OK.
+function swiftPartLabel(){
+  var p=ENTRY_PARTS.find(function(x){return x.key===entryPart;});
+  if(swiftMarksType==='sem1') return 'પ્રથમ સત્ર કુલ';
+  if(swiftMarksType==='sem2') return 'દ્વિતીય સત્ર કુલ';
+  if(swiftMarksType==='year') return 'વર્ષ કુલ';
+  return p?p.label:entryPart;
+}
+function swiftPayload(){
+  if(['patrakB','d1','d2','presentDays'].includes(entryPart)) return null;
+  var subjIdx=activeSubjects.findIndex(function(x){return x.key===entrySubjectKey;});
+  if(subjIdx<0) return null;
+  var subj=activeSubjects[subjIdx];
+  var pos=Number(swiftPosOverride)||(subjIdx+1);
+  pos=Math.max(1,Math.min(12,pos));
+  var list=entryNamed().map(function(x,seq0){
+    var st=x.st, marks='', filled=false;
+    if(swiftMarksType==='part'){
+      var v=entryValue(st,entrySubjectKey,entryPart);
+      filled=(v!==''&&v!==null&&v!==undefined);
+      marks=filled?String(v):'';
+    }else{
+      var c=calcStudent(st).subCalc[entrySubjectKey]||{};
+      var parts=swiftMarksType==='sem1'?['f1','t1','s1']:swiftMarksType==='sem2'?['f2','t2','s2']:['f1','t1','s1','f2','t2','s2'];
+      filled=parts.some(function(part){var vv=entryValue(st,entrySubjectKey,part);return vv!==''&&vv!==null&&vv!==undefined;});
+      marks=filled?String(swiftMarksType==='sem1'?c.sem1:swiftMarksType==='sem2'?c.sem2:c.subTotal):'';
+    }
+    var skip=!!st.leftAfterSem1&&(entryPart[1]==='2'||swiftMarksType==='sem2'||swiftMarksType==='year');
+    return {seq:seq0+1,n:englishStudentName(st),g:gujaratiStudentName(st),m:marks,skip:skip};
+  });
+  return {
+    title:classLabel(currentStd,currentSection)+' • '+subj.label.replace(/^વિષય\s*-\s*/,'')+' • '+swiftPartLabel(),
+    subject:subj.label.replace(/^વિષય\s*-\s*/,''),
+    pos:pos,
+    start:Number(swiftStart)||1,
+    count:Number(swiftCount)||0,
+    list:list
+  };
+}
+function swiftReadyList(payload){
+  if(!payload) return [];
+  return payload.list.filter(function(x){
+    return x.m!==''&&!x.skip&&x.seq>=payload.start&&(!payload.count||x.seq<payload.start+payload.count);
+  });
+}
+function swiftBookmarklet(){
+  var payload=swiftPayload();
+  if(!payload) return '#';
+  return 'javascript:'+encodeURIComponent('('+swiftRuntime.toString()+')('+JSON.stringify(payload)+');void(0)');
+}
+function swiftPanelHTML(){
+  if(['patrakB','d1','d2','presentDays'].includes(entryPart)){
+    return '<div class="swift-panel"><h3>🚀 SwiftChat ઓટો એન્ટ્રી</h3>'
+      +'<div style="font-weight:700">SwiftChat એન્ટ્રી માટે ઉપરથી કોઈ વિષયના ગુણ પસંદ કરો (રચનાત્મક / સત્રાંત / સ્વ-અધ્યયન). પત્રક-B અને હાજરીના ગુણ SwiftChat માં જતા નથી.</div></div>';
+  }
+  var payload=swiftPayload();
+  var part=ENTRY_PARTS.find(function(x){return x.key===entryPart;});
+  var sc=markScheme();
+  function opt(v,label){return '<option value="'+v+'"'+(swiftMarksType===v?' selected':'')+'>'+label+'</option>';}
+  return '<div class="swift-panel"><h3>🚀 SwiftChat ઓટો એન્ટ્રી : પસંદ કરેલો વિષય</h3>'
+    +'<div class="swift-grid">'
+    +'<label>કયા ગુણ મોકલવા?<select onchange="swiftMarksType=this.value;renderEntry()">'
+    +opt('part','પસંદ કરેલ ભાગ : '+(part?part.label:entryPart)+' / '+entryPartMax(entryPart))
+    +opt('sem1','પ્રથમ સત્ર કુલ / '+sc.sem)
+    +opt('sem2','દ્વિતીય સત્ર કુલ / '+sc.sem)
+    +opt('year','વર્ષ કુલ / '+sc.year)
+    +'</select></label>'
+    +'<label>SwiftChat માં વિષયનું ખાનું કયા ક્રમે છે?<input type="number" min="1" max="12" value="'+(payload?payload.pos:1)+'" onchange="swiftPosOverride=this.value;refreshSwiftBookmark()"></label>'
+    +'<label>શરૂઆતનો ક્રમ<input type="number" min="1" value="'+entryEsc(swiftStart)+'" onchange="swiftStart=this.value;refreshSwiftBookmark()"></label>'
+    +'<label>કેટલા વિદ્યાર્થી? (ખાલી = બધા)<input type="number" min="1" value="'+entryEsc(swiftCount)+'" placeholder="બધા" onchange="swiftCount=this.value;refreshSwiftBookmark()"></label>'
+    +'</div>'
+    +'<div class="swift-actions">'
+    +'<a id="swiftBookmark" class="swift-bookmark" href="'+entryEsc(swiftBookmarklet())+'" onclick="alert(\'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી</a>'
+    +'<button class="btn" onclick="copySwiftCode()">📋 કોડ કોપી કરો</button>'
+    +'<button class="btn" onclick="exportSwiftExcel()">⬇️ Excel ફાઇલ (જૂના મેક્રો માટે)</button>'
+    +'<button class="btn btn-primary" onclick="window.open(\'https://web.convegenius.ai/chat/webview\',\'_blank\')">🌐 SwiftChat ખોલો</button>'
+    +'</div>'
+    +'<div id="swiftSummary" class="swift-summary"></div>'
+    +'<ol class="swift-steps">'
+    +'<li>કમ્પ્યુટરના Chrome માં <b>Ctrl+Shift+B</b> દબાવી બુકમાર્ક પટ્ટી દેખાડો.</li>'
+    +'<li>ઉપરનું <b>જાંબલી બટન ખેંચીને</b> બુકમાર્ક પટ્ટીમાં મૂકો. (દરેક વિષય/વર્ગ માટે નવું બટન બનાવવું, જૂનું કાઢી નાખવું.)</li>'
+    +'<li>SwiftChat ખોલી લોગિન કરી <b>માર્ક્સ એન્ટ્રીનું ફોર્મ</b> ખોલો, જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
+    +'<li>ત્યાં બુકમાર્ક પટ્ટીમાંથી <b>SwiftChat ઓટો એન્ટ્રી</b> દબાવો. પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો.</li>'
+    +'<li>SwiftChat માં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર <b>વિષયનું ખાનું કયા ક્રમે છે</b> એ બદલીને નવું બટન બનાવો.</li>'
+    +'</ol></div>';
+}
+function refreshSwiftBookmark(){
+  var link=document.getElementById('swiftBookmark');
+  var sum=document.getElementById('swiftSummary');
+  if(!link&&!sum) return;
+  var payload=swiftPayload();
+  if(!payload) return;
+  if(link){
+    link.href=swiftBookmarklet();
+    link.textContent='⭐ SwiftChat ઓટો એન્ટ્રી : '+payload.title;
+  }
+  if(sum){
+    var ready=swiftReadyList(payload).length;
+    var blank=payload.list.filter(function(x){return x.m===''||x.skip;}).length;
+    sum.textContent='તૈયાર : '+ready+' વિદ્યાર્થીના ગુણ • ખાલી ગુણ / છોડવાના : '+blank+' • SwiftChat માં વિષયનું ખાનું ક્રમ : '+payload.pos;
+  }
+}
+function copySwiftCode(){
+  var code=swiftBookmarklet();
+  function done(){alert('કોડ કોપી થઈ ગયો.\n\nChrome માં Ctrl+D દબાવી બુકમાર્ક બનાવો, પછી Edit માં URL ની જગ્યાએ આ કોડ પેસ્ટ કરો.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(function(){prompt('આ કોડ કોપી કરો:',code);});
+  }else prompt('આ કોડ કોપી કરો:',code);
+}
+function exportSwiftExcel(){
+  var payload=swiftPayload();
+  if(!payload){alert('પહેલા વિષયના ગુણ પસંદ કરો.');return;}
+  if(typeof XLSX==='undefined'){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
+  var header=['Student Name'];
+  for(var j=1;j<payload.pos;j++) header.push('');
+  header.push(payload.subject);
+  var rows=payload.list.map(function(x){
+    var row=[x.g||x.n];
+    for(var j=1;j<payload.pos;j++) row.push('');
+    row.push((x.m!==''&&!x.skip)?Number(x.m):'');
+    return row;
+  });
+  var ws=XLSX.utils.aoa_to_sheet([header].concat(rows));
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
+  XLSX.writeFile(wb,'SwiftChat_'+classLabel(currentStd,currentSection)+'_'+payload.subject+'_'+entryPart+'.xlsx');
+  alert('Excel ફાઇલ બની ગઈ.\n\nજૂની રીત વાપરવી હોય તો આ ફાઇલની માહિતી તમારી .xlsm ફાઇલના Sheet1 માં કોપી-પેસ્ટ કરી મેક્રો ચલાવો. પસંદ કરેલો વિષય SwiftChat ના ક્રમ પ્રમાણેના ખાનામાં જ ગોઠવાયો છે, વચ્ચેના ખાના ખાલી છે.');
+}
+// આ ફંક્શન SwiftChat ના પેજ પર ચાલે છે, એટલે બહારની કોઈ વસ્તુ વાપરતું નથી.
+function swiftRuntime(D){
+  if(window.__swiftAutoRunning){alert('SwiftChat ઓટો એન્ટ્રી પહેલેથી ચાલુ છે.');return;}
+  window.__swiftAutoRunning=true;
+  window.__swiftAutoStop=false;
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function norm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF]/g,'');}
+  function visible(el){
+    if(!el) return false;
+    var r=el.getBoundingClientRect();
+    var st=el.ownerDocument.defaultView.getComputedStyle(el);
+    return r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden';
+  }
+  function allDocs(){
+    var a=[document];
+    document.querySelectorAll('iframe').forEach(function(f){
+      try{if(f.contentDocument&&f.contentDocument.body) a.push(f.contentDocument);}catch(e){}
+    });
+    return a;
+  }
+  function listInputs(doc){return Array.prototype.slice.call(doc.querySelectorAll("input[aria-autocomplete='list']"));}
+  function findDoc(){
+    var ds=allDocs();
+    for(var i=0;i<ds.length;i++){if(listInputs(ds[i]).length>=2) return ds[i];}
+    return null;
+  }
+  function setVal(el,v){
+    var win=el.ownerDocument.defaultView;
+    var setter=Object.getOwnPropertyDescriptor(win.HTMLInputElement.prototype,'value').set;
+    setter.call(el,v);
+    el.dispatchEvent(new win.Event('input',{bubbles:true}));
+    el.dispatchEvent(new win.Event('change',{bubbles:true}));
+  }
+  function key(el,k){
+    var win=el.ownerDocument.defaultView;
+    var code=k==='ArrowDown'?40:k==='Enter'?13:0;
+    ['keydown','keyup'].forEach(function(type){
+      el.dispatchEvent(new win.KeyboardEvent(type,{key:k,code:k,keyCode:code,which:code,bubbles:true,cancelable:true}));
+    });
+  }
+  function clickEl(el){
+    try{el.scrollIntoView({block:'center'});}catch(e){}
+    var win=el.ownerDocument.defaultView;
+    ['mousedown','mouseup'].forEach(function(type){
+      el.dispatchEvent(new win.MouseEvent(type,{bubbles:true,cancelable:true,view:win}));
+    });
+    el.click();
+  }
+  function options(doc){
+    return Array.prototype.slice.call(doc.querySelectorAll("[role='option'],[role='listbox'] *,.dropdown-item,.autocomplete-items div,li"))
+      .filter(function(el){return visible(el)&&String(el.textContent||'').trim().length>0&&String(el.textContent||'').trim().length<140;});
+  }
+  function findNameOption(doc,st){
+    var names=[norm(st.n),norm(st.g)].filter(Boolean);
+    var opts=options(doc);
+    for(var i=0;i<opts.length;i++){
+      var t=norm(opts[i].textContent);
+      for(var j=0;j<names.length;j++){
+        if(t&&names[j]&&(t.indexOf(names[j])>-1||names[j].indexOf(t)>-1)) return opts[i];
+      }
+    }
+    return null;
+  }
+  function findMarksOption(doc,m){
+    var opts=options(doc);
+    for(var i=0;i<opts.length;i++){
+      var t=String(opts[i].textContent||'').trim();
+      if(t===String(m)||t.indexOf(String(m)+' ' )===0||t.indexOf(String(m)+'/')===0) return opts[i];
+    }
+    return null;
+  }
+  function findButton(doc,word,exact){
+    var els=Array.prototype.slice.call(doc.querySelectorAll("button,input[type='button'],input[type='submit']"));
+    for(var i=0;i<els.length;i++){
+      var t=String(els[i].textContent||els[i].value||'').trim().toLowerCase();
+      if(visible(els[i])&&(exact?t===word:t.indexOf(word)>-1)) return els[i];
+    }
+    return null;
+  }
+  var box=document.createElement('div');
+  box.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;background:#4c1d95;color:#fff;font-family:sans-serif;font-weight:700;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:94vw;text-align:center';
+  box.innerHTML='<div id="swiftAutoMsg">SwiftChat ઓટો એન્ટ્રી તૈયાર થાય છે…</div>'
+    +'<button id="swiftAutoStop" style="margin-top:8px;background:#dc2626;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:900;cursor:pointer">■ બંધ કરો</button>';
+  document.body.appendChild(box);
+  function msg(t){var el=document.getElementById('swiftAutoMsg');if(el)el.textContent=t;}
+  document.getElementById('swiftAutoStop').onclick=function(){window.__swiftAutoStop=true;msg('બંધ કરું છું…');};
+  function finish(text){
+    window.__swiftAutoRunning=false;
+    msg(text);
+    var b=document.getElementById('swiftAutoStop');
+    if(b){b.textContent='બંધ કરો (પટ્ટી કાઢો)';b.onclick=function(){box.remove();};}
+  }
+  (async function(){
+    try{
+      var doc=null;
+      for(var tries=0;tries<20&&!doc;tries++){doc=findDoc();if(!doc)await wait(300);}
+      if(!doc) throw new Error('SwiftChat નું માર્ક્સ એન્ટ્રી ફોર્મ મળ્યું નહીં.\n\nપહેલા લોગિન કરી માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલો, જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય, પછી આ બુકમાર્ક દબાવો.');
+      var start=parseInt(prompt('કયા ક્રમથી શરૂ કરવું છે?',D.start),10);
+      if(!start||start<1){finish('રદ કર્યું.');return;}
+      var remaining=D.list.filter(function(x){return x.seq>=start&&x.m!==''&&!x.skip;}).length;
+      var count=parseInt(prompt('કેટલા વિદ્યાર્થીની એન્ટ્રી કરવી છે?\n(ગુણ ભરેલા બાકી : '+remaining+')',D.count||remaining),10);
+      if(!count||count<1){finish('રદ કર્યું.');return;}
+      var todo=D.list.filter(function(x){return x.seq>=start&&x.m!==''&&!x.skip;}).slice(0,count);
+      if(!todo.length) throw new Error('આ ક્રમમાં ગુણ ભરેલા વિદ્યાર્થી નથી.');
+      if(!confirm(D.title+'\n\n'+todo.length+' વિદ્યાર્થીની એન્ટ્રી થશે.\nપહેલો : '+todo[0].seq+'. '+(todo[0].g||todo[0].n)+' ('+todo[0].m+' ગુણ)\nછેલ્લો : '+todo[todo.length-1].seq+'. '+(todo[todo.length-1].g||todo[todo.length-1].n)+' ('+todo[todo.length-1].m+' ગુણ)\n\nશરૂ કરું?')){
+        finish('રદ કર્યું.');return;
+      }
+      var done=0;
+      for(var idx=0;idx<todo.length;idx++){
+        if(window.__swiftAutoStop){finish('બંધ કર્યું. '+done+' વિદ્યાર્થીની એન્ટ્રી થઈ. ફરી શરૂ કરવું હોય તો ક્રમ '+(todo[idx].seq)+' થી શરૂ કરજો.');return;}
+        var st=todo[idx];
+        msg('એન્ટ્રી ચાલુ છે : '+(idx+1)+' / '+todo.length+' • ક્રમ '+st.seq+' • '+(st.g||st.n)+' • '+st.m+' ગુણ');
+        doc=findDoc()||doc;
+        var studentInput=listInputs(doc)[0];
+        if(!studentInput) throw new Error('વિદ્યાર્થી પસંદ કરવાનું ખાનું મળ્યું નહીં.');
+        clickEl(studentInput);
+        await wait(450);
+        var opt=findNameOption(doc,st);
+        if(opt){clickEl(opt);await wait(550);}
+        else{
+          if(st.n){
+            setVal(studentInput,st.n);
+            await wait(650);
+            opt=findNameOption(doc,st);
+          }
+          if(opt){clickEl(opt);await wait(550);}
+          else{
+            setVal(studentInput,'');
+            clickEl(studentInput);
+            await wait(350);
+            for(var k=0;k<st.seq;k++){key(studentInput,'ArrowDown');await wait(70);}
+            key(studentInput,'Enter');
+            await wait(600);
+          }
+        }
+        var present=doc.querySelector("input[value='Present']");
+        if(present){clickEl(present);await wait(450);}
+        var ins=listInputs(doc);
+        var markInput=ins[D.pos];
+        if(!markInput) throw new Error('SwiftChat માં વિષયનું ખાનું ક્રમ '+D.pos+' મળ્યું નહીં. કુલ ખાના : '+(ins.length-1)+'\n\nવેબ એપમાં વિષયના ખાનાનો ક્રમ બદલી નવું બુકમાર્ક બનાવો.');
+        clickEl(markInput);
+        await wait(280);
+        setVal(markInput,String(st.m));
+        await wait(450);
+        var mopt=findMarksOption(doc,st.m);
+        if(mopt) clickEl(mopt); else key(markInput,'Enter');
+        await wait(400);
+        if(String(markInput.value||'').trim()!==String(st.m)&&String(markInput.value||'').indexOf(String(st.m))<0){
+          markInput.focus();
+          try{doc.execCommand('selectAll',false,null);doc.execCommand('insertText',false,String(st.m));}catch(e){}
+          await wait(350);
+          mopt=findMarksOption(doc,st.m);
+          if(mopt) clickEl(mopt); else key(markInput,'Enter');
+          await wait(400);
+        }
+        var save=findButton(doc,'save',false);
+        if(!save) throw new Error('Save બટન મળ્યું નહીં. ક્રમ '+st.seq+' ('+(st.g||st.n)+') પર અટક્યું.');
+        clickEl(save);
+        await wait(700);
+        var ok=findButton(doc,'ok',true)||findButton(doc,'ok',false);
+        if(ok){clickEl(ok);await wait(700);}
+        done++;
+        await wait(350);
+      }
+      finish('✅ પૂરું થયું. '+done+' વિદ્યાર્થીની એન્ટ્રી થઈ ગઈ : '+D.title);
+      alert('✅ SwiftChat ઓટો એન્ટ્રી પૂરી થઈ.\n\n'+D.title+'\n'+done+' વિદ્યાર્થીની એન્ટ્રી થઈ ગઈ.\n\nછેલ્લા થોડા વિદ્યાર્થીના ગુણ SwiftChat માં ચકાસી લેજો.');
+    }catch(err){
+      finish('⚠️ અટક્યું : '+(err&&err.message?err.message:err));
+      alert('⚠️ SwiftChat ઓટો એન્ટ્રી અટકી.\n\n'+(err&&err.message?err.message:err)+'\n\nજે વિદ્યાર્થી સુધી થયું હોય એના પછીના ક્રમથી ફરી શરૂ કરજો.');
+    }
+  })();
+}
+
 const _switchTabEntry=switchTab;
 switchTab=function(tab){
   if(tab==='entry'){
