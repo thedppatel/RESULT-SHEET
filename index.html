@@ -77,6 +77,11 @@
     border-bottom: 1px solid var(--border);
     align-items: center;
   }
+  .tool-title{flex:1 1 100%;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid #e2e8f0;padding-bottom:7px}
+  .tool-title b{font-size:1.02rem;color:#14532d}
+  .tool-title small{display:block;color:#64748b;font-weight:600}
+  .tool-label{flex:1 1 100%;font-size:.78rem;font-weight:900;color:#64748b;margin-top:5px}
+  .tab-hide{display:none!important}
   .btn {
     padding: 6px 11px;
     border: 1px solid var(--border);
@@ -752,18 +757,18 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 HPC કાર્ડ બે સત્રની કૉલમ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 ટેબ પ્રમાણે બટન ગોઠવ્યા</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
     <div class="tab" id="tab-summary" onclick="switchTab('summary')">૩. ગ્રેડવાર સારાંશ</div>
     <div class="tab" id="tab-hpc" onclick="switchTab('hpc')">🌈 ૪. HPC કાર્ડ (બાલવાટિકા/ધો.૧-૨)</div>
-    <div class="tab" id="tab-patrakb" onclick="switchTab('patrakb')">🌟 ૬. પત્રક-B (ધો.૩-૮)</div>
     <div class="tab" id="tab-nipun" onclick="switchTab('nipun')">🎯 ૫. નિપુણ ગુજરાત (બાલવાટિકા/ધો.૧-૫)</div>
+    <div class="tab" id="tab-patrakb" onclick="switchTab('patrakb')">🌟 ૬. પત્રક-B (ધો.૩-૮)</div>
   </div>
 </header>
 
-<div class="class-bar no-print"><b>👩‍🏫 તમારું ધોરણ પસંદ કરો:</b><button class="cls-btn" data-cls="1" onclick="switchClass(1)">ધોરણ 1</button><button class="cls-btn" data-cls="2" onclick="switchClass(2)">ધોરણ 2</button><button class="cls-btn" data-cls="3" onclick="switchClass(3)">ધોરણ 3</button><button class="cls-btn" data-cls="4" onclick="switchClass(4)">ધોરણ 4</button><button class="cls-btn" data-cls="5" onclick="switchClass(5)">ધોરણ 5</button><button class="cls-btn" data-cls="6" onclick="switchClass(6)">ધોરણ 6</button><button class="cls-btn" data-cls="7" onclick="switchClass(7)">ધોરણ 7</button><button class="cls-btn" data-cls="8" onclick="switchClass(8)">ધોરણ 8</button><span style="font-size:.82rem">દરેક ધોરણનો ડેટા અલગ સેવ થશે</span></div><div class="toolbar">
+<div class="class-bar no-print"><b>👩‍🏫 તમારું ધોરણ પસંદ કરો:</b><button class="cls-btn" data-cls="1" onclick="switchClass(1)">ધોરણ 1</button><button class="cls-btn" data-cls="2" onclick="switchClass(2)">ધોરણ 2</button><button class="cls-btn" data-cls="3" onclick="switchClass(3)">ધોરણ 3</button><button class="cls-btn" data-cls="4" onclick="switchClass(4)">ધોરણ 4</button><button class="cls-btn" data-cls="5" onclick="switchClass(5)">ધોરણ 5</button><button class="cls-btn" data-cls="6" onclick="switchClass(6)">ધોરણ 6</button><button class="cls-btn" data-cls="7" onclick="switchClass(7)">ધોરણ 7</button><button class="cls-btn" data-cls="8" onclick="switchClass(8)">ધોરણ 8</button><span style="font-size:.82rem">દરેક ધોરણનો ડેટા અલગ સેવ થશે</span></div><div class="toolbar no-print" id="mainToolbar">
   <label class="btn btn-success" id="ctsUploadBtn" style="margin:0;display:none">
     📥 CTS Excel અપલોડ કરો — નામ + ચાઈલ્ડ યુઆઈડી + માતાનું નામ (.xlsx/.xls/.csv)
     <input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importCTSExcel(event)" hidden>
@@ -783,7 +788,8 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
   <button class="btn btn-success" onclick="printAllStudents()">🖨️ બધા વિદ્યાર્થીઓની માર્કશીટ પ્રિન્ટ / PDF</button>
   <button class="btn btn-primary" onclick="printTarij()">🖨️ તારીજ પત્રક પ્રિન્ટ / PDF</button>
   <button class="btn btn-success" onclick="printHpcAll()">🌈 HPC કાર્ડ પ્રિન્ટ</button>
-  <button class="btn btn-success" onclick="switchTab('nipun')">🎯 નિપુણ ગુજરાત સ્થિતિ</button>
+  <button class="btn btn-success" id="patrakbPrintBtn" onclick="printPatrakBTab()">🌟 પત્રક-B પ્રિન્ટ</button>
+  <button class="btn btn-primary" id="summaryPrintBtn" onclick="printSummaryTab()">🖨️ સારાંશ પ્રિન્ટ / PDF</button>
 </div>
 
 <div class="panel-box teacher-info-box">
@@ -852,7 +858,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 <!-- TAB: SUMMARY -->
 <div class="card hidden" id="view-summary">
   <div class="summary-grid" id="overallStats"></div>
-  <h3 style="margin:8px 0; color:var(--primary);">વિષયવાર ગ્રેડ વિશ્લેષણ (A થી E)</h3>
+  <h3 id="summaryTitle" style="margin:8px 0; color:var(--primary);">વિષયવાર ગ્રેડ વિશ્લેષણ (A થી E)</h3>
   <table class="patrak-table">
     <thead>
       <tr id="summaryHead">
@@ -7135,7 +7141,8 @@ input[type="number"]{
   principalCss.textContent='@media screen{.nipun-school{display:none!important}'+
     'body[data-role="admin"] .nipun-school,body[data-role="principal"] .nipun-school{display:block!important}'+
     '#principalReports{display:none!important}'+
-    'body[data-role="admin"] #principalReports,body[data-role="principal"] #principalReports{display:block!important}}'+
+    'body[data-role="admin"][data-tab="sheet"] #principalReports,body[data-role="principal"][data-tab="sheet"] #principalReports,'+
+    'body[data-role="admin"][data-tab="nipun"] #principalReports,body[data-role="principal"][data-tab="nipun"] #principalReports{display:block!important}}'+
     '@media print{#principalReports{display:none!important}}';
   document.head.appendChild(principalCss);
 
@@ -7178,7 +7185,20 @@ input[type="number"]{
   if(sel&&typeof nipunRound!=='undefined') sel.value=nipunRound;
   function syncPrincipalUI(){
     var ok=isPrincipalLogin();
-    panel.style.display=ok?'block':'none';
+    var tab=window.__currentTab||'sheet';
+    panel.style.display=(ok&&(tab==='sheet'||tab==='nipun'))?'block':'none';
+    panel.querySelectorAll('button,label').forEach(function(el){
+      var oc=el.getAttribute('onclick')||'';
+      if(oc.indexOf('printSchoolNipunReport')>-1||el.querySelector('#principalNipunRound'))
+        el.style.display=(tab==='nipun')?'':'none';
+      else if(oc.indexOf('printSchoolTarij')>-1)
+        el.style.display=(tab==='sheet')?'':'none';
+    });
+    var promo=document.getElementById('promotionBtn');
+    if(promo&&promo.parentNode) promo.parentNode.style.display=(tab==='sheet')?'flex':'none';
+    var schoolBackup=document.getElementById('schoolBackupBtn');
+    if(schoolBackup&&schoolBackup.parentNode)
+      schoolBackup.parentNode.style.display=(tab==='sheet')?'flex':'none';
     // નિપુણ ટેબમાં આખી શાળાની સ્થિતિ પણ ફક્ત આચાર્યને દેખાય
     var schoolBox=document.querySelector('.nipun-school');
     if(schoolBox) schoolBox.style.display=ok?'':'none';
@@ -7727,6 +7747,132 @@ input[type="number"]{
   }
   addPromotionButton();
   setInterval(addPromotionButton,1000);
+})();
+</script>
+
+<script>
+// ===== ટેબ પ્રમાણે બટન ગોઠવણ : દરેક ટેબમાં ફક્ત એ ટેબના કામ =====
+(function(){
+  var TITLES={sheet:'📋 મુખ્ય પરિણામ પત્રક',entry:'✏️ માર્ક્સ એન્ટ્રી ફોર્મ',summary:'📊 ગ્રેડવાર સારાંશ',
+    hpc:'🌈 HPC કાર્ડ',nipun:'🎯 નિપુણ ગુજરાત',patrakb:'🌟 પત્રક-B : વ્યક્તિત્વ વિકાસ'};
+  var HINTS={sheet:'અહીં ફક્ત પરિણામ પત્રક, માર્કશીટ અને તારીજના કામ દેખાશે.',
+    entry:'અહીં ફક્ત માર્ક્સ ભરવાના કામ દેખાશે.',
+    summary:'અહીં ફક્ત સારાંશ અને એની પ્રિન્ટ દેખાશે.',
+    hpc:'અહીં ફક્ત HPC કાર્ડના કામ દેખાશે. કાર્ડની પ્રિન્ટ નીચે પણ છે.',
+    nipun:'અહીં ફક્ત નિપુણ ગુજરાતના કામ દેખાશે. અહેવાલ અને કાર્ડની પ્રિન્ટ નીચે છે.',
+    patrakb:'અહીં ફક્ત પત્રક-B ના કામ અને પ્રિન્ટ દેખાશે.'};
+  var ALL='sheet entry summary hpc nipun patrakb';
+  var LIST='sheet entry hpc nipun patrakb';
+  var bar=document.getElementById('mainToolbar')||document.querySelector('.toolbar');
+  if(!bar) return;
+
+  var titleBox=document.createElement('div'); titleBox.className='tool-title';
+  titleBox.innerHTML='<span><b id="toolTitleText"></b><small id="toolTitleHint"></small></span>';
+  var saveStatus=document.getElementById('saveStatus');
+  if(saveStatus) titleBox.appendChild(saveStatus);
+
+  function mkLabel(text,tabs){
+    var s=document.createElement('span'); s.className='tool-label';
+    s.textContent=text; s.dataset.tabs=tabs; return s;
+  }
+  var labelList=mkLabel('વિદ્યાર્થી યાદી',LIST);
+  var labelEntry=mkLabel('માર્ક્સ ભરો','sheet entry');
+  var labelPrint=mkLabel('પ્રિન્ટ / PDF','sheet summary hpc patrakb');
+  var labelFile=mkLabel('ફાઈલ / બેકઅપ',ALL);
+
+  function byOnclick(code){ return bar.querySelector('[onclick="'+code+'"]'); }
+  function byText(text){
+    return Array.prototype.slice.call(bar.children).filter(function(e){
+      return e.textContent.indexOf(text)>-1;
+    })[0]||null;
+  }
+  function tag(el,tabs){ if(el) el.dataset.tabs=tabs; return el; }
+
+  var currentTab=null;
+  function organize(){
+    var items=[
+      titleBox,
+      labelList,
+      tag(document.getElementById('ctsUploadBtn'),LIST),
+      tag(byOnclick('addStudent()'),LIST),
+      tag(byOnclick('sortNamesNow()'),LIST),
+      tag(byText('વિદ્યાર્થી ક્રમ બદલો'),LIST),
+      tag(bar.querySelector('.name-lang-box'),'sheet entry hpc patrakb'),
+      labelEntry,
+      tag(byOnclick("switchTab('entry')"),'sheet'),
+      tag(byText('ફોટો સ્કેન માર્ક્સ'),'entry'),
+      tag(byText('Google Sheet લિંકથી માર્ક્સ'),'entry'),
+      labelPrint,
+      tag(byOnclick('printSheet()'),'sheet'),
+      tag(byOnclick('printAllStudents()'),'sheet'),
+      tag(byOnclick('printTarij()'),'sheet'),
+      tag(byOnclick('printHpcAll()'),'hpc'),
+      tag(document.getElementById('patrakbPrintBtn'),'patrakb'),
+      tag(document.getElementById('summaryPrintBtn'),'summary'),
+      labelFile,
+      tag(byOnclick('exportPrintExcel()'),'sheet summary'),
+      tag(byOnclick('exportJSON()'),ALL),
+      tag(byText('JSON રીસ્ટોર'),ALL),
+      tag(byText('વાલીના મોબાઇલ નંબર'),'sheet'),
+      tag(document.getElementById('backupRestoreBtn'),ALL)
+    ].filter(Boolean);
+    var rest=Array.prototype.slice.call(bar.children).filter(function(e){
+      return items.indexOf(e)===-1;
+    });
+    rest.forEach(function(e){ if(!e.dataset.tabs) e.dataset.tabs=ALL; });
+    items.concat(rest).forEach(function(e){ bar.appendChild(e); });
+  }
+
+  function applyTabUI(tab,scroll){
+    if(!TITLES[tab]) tab='sheet';
+    var changed=(currentTab!==null&&currentTab!==tab);
+    currentTab=tab; window.__currentTab=tab; document.body.dataset.tab=tab;
+    var tt=document.getElementById('toolTitleText'), th=document.getElementById('toolTitleHint');
+    if(tt) tt.textContent=TITLES[tab];
+    if(th) th.textContent=HINTS[tab];
+    document.querySelectorAll('[data-tabs]').forEach(function(e){
+      e.classList.toggle('tab-hide',e.dataset.tabs.split(' ').indexOf(tab)===-1);
+    });
+    var panel=document.querySelector('.teacher-info-box');
+    if(panel) panel.classList.toggle('tab-hide',['sheet','entry','hpc'].indexOf(tab)===-1);
+    var st=document.getElementById('summaryTitle');
+    if(st&&tab==='summary')
+      st.textContent=(typeof isHpcClass==='function'&&isHpcClass())
+        ?'HPC : ક્ષેત્રવાર અને સત્રવાર સ્તરનો સારાંશ':'વિષયવાર ગ્રેડ વિશ્લેષણ (A થી E)';
+    if(scroll&&changed) bar.scrollIntoView({block:'start'});
+  }
+  window.applyTabUI=applyTabUI;
+
+  window.printSummaryTab=function(){
+    switchTab('summary');
+    if(typeof renderSummary==='function') renderSummary();
+    if(typeof setPageOrientation==='function') setPageOrientation(false);
+    setTimeout(function(){ window.print(); },200);
+  };
+  window.printPatrakBTab=function(){
+    if([3,4,5,6,7,8].indexOf(Number(currentStd))===-1){
+      alert('પત્રક-B ધોરણ 3 થી 8 માટે છે. ઉપરથી એમાંનું એક ધોરણ પસંદ કરો.');
+      return;
+    }
+    printPatrakBClass();
+  };
+
+  organize();
+  var active=document.querySelector('.tab.active');
+  applyTabUI(active?active.id.replace('tab-',''):'sheet',false);
+
+  // પાછળથી ઉમેરાતું બેકઅપ બટન પણ સાચી જગ્યાએ આવે
+  var obs=new MutationObserver(function(){
+    if(document.getElementById('backupRestoreBtn')&&
+       !document.getElementById('backupRestoreBtn').dataset.tabs){
+      obs.disconnect(); organize(); applyTabUI(currentTab,false); watch();
+    }
+  });
+  function watch(){ obs.observe(bar,{childList:true}); }
+  watch();
+
+  var prevSwitchTab=switchTab;
+  switchTab=function(t){ prevSwitchTab(t); applyTabUI(t,true); };
 })();
 </script>
 </body>
