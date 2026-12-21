@@ -298,9 +298,16 @@
     filter: brightness(0.97);
   }
   /* પરિણામ પત્રક : એક રો સફેદ, બીજી આછી રાખોડી (સ્ક્રીન + પ્રિન્ટ) */
-  #patrakTable tbody tr:nth-child(odd):not(.left-student)>td{background:#fff}
-  #patrakTable tbody tr:nth-child(even):not(.left-student)>td{background:#f1f5f9}
-  #patrakTable tbody tr.left-student>td{background:#fffbeb}
+  #patrakTable tbody tr:nth-child(odd):not(.left-student)>td{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #patrakTable tbody tr:nth-child(even):not(.left-student)>td{background:#dde5ee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #patrakTable tbody tr.left-student>td{background:#fffbeb!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #patrakTable tbody td input,#patrakTable tbody td select{background:transparent!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  /* પત્રક-B : સ્ક્રીન ટેબલ અને 40 વિધાનો */
+  table.patrakb-table tbody tr:nth-child(odd)>td{background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  table.patrakb-table tbody tr:nth-child(even)>td{background:#dde5ee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pb-stmt-row:nth-child(odd){background:#dde5ee}
+  /* પત્રક-B પ્રિન્ટ : વિદ્યાર્થીના બંને સત્રની રો એક જ રંગની */
+  .report table tr.pb-alt>td{background:#dde5ee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   table.patrak-table input {
     width: 100%;
     border: none;
@@ -398,7 +405,11 @@
     table.patrak-table th, table.patrak-table td {
       padding: 1px 1px !important;
       border: 0.8px solid #000 !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
     }
+    #patrakTable tbody tr:nth-child(even):not(.left-student)>td{background:#dde5ee!important}
+    #patrakTable tbody tr:nth-child(odd):not(.left-student)>td{background:#fff!important}
     .th-vert {
       height: 82px !important;
       font-size: 5.6pt !important;
@@ -770,7 +781,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 સત્ર-2 સુધારો + રો રંગ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 ફક્ત વર્ષ બદલાય ત્યારે ઓટો પ્રમોશન</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1241,7 +1252,7 @@ function renderTable() {
 
     tr.innerHTML = `
       <td class="num">${idx + 1}</td>
-      <td><input type="text" class="name-inp" value="${st.name || ''}" placeholder="વિદ્યાર્થીનું નામ" onchange="updField(${idx},'name',this.value)">${st.leftAfterSem1?'<div class="left-badge">🚪 શાળા છોડી ગયેલ (સત્ર-1 પછી)</div>':''}</td>
+      <td><input type="text" class="name-inp" value="${st.name || ''}" placeholder="વિદ્યાર્થીનું નામ" onchange="updField(${idx},'name',this.value)">${st.leftAfterSem1?'<div class="left-badge">🚪 શાળા છોડી ગયેલ (સત્ર-1 પછી)</div>':(st.leftSchoolAfterStd8?'<div class="left-badge">🚪 ધોરણ 8 પછી શાળા છોડી ગયેલ</div>':'')}</td>
       <td><input type="text" class="num" style="width:45px;" value="${st.grNo || ''}" placeholder="GR" onchange="updField(${idx},'grNo',this.value)"></td>
       <td><select onchange="updField(${idx},'gender',this.value)"><option value="" ${!st.gender?'selected':''}>-</option><option value="Male" ${st.gender==='Male'?'selected':''}>Male</option><option value="Female" ${st.gender==='Female'?'selected':''}>Female</option></select></td>
       <td><select onchange="updField(${idx},'socialCat',this.value)"><option value="" ${!st.socialCat?'selected':''}>-</option>${['SC','ST','OBC','General'].map(c=>`<option value="${c}" ${st.socialCat===c?'selected':''}>${c}</option>`).join('')}</select></td>
@@ -5260,7 +5271,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   .report.tarij .class-tarij-table{width:calc(100% - 24px);margin:8px 12px;table-layout:fixed}
   .report.tarij .class-tarij-table th{background:#dbeafe!important;color:#1e3a8a!important;border:1px solid #93c5fd!important}
   .report.tarij .class-tarij-table td{background:#fff!important;color:#1f2937!important;border:1px solid #bfdbfe!important}
-  .report.tarij .class-tarij-table tr:nth-child(even) td{background:#f8fbff!important}
+  .report.tarij .class-tarij-table tr:nth-child(even) td{background:#dde5ee!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .report.tarij .fancy-table.class-tarij-table tr.total-row td{background:#fef9c3!important;color:#713f12!important}
   .report.tarij .class-tarij-table th:last-child,.report.tarij .class-tarij-table td:last-child{border-right:1.5px solid #93c5fd!important}
   .tarij-table{width:calc(100% - 16px);margin:10px 8px;font-size:8.8pt}
@@ -5898,6 +5909,28 @@ window.FIREBASE_CONFIG = {
       throw e;
     });
   };
+  // બીજા શૈક્ષણિક વર્ષના વર્ગમાં સેવ : પ્રમોશન વખતે ધો.8 ના વિદ્યાર્થીને
+  // ગયા વર્ષના પત્રકમાં 'શાળા છોડી ગયેલ' નોંધવા માટે
+  window.cloudSaveYearClass=function(yr,key,snap){
+    if(window.__loggedInSchool&&window.__loggedInSchool!==currentCloudSchool)
+      return Promise.resolve(false);
+    if(snap&&snap.schoolId&&snap.schoolId!==currentCloudSchool)
+      return Promise.resolve(false);
+    var data=sanitizeKeys(cleanForDb(snap));
+    if(namedCount(data)===0) return Promise.resolve(false);
+    if(!fbConnected) return Promise.resolve(false);
+    lastUpdatedAt=Math.max(Date.now(),lastUpdatedAt+1);
+    data.updatedAt=lastUpdatedAt; data.deviceId=deviceId;
+    return classesRefFor(currentCloudSchool,yr).child(String(key)).transaction(function(current){
+      if(current){
+        var curFilled=filledMarks(current), newFilled=filledMarks(data);
+        var curNamed=namedCount(current), newNamed=namedCount(data);
+        if(curFilled-newFilled>=10&&newFilled<curFilled/2) return;
+        if(curNamed-newNamed>=5&&newNamed<curNamed/2) return;
+      }
+      return data;
+    }).then(function(res){ return !(res&&res.committed===false); });
+  };
   function reloadCurrentClass(){
     var ae=document.activeElement;
     var editing=ae&&['INPUT','SELECT','TEXTAREA'].indexOf(ae.tagName)>-1&&(Date.now()-lastInputAt<2000);
@@ -6240,7 +6273,7 @@ function renderPatrakB(){
  h+='<label><b>બધા વિદ્યાર્થીને બધા વિધાનમાં:</b> <input type="number" id="pbFillAll" min="0" max="'+per+'" style="width:60px;padding:7px"> ગુણ</label><button class="btn btn-dark" onclick="pbFillAllNow()">ભરી દો</button>';
  h+='<button class="btn btn-success" onclick="printPatrakBClass()">🖨️ આખા વર્ગનું પત્રક-B પ્રિન્ટ</button></div>';
  if(!list.length){el.innerHTML=h+'<p>આ વર્ગમાં વિદ્યાર્થી નથી.</p>';return;}
- h+='<table class="patrak-table"><thead><tr><th>હાજરી નં.</th><th>વિદ્યાર્થીનું નામ</th>'+set.areas.map(function(a){return '<th>'+pbEsc(a[0])+'<br>('+(a[2]-a[1])*per+')</th>';}).join('')+'<th>સત્ર-'+pbSem+' કુલ<br>(' +mx+')</th><th>સરેરાશ<br>(' +mx+')</th><th class="no-print"></th></tr></thead><tbody>';
+ h+='<table class="patrak-table patrakb-table"><thead><tr><th>હાજરી નં.</th><th>વિદ્યાર્થીનું નામ</th>'+set.areas.map(function(a){return '<th>'+pbEsc(a[0])+'<br>('+(a[2]-a[1])*per+')</th>';}).join('')+'<th>સત્ર-'+pbSem+' કુલ<br>(' +mx+')</th><th>સરેરાશ<br>(' +mx+')</th><th class="no-print"></th></tr></thead><tbody>';
  list.forEach(function(x){var st=x[0],i=x[1],d=pbData(st)['s'+pbSem]||{};
   h+='<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:600">'+pbEsc(st.name)+'</td>';
   set.areas.forEach(function(a){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;h+='<td>'+t+'</td>';});
@@ -6251,7 +6284,7 @@ function renderPatrakB(){
  else if(st&&st.name){var d2=pbData(st)['s'+pbSem];
   h+='<div id="pbDetail" style="margin-top:14px"><h3>'+pbEsc(st.name)+' — સત્ર-'+pbSem+' ના 40 વિધાનો (દરેક '+per+' ગુણ)</h3>';
   set.areas.forEach(function(a){h+='<h4 style="color:#1e3a8a;margin:10px 0 4px">'+pbEsc(a[0])+'</h4>';
-   for(var k=a[1];k<a[2];k++){h+='<div style="display:flex;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid #e2e8f0"><span style="flex:1">'+(k+1)+'. '+pbEsc(set.items[k])+'</span><input type="number" min="0" max="'+per+'" style="width:64px;padding:6px;text-align:center" value="'+(d2[k]==null?'':d2[k])+'" onchange="pbUpd('+pbIdx+','+k+',this.value)"></div>';}});
+   for(var k=a[1];k<a[2];k++){h+='<div class="pb-stmt-row" style="display:flex;gap:8px;align-items:center;padding:3px 4px;border-bottom:1px solid #e2e8f0"><span style="flex:1">'+(k+1)+'. '+pbEsc(set.items[k])+'</span><input type="number" min="0" max="'+per+'" style="width:64px;padding:6px;text-align:center" value="'+(d2[k]==null?'':d2[k])+'" onchange="pbUpd('+pbIdx+','+k+',this.value)"></div>';}});
   h+='<p><b>સત્ર-'+pbSem+' કુલ: '+pbTotal(st,pbSem).total+' / '+mx+'</b> &nbsp;•&nbsp; <b>બંને સત્રની સરેરાશ: '+(st.patrakB==null?'-':st.patrakB)+' / '+mx+'</b></p></div>';}
  el.innerHTML=h;
 }
@@ -6261,9 +6294,9 @@ function printPatrakBClass(){
  var set=pbSet(),per=pbPer(),mx=pbMax();
  var list=students.map(function(st,i){return[st,i];}).filter(function(x){return x[0].name&&x[0].name.trim()&&!x[0].leftAfterSem1;});
  if(!list.length){alert('આ વર્ગમાં વિદ્યાર્થી નથી.');return;}
- var rows=list.map(function(x){var st=x[0];
+ var rows=list.map(function(x,xi){var st=x[0];var alt=(xi%2===1)?' class="pb-alt"':'';
   function cells(sem){var d=pbData(st)['s'+sem]||{};return set.areas.map(function(a){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;return '<td>'+t+'</td>';}).join('');}
-  return '<tr><td rowspan="2">'+(x[1]+1)+'</td><td rowspan="2" style="text-align:left">'+pbEsc(printStudentName(st))+'</td><td>1</td>'+cells(1)+'<td><b>'+pbTotal(st,1).total+'</b></td><td rowspan="2"><b>'+(st.patrakB==null?'':st.patrakB)+'</b></td></tr><tr><td>2</td>'+cells(2)+'<td><b>'+pbTotal(st,2).total+'</b></td></tr>';}).join('');
+  return '<tr'+alt+'><td rowspan="2">'+(x[1]+1)+'</td><td rowspan="2" style="text-align:left">'+pbEsc(printStudentName(st))+'</td><td>1</td>'+cells(1)+'<td><b>'+pbTotal(st,1).total+'</b></td><td rowspan="2"><b>'+(st.patrakB==null?'':st.patrakB)+'</b></td></tr><tr'+alt+'><td>2</td>'+cells(2)+'<td><b>'+pbTotal(st,2).total+'</b></td></tr>';}).join('');
  var teacher=(typeof classTeacherName==='function'?classTeacherName():'')||'________________';
  var html='<div class="report tarij fancy"><div class="hpc-print-head"><div style="font-weight:700">જિલ્લા પંચાયત શિક્ષણ સમિતિ, '+pbEsc(valSafe('district')||'અમદાવાદ')+'</div><h2>🌟 પત્રક-B : વ્યક્તિત્વ વિકાસ</h2><div><b>'+pbEsc(valSafe('schoolName'))+'</b>, '+pbEsc(valSafe('talukaDist'))+'</div><div>ધોરણ : <b>'+classLabel(currentStd,currentSection)+'</b> &nbsp;•&nbsp; શૈક્ષણિક વર્ષ : <b>'+pbEsc(valSafe('acadYear'))+'</b></div></div>'
  +'<table><tr><th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>સત્ર</th>'+set.areas.map(function(a){return '<th>'+pbEsc(a[0])+'<br>('+(a[2]-a[1])*per+')</th>';}).join('')+'<th>કુલ ગુણ<br>(' +mx+')</th><th>સરેરાશ ગુણ<br>(' +mx+')</th></tr>'+rows+'</table>'
@@ -6323,7 +6356,7 @@ async function exportPrintExcel(){
    cell.alignment={horizontal:c===1&&!g.head?'left':'center',vertical:'middle',wrapText:true,textRotation:g.head&&g.txt.length>18?90:0};
    cell.border={top:thin,left:thin,bottom:thin,right:thin};
    if(g.head)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1E3A8A'}};
-   else if(r%2===0)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF1F5F9'}};
+   else if(r%2===0)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDDE5EE'}};
   });
   ws.getRow(off+r+1).height=r<3?42:16;
  });
@@ -6400,7 +6433,7 @@ var exportPrintExcel2=async function(){
     cell.alignment={horizontal:c===1&&!g.head?'left':'center',vertical:'middle',wrapText:true};
     cell.border={top:thin,left:thin,bottom:thin,right:thin};
     if(g.head)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1E3A8A'}};
-    else if(r%2===0)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF1F5F9'}};
+    else if(r%2===0)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDDE5EE'}};
    });
    ws.getRow(off+r+1).height=r<3?46:16;
   });
@@ -7212,8 +7245,6 @@ input[type="number"]{
       else if(oc.indexOf('printSchoolTarij')>-1)
         el.style.display=(tab==='sheet')?'':'none';
     });
-    var promo=document.getElementById('promotionBtn');
-    if(promo&&promo.parentNode) promo.parentNode.style.display=(tab==='sheet')?'flex':'none';
     var schoolBackup=document.getElementById('schoolBackupBtn');
     if(schoolBackup&&schoolBackup.parentNode)
       schoolBackup.parentNode.style.display=(tab==='sheet')?'flex':'none';
@@ -7520,8 +7551,11 @@ input[type="number"]{
   function namedList(snap){
     return ((snap&&snap.students)||[]).filter(function(st){return st&&String(st.name||'').trim();});
   }
-  function activeList(snap){
+  function cohortList(snap){
     return namedList(snap).filter(function(st){return !st.leftAfterSem1;});
+  }
+  function activeList(snap){
+    return cohortList(snap).filter(function(st){return !st.leftSchoolAfterStd8;});
   }
   function cleanStudent(st,targetStd,sec){
     var out={};
@@ -7584,10 +7618,27 @@ input[type="number"]{
     }).catch(function(){ return local; });
   }
 
-  function buildPlan(sourceClasses,sourceYear,targetYear,onlyKey){
-    var items=[],alreadyPromoted=[],sourceTotal=0,std8Left=0;
+  function buildPlan(sourceClasses,sourceYear,targetYear,onlyKey,allowAlready){
+    var items=[],alreadyPromoted=[],sourceTotal=0,std8Left=0,std8Items=[],std8MarkCount=0;
     SECS.forEach(function(sec){
-      std8Left+=activeList(sourceClasses['8-'+sec]).length;
+      var key8='8-'+sec, snap8=sourceClasses[key8];
+      std8Left+=cohortList(snap8).length;
+      if(onlyKey&&onlyKey!==key8) return;
+      var unmarked=activeList(snap8);
+      if(snap8&&unmarked.length){
+        var markedSnap=JSON.parse(JSON.stringify(snap8));
+        markedSnap.acadYear=sourceYear; markedSnap.schoolId=schoolId();
+        markedSnap.meta=markedSnap.meta||{};
+        markedSnap.meta.std8LeftMarkedFor=targetYear;
+        (markedSnap.students||[]).forEach(function(st){
+          if(st&&String(st.name||'').trim()&&!st.leftAfterSem1&&!st.leftSchoolAfterStd8){
+            st.leftSchoolAfterStd8=true;
+            st.leftSchoolYear=targetYear;
+          }
+        });
+        std8Items.push({key:key8,snap:markedSnap,count:unmarked.length});
+        std8MarkCount+=unmarked.length;
+      }
     });
     [1,2,3,4,5,6,7,8].forEach(function(std){
       SECS.forEach(function(sec){
@@ -7601,7 +7652,8 @@ input[type="number"]{
         var existing=localSnapFor(targetYear,targetKey);
         var existingNamed=namedList(existing);
         var marker=sourceYear+':'+sourceKey;
-        if(existing&&existing.meta&&existing.meta.promotedFrom===marker){
+        var wasPromoted=!!(existing&&existing.meta&&existing.meta.promotedFrom===marker);
+        if(wasPromoted&&!allowAlready){
           alreadyPromoted.push(targetKey); return;
         }
         var seen={};
@@ -7609,12 +7661,13 @@ input[type="number"]{
         var add=[],already=0;
         sourceStudents.forEach(function(st){
           var clean=cleanStudent(st,std,sec);
+          clean.promotedFrom=sourceKey; clean.promotedYear=targetYear;
           var ids=idsOf(clean);
           if(ids.some(function(id){return seen[id];})){ already++; return; }
           ids.forEach(function(id){seen[id]=1;});
           add.push(clean);
         });
-        if(!add.length&&!existingNamed.length) return;
+        if(!add.length&&(wasPromoted||!existingNamed.length)){ if(wasPromoted) alreadyPromoted.push(targetKey); return; }
         // નવા વર્ગનો સ્નેપશોટ બનાવો
         var sourceMeta=(sourceSnap&&sourceSnap.meta)||{};
         var meta={};
@@ -7649,52 +7702,28 @@ input[type="number"]{
           addCount:add.length,alreadyCount:already,existingCount:existingNamed.length,snap:snap});
       });
     });
-    return {items:items,alreadyPromoted:alreadyPromoted,sourceTotal:sourceTotal,std8Left:std8Left};
+    return {items:items,alreadyPromoted:alreadyPromoted,sourceTotal:sourceTotal,std8Left:std8Left,std8Items:std8Items,std8MarkCount:std8MarkCount};
   }
 
   var running=false;
-  function promote(manual,onlyKey){
+  function promote(onlyKey){
     if(running) return Promise.resolve(false);
     var targetYear=selectedAcadYear(), sourceYear=prevYear(targetYear);
-    if(manual&&!isPrincipal()){ alert('આખી શાળાનું પ્રમોશન ફક્ત આચાર્ય લોગીનથી થઈ શકે.'); return Promise.resolve(false); }
-    if(acadYearStart(targetYear)<=2026){
-      if(manual) alert('2025-26 નો ડેટા આ એપમાં નથી, એટલે '+targetYear+' માં પ્રમોશન થઈ શકે નહીં.\nનવું વર્ષ પસંદ કરીને પ્રમોશન કરો.');
-      return Promise.resolve(false);
-    }
+    // સુરક્ષા : પસંદ કરેલું વર્ષ ખરેખર ચાલુ શૈક્ષણિક વર્ષ હોય ત્યારે જ.
+    // આગળનું વર્ષ ભૂલથી કે જોવા માટે પસંદ થાય તો પ્રમોશન નહીં થાય.
+    if(targetYear!==currentAcadYear()) return Promise.resolve(false);
+    if(acadYearStart(targetYear)<=2026) return Promise.resolve(false);
     if(window.__entryLocked||(window.__allClassesReady&&!__allClassesReady())){
-      if(manual) alert('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.');
       return Promise.resolve(false);
     }
     running=true;
     saveClass(); // ખુલ્લા વર્ગના છેલ્લા ફેરફાર સેવ કરી લો
     return loadSourceClasses(sourceYear).then(function(sourceClasses){
-      var plan=buildPlan(sourceClasses,sourceYear,targetYear,onlyKey);
+      var plan=buildPlan(sourceClasses,sourceYear,targetYear,onlyKey,false);
       var addTotal=plan.items.reduce(function(n,x){return n+x.addCount;},0);
-      if(!plan.items.length){
+      if(!plan.items.length&&!plan.std8Items.length){
         running=false;
-        if(manual){
-          alert(plan.alreadyPromoted.length
-            ? targetYear+' માં પ્રમોશન થઈ ગયેલું છે, ફરી કરવાની જરૂર નથી.'
-            : sourceYear+' નો ડેટા મળ્યો નથી, એટલે પ્રમોશન થઈ શકે નહીં.');
-        }
         return false;
-      }
-      if(manual){
-        var lines=plan.items.map(function(x){
-          return labelOf(x.sourceKey)+' → '+labelOf(x.targetKey)+' : '+x.addCount+' વિદ્યાર્થી'+
-            (x.alreadyCount?' ('+x.alreadyCount+' પહેલેથી છે)':'')+
-            (x.existingCount?' (વર્ગમાં હાલ '+x.existingCount+' છે)':'');
-        }).join('\n');
-        var warn='';
-        if(targetYear>currentAcadYear())
-          warn='\n\n⚠️ આ આગામી વર્ષ છે. વહેલું પ્રમોશન કરશો તો પછી '+sourceYear+' માં થતા ફેરફારો '+targetYear+' માં આપોઆપ નહીં આવે.';
-        if(targetYear<currentAcadYear())
-          warn='\n\n⚠️ આ ભૂતકાળનું વર્ષ છે.';
-        if(!confirm('વિદ્યાર્થીઓને ઉપરના ધોરણમાં લઈ જવા છે?\n\n'+sourceYear+' → '+targetYear+'\n'+lines+
-          '\n\nકુલ '+addTotal+' વિદ્યાર્થી ઉપર જશે. માર્ક્સ અને હાજરી સાથે નહીં જાય, બાકીની માહિતી સાથે જશે.'+
-          '\nબાલવાટિકા ખાલી રહેશે. ધોરણ 8 ના '+plan.std8Left+' વિદ્યાર્થી શાળા છોડી ગયા ગણાશે; એમનું '+sourceYear+' નું પરિણામ પત્રક અને માર્કશીટ એ વર્ષમાં સલામત રહેશે.'+warn)){
-          running=false; return false;
-        }
       }
       var done=0,failed=[];
       var chain=Promise.resolve();
@@ -7707,64 +7736,61 @@ input[type="number"]{
           }).catch(function(){ failed.push(labelOf(item.targetKey)); });
         });
       });
+      plan.std8Items.forEach(function(item){
+        chain=chain.then(function(){
+          localStorage.setItem(classKeyFor(sourceYear,item.key),JSON.stringify(item.snap));
+          if(window.cloudSaveYearClass){
+            return cloudSaveYearClass(sourceYear,item.key,item.snap).then(function(ok){
+              if(ok===false) failed.push(labelOf(item.key)+' ('+sourceYear+' નોંધ)');
+            }).catch(function(){ failed.push(labelOf(item.key)+' ('+sourceYear+' નોંધ)'); });
+          }
+        });
+      });
       return chain.then(function(){
         running=false;
         // ખુલ્લો વર્ગ ફરી લોડ કરો જેથી નવા વિદ્યાર્થીઓ દેખાય
         var realSave=saveClass; saveClass=function(){};
         try{ switchClass(curKey()); }finally{ saveClass=realSave; }
-        if(manual||addTotal>0){
-          alert((manual?'પ્રમોશન પૂરું થયું.':'🎓 નવું શૈક્ષણિક વર્ષ '+targetYear+' શરૂ થયું છે.')+
+        if(addTotal>0||plan.std8MarkCount>0){
+          alert('🎓 નવું શૈક્ષણિક વર્ષ '+targetYear+' શરૂ થયું છે.'+
             '\n\n'+addTotal+' વિદ્યાર્થી ઉપરના ધોરણમાં આવી ગયા છે.'+
             (onlyKey?'':'\nબાલવાટિકા ખાલી છે, નવા બાળકો ઉમેરો.'+
-              '\nધોરણ 8 ના '+plan.std8Left+' વિદ્યાર્થી શાળા છોડી ગયા ગણાશે; એમનું '+sourceYear+' નું પરિણામ પત્રક અને માર્કશીટ એ વર્ષમાં સલામત છે.')+
+              '\nધોરણ 8 ના '+plan.std8Left+' વિદ્યાર્થીના નામ આગળ '+sourceYear+' ના પત્રકમાં ‘ધોરણ 8 પછી શાળા છોડી ગયેલ’ નોંધ થઈ ગઈ છે; એમનું પરિણામ પત્રક અને માર્કશીટ એ વર્ષમાં સલામત છે.')+
             (failed.length?'\n\n⚠️ આ વર્ગો Firebase માં ગયા નથી: '+failed.join(', ')+'\nઈન્ટરનેટ તપાસો.':''));
         }
         return true;
       });
     }).catch(function(e){
       running=false;
-      if(manual) alert('પ્રમોશનમાં ભૂલ આવી: '+(e&&e.message||e));
+      alert('પ્રમોશનમાં ભૂલ આવી: '+(e&&e.message||e));
       return false;
     });
   }
-  window.promoteStudentsManual=function(){ promote(true,null); };
-
-  // ---- આપોઆપ પ્રમોશન : ફક્ત ચાલુ શૈક્ષણિક વર્ષમાં ----
+  // ---- આપોઆપ પ્રમોશન : ફક્ત ખરેખર શૈક્ષણિક વર્ષ બદલાય ત્યારે ----
+  // ઉપરથી આગળનું વર્ષ પસંદ કરવાથી પ્રમોશન નહીં થાય; એ પસંદગી ફક્ત જોવા માટે છે.
+  // જૂનમાં તારીખ પ્રમાણે ચાલુ શૈક્ષણિક વર્ષ બદલાય અને એ જ વર્ષ ખુલ્લું હોય ત્યારે જ થશે.
   var autoTried={};
   setInterval(function(){
     if(running||!role()) return;
     if(window.__entryLocked) return;
     if(window.__allClassesReady&&!__allClassesReady()) return;
     var targetYear=selectedAcadYear();
-    if(targetYear!==currentAcadYear()) return; // જાતે પસંદ કરેલા બીજા વર્ષમાં આપોઆપ નહીં
+    if(targetYear!==currentAcadYear()) return;
     if(acadYearStart(targetYear)<=2026) return;
     if(isPrincipal()){
       var key=schoolId()+'|'+targetYear+'|all';
       if(autoTried[key]) return;
       autoTried[key]=1;
-      promote(false,null);
+      promote(null);
     }else if(role()==='teacher'){
       if(Number(currentStd)===103) return; // બાલવાટિકા ખાલી જ રહે
       var k=schoolId()+'|'+targetYear+'|'+curKey();
       if(autoTried[k]) return;
       autoTried[k]=1;
-      promote(false,curKey());
+      promote(curKey());
     }
   },3000);
 
-  // ---- આચાર્ય પેનલમાં બટન ----
-  function addPromotionButton(){
-    var panel=document.getElementById('principalReports');
-    if(!panel||document.getElementById('promotionBtn')) return;
-    var div=document.createElement('div');
-    div.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #86efac';
-    div.innerHTML='<b style="color:#14532d">🎓 નવું વર્ષ :</b>'+
-      '<button type="button" class="btn btn-success" id="promotionBtn" onclick="promoteStudentsManual()">⬆️ વિદ્યાર્થીઓને ઉપરના ધોરણમાં લઈ જાઓ</button>'+
-      '<span style="font-size:.85rem;font-weight:700;color:#475569">પસંદ કરેલા વર્ષમાં ગયા વર્ષના વિદ્યાર્થીઓ આવશે. ચાલુ વર્ષ શરૂ થતાં આ આપોઆપ થશે.</span>';
-    panel.appendChild(div);
-  }
-  addPromotionButton();
-  setInterval(addPromotionButton,1000);
 })();
 </script>
 
