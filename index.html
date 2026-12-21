@@ -505,7 +505,10 @@ details.hpc-student summary{cursor:pointer;padding:11px 14px;font-weight:800;bac
 .hpc-info input{width:100%;padding:7px;border:1px solid #cbd5e1;border-radius:8px}
 .hpc-domain{border-left:6px solid #ccc;border-radius:8px;background:#f8fafc;padding:9px 11px;margin-bottom:10px}
 .hpc-domain h4{margin:0 0 8px;font-size:1rem}
-.hpc-item{display:grid;grid-template-columns:1fr 165px;gap:10px;align-items:center;padding:5px 0;border-top:1px dashed #e2e8f0}
+.hpc-item{display:grid;grid-template-columns:1fr 155px 155px;gap:10px;align-items:center;padding:5px 0;border-top:1px dashed #e2e8f0}
+.hpc-sem-label{display:block;font-size:.72rem;font-weight:800;color:#475569;margin-bottom:2px}
+.hpc-domain-tools{float:right;display:flex;gap:6px;flex-wrap:wrap}
+.hpc-domain-tools select{font-size:.78rem;padding:4px;border-radius:7px;font-family:inherit;font-weight:700}
 .hpc-item select{padding:7px;border-radius:8px;border:1.5px solid #94a3b8;font-weight:700;width:100%}
 .hpc-notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
 .hpc-notes label{font-size:.82rem;font-weight:800;color:#334155;display:block;margin-bottom:4px}
@@ -523,7 +526,7 @@ details.hpc-student summary{cursor:pointer;padding:11px 14px;font-weight:800;bac
 .hpc-legend{display:flex;justify-content:center;gap:16px;font-weight:800;margin:7px 0 2px;font-size:10pt}
 .hpc-print-notes{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px;font-size:9.5pt}
 .hpc-print-notes div{border:1px dashed #94a3b8;border-radius:8px;padding:5px 8px;min-height:34px}
-@media(max-width:640px){.hpc-item{grid-template-columns:1fr}.hpc-print-notes{grid-template-columns:1fr}}
+@media(max-width:640px){.hpc-item{grid-template-columns:1fr 1fr}.hpc-item>div:first-child{grid-column:1/-1}.hpc-print-notes{grid-template-columns:1fr}}
 /* HPC કાર્ડ આખું એક A4 પેજમાં આવે એ માટે થોડું સંકોચેલું (બાળકનું નામ એટલું જ મોટું) */
 .report.hpc-card:not(.nipun-report){padding:9px 12px!important;page-break-inside:avoid;break-inside:avoid}
 .report.hpc-card:not(.nipun-report):last-child{page-break-after:auto;break-after:auto}
@@ -545,6 +548,10 @@ details.hpc-student summary{cursor:pointer;padding:11px 14px;font-weight:800;bac
 .hpc-card:not(.nipun-report) .hpc-print-notes{gap:6px 12px;margin-top:7px;font-size:9pt;line-height:1.3}
 .hpc-card:not(.nipun-report) .hpc-print-notes div{padding:5px 8px;min-height:32px}
 .hpc-card:not(.nipun-report) .sign-row{padding:30px 16px 12px}
+.hpc-card:not(.nipun-report) table{table-layout:fixed}
+.hpc-card:not(.nipun-report) th.hpc-sem1{background:#fef3c7}
+.hpc-card:not(.nipun-report) th.hpc-sem2{background:#dcfce7}
+.hpc-card:not(.nipun-report) .hpc-sem2-start{border-left:2.5px solid #64748b!important}
 
 /* ===== નિપુણ ગુજરાત (બાલવાટિકા થી ધો.5) ===== */
 .nipun-banner{background:linear-gradient(135deg,#fff7ed,#ecfdf5);border:1.5px solid #f59e0b;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-weight:600;line-height:1.65}
@@ -745,7 +752,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 HPC કાર્ડ એક પેજમાં</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 HPC કાર્ડ બે સત્રની કૉલમ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -864,9 +871,9 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 
 <!-- TAB 3: HPC -->
 <div class="card hidden" id="view-hpc">
-  <div class="hpc-banner">🌈 <b>Holistic Progress Card (HPC-FS)</b> — બાલવાટિકા અને ધોરણ ૧-૨ માટે ગુણ, ટકા, ગ્રેડ કે ક્રમ નથી. દરેક વિધાન સામે બાળકનું સ્તર પસંદ કરો: <b>~ પ્રારંભિક (ઝરણું)</b> • <b>Δ વિકાસશીલ (પર્વત)</b> • <b>☆ પ્રવીણ (આકાશ)</b>. નામો મુખ્ય પત્રકમાંથી જ આવશે અને બધું આપોઆપ સેવ થશે.</div>
+  <div class="hpc-banner">🌈 <b>Holistic Progress Card (HPC-FS)</b> — બાલવાટિકા અને ધોરણ ૧-૨ માટે ગુણ, ટકા, ગ્રેડ કે ક્રમ નથી. દરેક વિધાન સામે <b>પ્રથમ સત્ર</b> અને <b>દ્વિતીય સત્ર</b> બંનેનું સ્તર પસંદ કરો: <b>~ પ્રારંભિક (ઝરણું)</b> • <b>Δ વિકાસશીલ (પર્વત)</b> • <b>☆ પ્રવીણ (આકાશ)</b>. નામો મુખ્ય પત્રકમાંથી જ આવશે અને બધું આપોઆપ સેવ થશે.</div>
   <div class="hpc-tools no-print">
-    <label><b>સત્ર:</b> <select id="hpcTerm" onchange="saveClass()"><option>પ્રથમ સત્ર</option><option>દ્વિતીય સત્ર</option><option selected>વાર્ષિક</option></select></label>
+    <input type="hidden" id="hpcTerm" value="વાર્ષિક">
     <button class="btn btn-dark" onclick="addStudent();renderHpc()">+ નવો વિદ્યાર્થી ઉમેરો</button>
     <button class="btn btn-success" onclick="printHpcAll()">🖨️ બધાના HPC કાર્ડ પ્રિન્ટ</button>
     <span id="hpcClassInfo" style="font-weight:800;color:#075985"></span>
@@ -2654,20 +2661,41 @@ let hpcOpen=new Set([0]);
 function isHpcClass(){ return [103,1,2].includes(Number(currentStd)); }
 function hpcEsc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function hpcItemText(it){ if(typeof it==='string') return it; return (Number(currentStd)===103&&it.b)?it.b:it.t; }
-function hpcOf(st){ if(!st.hpc||typeof st.hpc!=='object') st.hpc={}; if(!st.hpc.levels) st.hpc.levels={}; return st.hpc; }
-function hpcFilled(st){ const lv=hpcOf(st).levels; return HPC_DOMAINS.reduce((n,d)=>n+d.items.filter((_,i)=>lv[d.key+'_'+i]).length,0); }
+function hpcOf(st){
+  if(!st.hpc||typeof st.hpc!=='object') st.hpc={};
+  const h=st.hpc;
+  if(!h.levels1&&!h.levels2){
+    // જૂનું એક સત્રનું ભરેલું: દ્વિતીય સત્ર પસંદ હતું તો દ્વિતીયમાં, નહીંતર પ્રથમ સત્રમાં
+    const legacy=(h.levels&&typeof h.levels==='object')?h.levels:{};
+    if(valSafe('hpcTerm')==='દ્વિતીય સત્ર'){ h.levels1={}; h.levels2=Object.assign({},legacy); }
+    else { h.levels1=Object.assign({},legacy); h.levels2={}; }
+  }
+  if(!h.levels1||typeof h.levels1!=='object') h.levels1={};
+  if(!h.levels2||typeof h.levels2!=='object') h.levels2={};
+  h.levels=h.levels1;
+  return h;
+}
+function hpcFilled(st,sem){
+  const h=hpcOf(st);
+  const count=lv=>HPC_DOMAINS.reduce((n,d)=>n+d.items.filter((_,i)=>lv[d.key+'_'+i]).length,0);
+  return sem?count(h['levels'+sem]):count(h.levels1)+count(h.levels2);
+}
+function hpcCountText(st){ return 'સત્ર 1: '+hpcFilled(st,1)+' / '+hpcTotal()+' • સત્ર 2: '+hpcFilled(st,2)+' / '+hpcTotal()+' ભરાયું'; }
 function hpcTotal(){ return HPC_DOMAINS.reduce((n,d)=>n+d.items.length,0); }
 function hpcToggle(idx,open){ if(open)hpcOpen.add(idx); else hpcOpen.delete(idx); }
-function updHpcLevel(idx,key,val){
-  hpcOf(students[idx]).levels[key]=val; saveClass();
+function updHpcLevel(idx,sem,key,val){
+  const h=hpcOf(students[idx]);
+  h['levels'+sem][key]=val; h.levels=h.levels1; saveClass();
   const e=document.getElementById('hpcCount'+idx);
-  if(e) e.textContent=hpcFilled(students[idx])+' / '+hpcTotal()+' ભરાયું';
+  if(e) e.textContent=hpcCountText(students[idx]);
 }
 function updHpcNote(idx,field,val){ hpcOf(students[idx])[field]=val; saveClass(); }
-function setDomainLevel(idx,domKey,val){
+function setDomainLevel(idx,domKey,sem,val){
   if(!val) return;
   const d=HPC_DOMAINS.find(x=>x.key===domKey); if(!d) return;
-  d.items.forEach((_,i)=>{ hpcOf(students[idx]).levels[domKey+'_'+i]=val; });
+  const h=hpcOf(students[idx]);
+  d.items.forEach((_,i)=>{ h['levels'+sem][domKey+'_'+i]=val; });
+  h.levels=h.levels1;
   saveClass(); renderHpc();
 }
 function renderHpc(){
@@ -2686,19 +2714,24 @@ function renderHpc(){
     const h=hpcOf(st);
     const domains=HPC_DOMAINS.map(d=>
       '<div class="hpc-domain" style="border-left-color:'+d.color+'"><h4>'+d.icon+' '+d.title+
-      ' <select style="float:right;font-size:.78rem;padding:4px;border-radius:7px" onchange="setDomainLevel('+idx+',\''+d.key+'\',this.value)">'+
-      '<option value="">આખા ક્ષેત્રમાં એક સ્તર…</option>'+HPC_LEVELS.map(l=>'<option value="'+l.key+'">'+l.label+'</option>').join('')+'</select></h4>'+
+      '<span class="hpc-domain-tools">'+[1,2].map(sem=>
+        '<select onchange="setDomainLevel('+idx+',\''+d.key+'\','+sem+',this.value)">'+
+        '<option value="">સત્ર '+sem+' આખું ક્ષેત્ર…</option>'+HPC_LEVELS.map(l=>'<option value="'+l.key+'">'+l.label+'</option>').join('')+'</select>').join('')+'</span></h4>'+
       d.items.map((it,i)=>{
-        const key=d.key+'_'+i, cur=h.levels[key]||'';
+        const key=d.key+'_'+i;
         return '<div class="hpc-item"><div>'+hpcEsc(hpcItemText(it))+'</div>'+
-        '<select onchange="updHpcLevel('+idx+',\''+key+'\',this.value)"><option value="">— સ્તર પસંદ કરો —</option>'+
-        HPC_LEVELS.map(l=>'<option value="'+l.key+'"'+(cur===l.key?' selected':'')+'>'+l.label+'</option>').join('')+'</select></div>';
+        [1,2].map(sem=>{
+          const cur=h['levels'+sem][key]||'';
+          return '<label><span class="hpc-sem-label">'+(sem===1?'પ્રથમ સત્ર':'દ્વિતીય સત્ર')+'</span>'+
+          '<select onchange="updHpcLevel('+idx+','+sem+',\''+key+'\',this.value)"><option value="">— સ્તર પસંદ કરો —</option>'+
+          HPC_LEVELS.map(l=>'<option value="'+l.key+'"'+(cur===l.key?' selected':'')+'>'+l.label+'</option>').join('')+'</select></label>';
+        }).join('')+'</div>';
       }).join('')+'</div>').join('');
     const notes=HPC_NOTES.map(n=>
       '<div><label>'+n[1]+'</label><textarea onchange="updHpcNote('+idx+',\''+n[0]+'\',this.value)" placeholder="અહીં લખો…">'+hpcEsc(h[n[0]]||'')+'</textarea></div>').join('');
     return '<details class="hpc-student" '+(hpcOpen.has(idx)?'open':'')+' ontoggle="hpcToggle('+idx+',this.open)">'+
     '<summary><span>'+(idx+1)+'. '+hpcEsc(st.name||'(નામ ભરો)')+'</span>'+
-    '<span class="hpc-count" id="hpcCount'+idx+'">'+hpcFilled(st)+' / '+hpcTotal()+' ભરાયું</span>'+
+    '<span class="hpc-count" id="hpcCount'+idx+'">'+hpcCountText(st)+'</span>'+
     '<button class="btn btn-sm btn-success" onclick="event.preventDefault();printHpcStudent('+idx+')">🖨️ આનું કાર્ડ</button></summary>'+
     '<div class="hpc-body"><div class="hpc-info">'+
     '<div><label>વિદ્યાર્થીનું નામ</label><input value="'+hpcEsc(st.name||'')+'" onchange="updField('+idx+',\'name\',this.value)"></div>'+
@@ -2714,10 +2747,13 @@ function hpcCardHTML(st,idx){
   let rows='';
   HPC_DOMAINS.forEach(d=>{
     d.items.forEach((it,i)=>{
-      const cur=h.levels[d.key+'_'+i]||'';
+      const key=d.key+'_'+i;
       rows+='<tr>'+(i===0?'<td class="hpc-dom" rowspan="'+d.items.length+'" style="background:'+d.color+'22">'+d.icon+' '+d.title+'</td>':'')+
       '<td class="hpc-stmt">'+hpcEsc(hpcItemText(it))+'</td>'+
-      HPC_LEVELS.map((l,li)=>'<td class="hpc-lvl'+(cur===l.key?' on'+(li+1):'')+'" title="'+l.label+'">'+(cur===l.key?l.symbol:'')+'</td>').join('')+'</tr>';
+      [1,2].map(sem=>{
+        const cur=h['levels'+sem][key]||'';
+        return HPC_LEVELS.map((l,li)=>'<td class="hpc-lvl'+(sem===2&&li===0?' hpc-sem2-start':'')+(cur===l.key?' on'+(li+1):'')+'" title="'+(sem===1?'પ્રથમ સત્ર':'દ્વિતીય સત્ર')+': '+l.label+'">'+(cur===l.key?l.symbol:'')+'</td>').join('');
+      }).join('')+'</tr>';
     });
   });
   const notes=HPC_NOTES.map(n=>'<div><b>'+n[1]+':</b> '+hpcEsc(h[n[0]]||'')+'</div>').join('');
@@ -2725,7 +2761,7 @@ function hpcCardHTML(st,idx){
   '<div class="hpc-print-head"><div style="font-weight:700">જિલ્લા પંચાયત શિક્ષણ સમિતિ, '+hpcEsc(valSafe('district')||'અમદાવાદ')+'</div>'+
   '<h2>🌈 સર્વગ્રાહી પ્રગતિ કાર્ડ (HPC)</h2>'+
   '<div><b>'+hpcEsc(valSafe('schoolName'))+'</b>, '+hpcEsc(valSafe('talukaDist'))+'</div>'+
-  '<div>શૈક્ષણિક વર્ષ: <b>'+hpcEsc(valSafe('acadYear'))+'</b> &nbsp;•&nbsp; '+hpcEsc(valSafe('hpcTerm')||'વાર્ષિક')+'</div></div>'+
+  '<div>શૈક્ષણિક વર્ષ: <b>'+hpcEsc(valSafe('acadYear'))+'</b> &nbsp;•&nbsp; પ્રથમ સત્ર અને દ્વિતીય સત્ર</div></div>'+
   '<div class="info-grid">'+
   '<div class="info-wide"><span>બાળકનું નામ</span><b>'+hpcEsc(printStudentName(st)||'-')+'</b></div>'+
   '<div><span>ધોરણ</span><b>'+classLabel(currentStd,currentSection)+'</b></div>'+
@@ -2734,7 +2770,10 @@ function hpcCardHTML(st,idx){
   '<div><span>જન્મ તારીખ</span><b>'+hpcEsc(st.dob||'-')+'</b></div>'+
   '<div><span>હાજરી</span><b>'+(c.presentDays===''||c.presentDays===undefined?'-':c.presentDays)+' / '+workDays+' દિવસ</b></div>'+
   '</div>'+
-  '<table><tr><th>વિકાસ ક્ષેત્ર</th><th>અવલોકન વિધાન</th><th><span class="hpc-sym">~</span> પ્રારંભિક<br>(ઝરણું)</th><th><span class="hpc-sym">Δ</span> વિકાસશીલ<br>(પર્વત)</th><th><span class="hpc-sym">☆</span> પ્રવીણ<br>(આકાશ)</th></tr>'+rows+'</table>'+
+  '<div class="hpc-legend"><span>~ પ્રારંભિક (ઝરણું)</span><span>Δ વિકાસશીલ (પર્વત)</span><span>☆ પ્રવીણ (આકાશ)</span></div>'+
+  '<table><colgroup><col style="width:18%"><col style="width:49%"><col style="width:5.5%"><col style="width:5.5%"><col style="width:5.5%"><col style="width:5.5%"><col style="width:5.5%"><col style="width:5.5%"></colgroup>'+
+  '<tr><th rowspan="2">વિકાસ ક્ષેત્ર</th><th rowspan="2">અવલોકન વિધાન</th><th colspan="3" class="hpc-sem1">પ્રથમ સત્ર</th><th colspan="3" class="hpc-sem2 hpc-sem2-start">દ્વિતીય સત્ર</th></tr>'+
+  '<tr>'+[1,2].map(sem=>HPC_LEVELS.map((l,li)=>'<th style="font-size:7.5pt"'+(sem===2&&li===0?' class="hpc-sem2-start"':'')+'><span class="hpc-sym">'+l.symbol+'</span><br>'+l.symbolName+'</th>').join('')).join('')+'</tr>'+rows+'</table>'+
   '<div class="hpc-print-notes">'+notes+'</div>'+
   '<div class="sign-row"><div class="sign-box">વાલીની સહી</div><div class="sign-box">વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div>'+
   '<div style="text-align:center;font-size:8.5pt;color:#475569">તારીખ: '+hpcEsc(valSafe('resultDate'))+' &nbsp;•&nbsp; આ કાર્ડમાં ગુણ, ટકા કે ક્રમ આપવામાં આવતા નથી.</div></div>';
@@ -2785,11 +2824,13 @@ renderSummary=function(){
   const named=students.filter(s=>s.name&&s.name.trim());
   const tot={beginner:0,developing:0,proficient:0,blank:0};
   document.getElementById('summaryTbody').innerHTML=HPC_DOMAINS.map(d=>{
-    const cnt={beginner:0,developing:0,proficient:0,blank:0};
-    named.forEach(st=>{ const lv=hpcOf(st).levels;
-      d.items.forEach((_,i)=>{ const v=lv[d.key+'_'+i]; if(cnt[v]!==undefined)cnt[v]++; else cnt.blank++; }); });
-    Object.keys(tot).forEach(k=>tot[k]+=cnt[k]);
-    return '<tr><td style="text-align:left"><b>'+d.icon+' '+d.title+'</b></td><td>'+cnt.beginner+'</td><td>'+cnt.developing+'</td><td>'+cnt.proficient+'</td><td>'+cnt.blank+'</td><td>'+(named.length*d.items.length)+'</td></tr>';
+    return [1,2].map(sem=>{
+      const cnt={beginner:0,developing:0,proficient:0,blank:0};
+      named.forEach(st=>{ const lv=hpcOf(st)['levels'+sem];
+        d.items.forEach((_,i)=>{ const v=lv[d.key+'_'+i]; if(cnt[v]!==undefined)cnt[v]++; else cnt.blank++; }); });
+      Object.keys(tot).forEach(k=>tot[k]+=cnt[k]);
+      return '<tr><td style="text-align:left"><b>'+d.icon+' '+d.title+'</b> ('+(sem===1?'પ્રથમ સત્ર':'દ્વિતીય સત્ર')+')</td><td>'+cnt.beginner+'</td><td>'+cnt.developing+'</td><td>'+cnt.proficient+'</td><td>'+cnt.blank+'</td><td>'+(named.length*d.items.length)+'</td></tr>';
+    }).join('');
   }).join('');
   document.getElementById('overallStats').innerHTML=
     '<div class="stat-box"><div class="val">'+named.length+'</div><div class="lbl">વિદ્યાર્થી</div></div>'+
