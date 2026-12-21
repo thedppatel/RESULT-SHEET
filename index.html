@@ -724,7 +724,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 પરિણામ પત્રક વિદ્યાર્થી પ્રમાણે પેજ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 પરિણામ પત્રક ત્રણ વિષય એક પેજમાં</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -2314,16 +2314,16 @@ function cleanDOB(v){
   if(m) return m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0')+'/'+m[3];
   return '';
 }
-function setPageOrientation(portrait){
+function setPageOrientation(portrait,margin){
   let st=document.getElementById('pageOrient');
   if(!st){ st=document.createElement('style'); st.id='pageOrient'; document.head.appendChild(st); }
-  st.textContent='@media print{@page{size:A4 '+(portrait?'portrait':'landscape')+';margin:'+(portrait?'8mm':'4mm 5mm')+'}}';
+  st.textContent='@media print{@page{size:A4 '+(portrait?'portrait':'landscape')+';margin:'+(margin||(portrait?'8mm':'4mm 5mm'))+'}}';
 }
 printSheet = function(){ switchTab('sheet'); updateBanner(); setPageOrientation(false);
   setTimeout(()=>window.print(),150); };
-doIndividualPrint = function(html){
+doIndividualPrint = function(html,pageMargin){
   document.getElementById('individualPrint').innerHTML=html;
-  document.body.classList.add('print-individual'); setPageOrientation(true);
+  document.body.classList.add('print-individual'); setPageOrientation(true,pageMargin);
   setTimeout(()=>{ window.print();
     setTimeout(()=>document.body.classList.remove('print-individual'),500); },200); };
 
@@ -4090,17 +4090,17 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   .ps-banner{height:14mm;overflow:hidden;text-align:center;border-bottom:2px solid #1e3a8a;margin-bottom:2mm}
   .ps-banner .ps-school{font-size:14pt;font-weight:800;color:#1e3a8a;line-height:1.15}
   .ps-banner .ps-sub{font-size:10pt;font-weight:700;line-height:1.25}
-  table.ps-table{width:187mm;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.5pt;margin:0 auto}
-  table.ps-table th,table.ps-table td{border:.8px solid #000;padding:0 1px;text-align:center;overflow:hidden}
+  table.ps-table{width:194mm;max-width:100%;border-collapse:collapse;table-layout:fixed;font-size:8pt;margin:0 auto}
+  table.ps-table th,table.ps-table td{border:.8px solid #000;padding:0;text-align:center;overflow:hidden}
   table.ps-table thead{display:table-header-group}
   table.ps-table tr.ps-r1{height:8mm}
   table.ps-table tr.ps-r2{height:7mm}
   table.ps-table tr.ps-r3{height:30mm}
-  table.ps-table tr.ps-rmax{height:6mm;font-weight:800;background:#f1f5f9}
+  table.ps-table tr.ps-rmax{height:6mm;font-weight:800;background:#f1f5f9;font-size:7.5pt}
   table.ps-table tr.ps-data{height:7.5mm}
   table.ps-table.ps-final tr.ps-data{height:7mm}
-  table.ps-table td.ps-name{text-align:left;font-size:8.5pt;line-height:1.1;padding-left:2px}
-  .ps-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:8.5pt}
+  table.ps-table td.ps-name{text-align:left;font-size:8pt;line-height:1.1;padding-left:2px}
+  .ps-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:8pt}
   @media print{
     .marksheet{height:auto;max-height:none;overflow:visible;display:block;border:none!important}
     .marksheet .ms-page{height:278mm;overflow:hidden;page-break-after:always;break-after:page;box-sizing:border-box}
@@ -5053,7 +5053,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     if(!list.length){ alert('આ વર્ગમાં વિદ્યાર્થીના નામ નથી.'); return; }
     var scheme=markScheme();
     var chunks=[];
-    for(var i=0;i<activeSubjects.length;i+=2) chunks.push(activeSubjects.slice(i,i+2));
+    for(var i=0;i<activeSubjects.length;i+=3) chunks.push(activeSubjects.slice(i,i+3)); // એક પેજમાં ત્રણ વિષય
     // વિદ્યાર્થી પ્રમાણે પેજ : એક પેજમાં 28 વિદ્યાર્થી સમાય છે.
     // પહેલા 28 ના બધા વિષય અને માહિતી, પછી બાકીનાના બધા વિષય અને માહિતી.
     // આ ગોઠવણ બધા ધોરણ અને વર્ગો માટે છે.
@@ -5070,11 +5070,11 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     var range='વિદ્યાર્થી '+group[0].roll+' થી '+group[group.length-1].roll;
     chunks.forEach(function(chunk,ci){
       var subNames=chunk.map(function(s){return s.label.replace(/^વિષય\s*-\s*/,'');}).join(' , ');
-      var colgroup='<colgroup><col style="width:9mm"><col style="width:40mm">'+
+      var colgroup='<colgroup><col style="width:8mm"><col style="width:32mm">'+
         chunk.map(function(){
-          return '<col style="width:8.5mm"><col style="width:8.5mm"><col style="width:8.5mm">'+
-                 '<col style="width:8.5mm"><col style="width:8.5mm"><col style="width:8.5mm">'+
-                 '<col style="width:10mm"><col style="width:8mm">';
+          return '<col style="width:6.2mm"><col style="width:6.2mm"><col style="width:6.2mm">'+
+                 '<col style="width:6.2mm"><col style="width:6.2mm"><col style="width:6.2mm">'+
+                 '<col style="width:7.7mm"><col style="width:6.4mm">';
         }).join('')+'</colgroup>';
       var thead='<thead>'+
         '<tr class="ps-r1"><th rowspan="4">હાજરી<br>નં.</th><th rowspan="4">વિદ્યાર્થીનું નામ</th>'+
@@ -5114,10 +5114,10 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     // આ જૂથનું છેલ્લું પાનું : હાજરી અને કુલ પરિણામ
     var pbMax=Number(valSafe('patrakBMax'))||400;
     var workDays=Number(valSafe('workDaysTotal'))||230;
-    var finalCols='<colgroup><col style="width:8mm"><col style="width:34mm"><col style="width:14mm">'+
-      '<col style="width:10mm"><col style="width:12mm"><col style="width:20mm"><col style="width:12mm">'+
-      '<col style="width:12mm"><col style="width:14mm"><col style="width:9mm"><col style="width:18mm">'+
-      '<col style="width:9mm"><col style="width:12mm"></colgroup>';
+    var finalCols='<colgroup><col style="width:8mm"><col style="width:38mm"><col style="width:14mm">'+
+      '<col style="width:10mm"><col style="width:12mm"><col style="width:20mm"><col style="width:13mm">'+
+      '<col style="width:12mm"><col style="width:15mm"><col style="width:9mm"><col style="width:20mm">'+
+      '<col style="width:10mm"><col style="width:13mm"></colgroup>';
     var finalHead='<thead><tr class="ps-r1" style="height:48mm">'+
       ['હાજરી નં.','વિદ્યાર્થીનું નામ','વ.પ. નંબર','લિંગ','જાતિ','જન્મ તારીખ',
        'હાજર દિવસ / '+workDays,'હાજરીના ટકા','પત્રક-B / '+pbMax,'ગ્રેડ',
@@ -5141,7 +5141,8 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       '<span>વર્ગ શિક્ષકની સહી</span><span>આચાર્યની સહી અને સિક્કો</span></div></div>';
     });
 
-    doIndividualPrint(pages);
+    // માર્જિન : ઉપર 6mm, જમણે 4mm, નીચે 6mm, ડાબે 11mm (પંચથી કાણાં પાડી ફાઇલ કરવા માટે)
+    doIndividualPrint(pages,'6mm 4mm 6mm 11mm');
   };
 
   // દર વખતે એપ ખુલે ત્યારે ઈમેલ ફરજિયાત
@@ -6864,14 +6865,14 @@ input[type="number"]{
   }
   if(typeof doIndividualPrint==='function'){
     var origPrint=doIndividualPrint;
-    window.doIndividualPrint=function(html){
+    window.doIndividualPrint=function(html,pageMargin){
       var holder=document.getElementById('individualPrint');
       if(holder){
         holder.innerHTML=html;
         fixPrintTables(holder);
         html=holder.innerHTML;
       }
-      return origPrint(html);
+      return origPrint(html,pageMargin);
     };
   }
   window.addEventListener('beforeprint',function(){
