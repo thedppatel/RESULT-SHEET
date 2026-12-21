@@ -3313,7 +3313,7 @@ function printNipunReport(){
     const s=nipunStats(students,r.key,currentStd);
     return '<tr><td class="left"><b>'+r.short+'</b></td><td>'+s.assessed+'</td><td>'+s.emerging+'</td><td>'+s.progressive+'</td><td>'+s.nipun+'</td><td>'+s.pending+'</td><td>'+s.absent+'</td><td>'+nipunPct(s.avg)+'</td></tr>';
   }).join('');
-  doIndividualPrint('<div class="report hpc-card fancy nipun-report">'+nipunPrintHead('નિપુણ ગુજરાત : વર્ગ અહેવાલ')+
+  doIndividualPrint('<div class="report hpc-card fancy nipun-report long-report">'+nipunPrintHead('નિપુણ ગુજરાત : વર્ગ અહેવાલ')+
   '<p style="padding:0 18px"><b>'+NIPUN_TARGETS[currentStd]+'</b><br>કુલ બાળકો : <b>'+stats.named+'</b> • મૂલ્યાંકન : <b>'+stats.assessed+'</b> • 🔴 ઉદયમાન : <b>'+stats.emerging+'</b> • 🟠 પ્રગતિશીલ : <b>'+stats.progressive+'</b> • 🟢 નિપુણ : <b>'+stats.nipun+'</b> • બાકી : <b>'+stats.pending+'</b> • ગેરહાજર : <b>'+stats.absent+'</b> • સરેરાશ : <b>'+nipunPct(stats.avg)+'</b></p>'+
   '<table><tr><th>ક્રમ</th><th>બાળકનું નામ</th><th>વ.પ. નં.</th><th>ગુજરાતી</th><th>ગણિત</th><th>એકંદર સ્થિતિ</th><th>આગામી લક્ષ્ય / નોંધ</th></tr>'+rows+'</table>'+
   '<h3 style="text-align:left;margin:14px 18px 4px">સર્વેવાર પ્રગતિ</h3>'+
@@ -6455,7 +6455,7 @@ function printPatrakBClass(){
   function cells(sem){var d=pbData(st)['s'+sem]||{};return set.areas.map(function(a){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;return '<td>'+t+'</td>';}).join('');}
   return '<tr'+alt+'><td rowspan="2">'+(x[1]+1)+'</td><td rowspan="2" style="text-align:left">'+pbEsc(printStudentName(st))+'</td><td>1</td>'+cells(1)+'<td><b>'+pbTotal(st,1).total+'</b></td><td rowspan="2"><b>'+(st.patrakB==null?'':st.patrakB)+'</b></td></tr><tr'+alt+'><td>2</td>'+cells(2)+'<td><b>'+pbTotal(st,2).total+'</b></td></tr>';}).join('');
  var teacher=(typeof classTeacherName==='function'?classTeacherName():'')||'________________';
- var html='<div class="report tarij fancy"><div class="hpc-print-head"><div style="font-weight:700">જિલ્લા પંચાયત શિક્ષણ સમિતિ, '+pbEsc(valSafe('district')||'અમદાવાદ')+'</div><h2>🌟 પત્રક-B : વ્યક્તિત્વ વિકાસ</h2><div><b>'+pbEsc(valSafe('schoolName'))+'</b>, '+pbEsc(valSafe('talukaDist'))+'</div><div>ધોરણ : <b>'+classLabel(currentStd,currentSection)+'</b> &nbsp;•&nbsp; શૈક્ષણિક વર્ષ : <b>'+pbEsc(valSafe('acadYear'))+'</b></div></div>'
+ var html='<div class="report tarij fancy long-report"><div class="hpc-print-head"><div style="font-weight:700">જિલ્લા પંચાયત શિક્ષણ સમિતિ, '+pbEsc(valSafe('district')||'અમદાવાદ')+'</div><h2>🌟 પત્રક-B : વ્યક્તિત્વ વિકાસ</h2><div><b>'+pbEsc(valSafe('schoolName'))+'</b>, '+pbEsc(valSafe('talukaDist'))+'</div><div>ધોરણ : <b>'+classLabel(currentStd,currentSection)+'</b> &nbsp;•&nbsp; શૈક્ષણિક વર્ષ : <b>'+pbEsc(valSafe('acadYear'))+'</b></div></div>'
  +'<table><tr><th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>સત્ર</th>'+set.areas.map(function(a){return '<th>'+pbEsc(a[0])+'<br>('+(a[2]-a[1])*per+')</th>';}).join('')+'<th>કુલ ગુણ<br>(' +mx+')</th><th>સરેરાશ ગુણ<br>(' +mx+')</th></tr>'+rows+'</table>'
  +'<div class="sign-row"><div class="sign-box">વર્ગ શિક્ષકનું નામ: '+pbEsc(teacher)+'<br><br>વર્ગ શિક્ષકની સહી</div><div class="sign-box">આચાર્યની સહી અને સિક્કો</div></div></div>';
  doIndividualPrint(html);
@@ -7138,12 +7138,50 @@ input[type="number"]{
 })();
 </script>
 <style>
-/* લાંબું ટેબલ બીજા પેજમાં જાય તો કૉલમ હેડર દરેક પેજ પર ફરી છપાય */
+/* લાંબું ટેબલ બીજા પેજમાં જાય તો કૉલમ હેડર દરેક પેજ પર ફરી છપાય,
+   અને બહારની બોર્ડર દરેક પેજ પર બંધ (કપાયેલી નહીં) આવે */
 @media print{
   thead{display:table-header-group}
   tfoot{display:table-footer-group}
   tr{page-break-inside:avoid;break-inside:avoid}
-  body.print-individual .report.fancy:not(.marksheet){overflow:visible !important}
+  /* નિપુણ વર્ગ/આખી શાળા, પત્રક-B, આખી શાળાની તારીજ, HPC, નિપુણ કાર્ડ :
+     બોર્ડર દરેક પેજના ટુકડા પર ફરી દોરાય એટલે ઉપર-નીચે બંધ આવે */
+  body.print-individual .report.fancy:not(.marksheet){
+    border:3px double #1d4ed8 !important;
+    overflow:visible !important;
+    border-radius:0 !important;
+    width:calc(100% - 2px) !important;
+    max-width:calc(100% - 2px) !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
+    box-sizing:border-box !important;
+    -webkit-box-decoration-break:clone;
+    box-decoration-break:clone;
+  }
+  /* તારીજ / પત્રક-B ની લીલી બોર્ડર એવી જ રહે, શાહી બચતમાં કાળી થાય */
+  body.print-individual .report.tarij.fancy{border:2.5px solid #7fb8a4 !important}
+  body.ink-save.print-individual .report.fancy:not(.marksheet){border:3px double #000 !important}
+  /* લાંબો અહેવાલ એક પેજમાં દબાવવાનો પ્રયત્ન ન થાય, સ્વાભાવિક રીતે બીજા પેજમાં જાય */
+  body.print-individual .report.long-report{
+    page-break-inside:auto !important;
+    break-inside:auto !important;
+    page-break-after:auto !important;
+    break-after:auto !important;
+  }
+  /* મથાળું પેજના છેડે એકલું ન રહે, સહીનો ભાગ અડધો ન કપાય */
+  body.print-individual .report h3{page-break-after:avoid;break-after:avoid}
+  body.print-individual .report .sign-row,
+  body.print-individual .report .signs,
+  body.print-individual .report .info-grid>div,
+  body.print-individual .report .kpi,
+  body.print-individual .report .dash-box{page-break-inside:avoid;break-inside:avoid}
+  /* છેલ્લા કાર્ડ/અહેવાલ પછી ખાલી પેજ ન આવે */
+  body.print-individual #individualPrint>.report:last-child{
+    page-break-after:auto !important;
+    break-after:auto !important;
+  }
+  /* સારાંશ ટેબ પ્રિન્ટમાં નાના બોક્સ અડધા ન કપાય */
+  .stat-box,.dash-box,.kpi{page-break-inside:avoid;break-inside:avoid}
 }
 </style>
 <script>
@@ -7243,7 +7281,7 @@ input[type="number"]{
       var t=totOf(rr);
       return '<tr><td class="left"><b>'+rd.short+'</b></td><td>'+t.named+'</td><td>'+t.assessed+'</td><td>'+t.emerging+'</td><td>'+t.progressive+'</td><td>'+t.nipun+'</td><td>'+t.pending+'</td><td>'+t.absent+'</td><td>'+nipunPct(t.avg)+'</td></tr>';
     }).join('');
-    doIndividualPrint('<div class="report hpc-card fancy nipun-report">'+
+    doIndividualPrint('<div class="report hpc-card fancy nipun-report long-report">'+
       fancyHead('નિપુણ ગુજરાત : આખી શાળા',esc(valSafe('schoolName'))+' • '+info.label)+
       '<p style="padding:0 18px">કુલ બાળકો : <b>'+tot.named+'</b> • મૂલ્યાંકન : <b>'+tot.assessed+'</b> • 🔴 ઉદયમાન : <b>'+tot.emerging+'</b> • 🟠 પ્રગતિશીલ : <b>'+tot.progressive+'</b> • 🟢 નિપુણ : <b>'+tot.nipun+'</b> • બાકી : <b>'+tot.pending+'</b> • ગેરહાજર : <b>'+tot.absent+'</b> • સરેરાશ : <b>'+nipunPct(tot.avg)+'</b></p>'+
       '<h3 style="text-align:left;margin:14px 18px 4px">આખી શાળા : '+info.label+'</h3>'+
@@ -7330,7 +7368,7 @@ input[type="number"]{
       }).join('')+
       '<tr class="total-row"><td><b>કુલ</b></td><td>'+tot.regM+'</td><td>'+tot.regF+'</td><td><b>'+tot.regT+'</b></td>'+
       ['A','B','C','D','E'].map(function(g){return '<td>'+tot.g[g].t+'</td>';}).join('')+'</tr></table>';
-    doIndividualPrint('<div class="report tarij fancy">'+
+    doIndividualPrint('<div class="report tarij fancy long-report">'+
       fancyHead('પરિણામ પત્રક','પરિશિષ્ટ-ક &nbsp;•&nbsp; આખી શાળાની તારીજ (ધોરણ 3 થી 8)')+
       '<div class="info-grid tarij-info">'+info.map(function(x){
         return '<div><span>'+x[0]+'</span><b>'+esc(x[1]||'-')+'</b></div>';
