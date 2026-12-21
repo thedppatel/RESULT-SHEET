@@ -724,7 +724,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 આધાર ડાયસ નંબર સુધારો</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 પરિણામ પત્રક વિદ્યાર્થી પ્રમાણે પેજ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -4098,6 +4098,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   table.ps-table tr.ps-r3{height:30mm}
   table.ps-table tr.ps-rmax{height:6mm;font-weight:800;background:#f1f5f9}
   table.ps-table tr.ps-data{height:7.5mm}
+  table.ps-table.ps-final tr.ps-data{height:7mm}
   table.ps-table td.ps-name{text-align:left;font-size:8.5pt;line-height:1.1;padding-left:2px}
   .ps-vert{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;font-size:8.5pt}
   @media print{
@@ -5053,11 +5054,20 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     var scheme=markScheme();
     var chunks=[];
     for(var i=0;i<activeSubjects.length;i+=2) chunks.push(activeSubjects.slice(i,i+2));
-    var totalPages=chunks.length+1;
+    // વિદ્યાર્થી પ્રમાણે પેજ : એક પેજમાં 28 વિદ્યાર્થી સમાય છે.
+    // પહેલા 28 ના બધા વિષય અને માહિતી, પછી બાકીનાના બધા વિષય અને માહિતી.
+    // આ ગોઠવણ બધા ધોરણ અને વર્ગો માટે છે.
+    var PER_PAGE=28;
+    var groups=[];
+    for(var gi=0;gi<list.length;gi+=PER_PAGE) groups.push(list.slice(gi,gi+PER_PAGE));
+    var totalPages=groups.length*(chunks.length+1);
+    var pageNo=0;
     var tHead='સત્રાંત લેખિત પરીક્ષા'+(scheme.t>scheme.tWeight?' '+scheme.t+'>'+scheme.tWeight:'');
     var tMax=scheme.t>scheme.tWeight?scheme.t+'>'+scheme.tWeight:scheme.t;
     var pages='';
 
+    groups.forEach(function(group){
+    var range='વિદ્યાર્થી '+group[0].roll+' થી '+group[group.length-1].roll;
     chunks.forEach(function(chunk,ci){
       var subNames=chunk.map(function(s){return s.label.replace(/^વિષય\s*-\s*/,'');}).join(' , ');
       var colgroup='<colgroup><col style="width:9mm"><col style="width:40mm">'+
@@ -5086,7 +5096,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
           return '<td>'+scheme.f+'</td><td>'+tMax+'</td><td>'+scheme.s+'</td>'+
                  '<td>'+scheme.f+'</td><td>'+tMax+'</td><td>'+scheme.s+'</td><td></td><td></td>';
         }).join('')+'</tr></thead>';
-      var rows=list.map(function(x){
+      var rows=group.map(function(x){
         var c=calcStudent(x.st);
         return '<tr class="ps-data"><td>'+x.roll+'</td><td class="ps-name">'+esc(printStudentName(x.st))+'</td>'+
           chunk.map(function(s){
@@ -5096,24 +5106,25 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
                    '<td><b>'+fmtNum(sc.subTotal)+'</b></td><td><b>'+esc(sc.grade||'')+'</b></td>';
           }).join('')+'</tr>';
       }).join('');
-      pages+='<div class="ps-page">'+psBanner(ci+1,totalPages,subNames)+
+      pageNo++;
+      pages+='<div class="ps-page">'+psBanner(pageNo,totalPages,subNames+' • '+range)+
         '<table class="ps-table">'+colgroup+thead+'<tbody>'+rows+'</tbody></table></div>';
     });
 
-    // છેલ્લું પાનું : હાજરી અને કુલ પરિણામ
+    // આ જૂથનું છેલ્લું પાનું : હાજરી અને કુલ પરિણામ
     var pbMax=Number(valSafe('patrakBMax'))||400;
     var workDays=Number(valSafe('workDaysTotal'))||230;
     var finalCols='<colgroup><col style="width:8mm"><col style="width:34mm"><col style="width:14mm">'+
       '<col style="width:10mm"><col style="width:12mm"><col style="width:20mm"><col style="width:12mm">'+
       '<col style="width:12mm"><col style="width:14mm"><col style="width:9mm"><col style="width:18mm">'+
       '<col style="width:9mm"><col style="width:12mm"></colgroup>';
-    var finalHead='<thead><tr class="ps-r1" style="height:51mm">'+
+    var finalHead='<thead><tr class="ps-r1" style="height:48mm">'+
       ['હાજરી નં.','વિદ્યાર્થીનું નામ','વ.પ. નંબર','લિંગ','જાતિ','જન્મ તારીખ',
        'હાજર દિવસ / '+workDays,'હાજરીના ટકા','પત્રક-B / '+pbMax,'ગ્રેડ',
        'તમામ વિષયો + પત્રક-B કુલ','સરેરાશ ગ્રેડ','ટકા'].map(function(h){
         return '<th><span class="ps-vert">'+esc(h)+'</span></th>';
       }).join('')+'</tr></thead>';
-    var finalRows=list.map(function(x){
+    var finalRows=group.map(function(x){
       var c=calcStudent(x.st);
       return '<tr class="ps-data"><td>'+x.roll+'</td><td class="ps-name">'+esc(printStudentName(x.st))+'</td>'+
         '<td>'+esc(x.st.grNo||'')+'</td><td>'+esc(x.st.gender||'')+'</td>'+
@@ -5123,10 +5134,12 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
         '<td><b>'+fmtNum(c.grandTotal)+' / '+c.maxGrand+'</b></td>'+
         '<td><b>'+esc(c.avgGrade||'')+'</b></td><td><b>'+c.pct+'</b></td></tr>';
     }).join('');
-    pages+='<div class="ps-page">'+psBanner(totalPages,totalPages,'હાજરી અને કુલ પરિણામ')+
-      '<table class="ps-table">'+finalCols+finalHead+'<tbody>'+finalRows+'</tbody></table>'+
-      '<div style="display:flex;justify-content:space-between;margin-top:12mm;font-weight:700">'+
+    pageNo++;
+    pages+='<div class="ps-page">'+psBanner(pageNo,totalPages,'હાજરી અને કુલ પરિણામ • '+range)+
+      '<table class="ps-table ps-final">'+finalCols+finalHead+'<tbody>'+finalRows+'</tbody></table>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:6mm;font-weight:700">'+
       '<span>વર્ગ શિક્ષકની સહી</span><span>આચાર્યની સહી અને સિક્કો</span></div></div>';
+    });
 
     doIndividualPrint(pages);
   };
