@@ -724,7 +724,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 પરિણામ પત્રક ત્રણ વિષય એક પેજમાં</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 નવા વર્ષમાં વિદ્યાર્થીઓ આપોઆપ ઉપરના ધોરણમાં</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -747,9 +747,9 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
   <span id="saveStatus" style="font-weight:800;color:#14532d"></span>
   
   <button class="btn" onclick="exportPrintExcel()">🖨️ પ્રિન્ટ-રેડી Excel (.xlsx) ડાઉનલોડ</button>
-  <button class="btn" onclick="exportJSON()">JSON બેકઅપ</button>
+  <button class="btn" onclick="exportJSON()">💾 મારા વર્ગનું JSON બેકઅપ</button>
   <label class="btn" style="margin:0;">
-    JSON રીસ્ટોર <input type="file" accept=".json" onchange="importJSON(event)" hidden>
+    📂 મારા વર્ગનું JSON રીસ્ટોર <input type="file" accept=".json" onchange="importJSON(event)" hidden>
   </label>
   <button class="btn btn-primary" onclick="printSheet()">🖨️ આ ધોરણનું પરિણામ પત્રક પ્રિન્ટ</button>
   <button class="btn btn-success" onclick="printAllStudents()">🖨️ બધા વિદ્યાર્થીઓની માર્કશીટ પ્રિન્ટ / PDF</button>
@@ -1466,6 +1466,10 @@ function exportExcel() {
 }
 
 function exportJSON() {
+  if(!document.body.dataset.role){ alert('પહેલા લોગીન કરો.'); return; }
+  if(!students.some(function(st){return st&&String(st.name||'').trim();})){
+    alert('આ વર્ગમાં વિદ્યાર્થીના નામ ભરાયેલા નથી, બેકઅપ ખાલી છે.'); return;
+  }
   const payload = {
     meta: {
       schoolName: document.getElementById('schoolName').value,
@@ -1478,13 +1482,17 @@ function exportJSON() {
       nipunDates: document.getElementById('nipunDates')?document.getElementById('nipunDates').value:'{}'
     },
     acadYear: (typeof selectedAcadYear==='function'?selectedAcadYear():''),
+    scope: 'class',
+    classKey: (typeof currentStd!=='undefined'?currentStd+'-'+currentSection:''),
+    schoolId: window.__schoolId||'home',
+    exportedAt: new Date().toISOString(),
     activeSubjects,
     students
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `parinam_${payload.acadYear||'patrak'}_${document.getElementById('stdClass').value||'class'}.json`;
+  a.download = `parinam_class_${payload.acadYear||'patrak'}_${payload.classKey||'class'}.json`;
   a.click();
 }
 
@@ -5705,6 +5713,16 @@ window.FIREBASE_CONFIG = {
     try{ return JSON.parse(localStorage.getItem(classKey(key))||'null'); }
     catch(e){ return null; }
   }
+  // બીજા શૈક્ષણિક વર્ષના બધા વર્ગો વાંચો (પ્રમોશન માટે ગયા વર્ષનો ડેટા)
+  window.cloudLoadYearClasses=function(yr){
+    if(window.__loggedInSchool&&window.__loggedInSchool!==currentCloudSchool)
+      return Promise.resolve(null);
+    return classesRefFor(currentCloudSchool,yr).once('value').then(function(snap){
+      var v=snap.val()||{};
+      Object.keys(v).forEach(function(k){ v[k]=normalizeFromDb(v[k]); });
+      return v;
+    });
+  };
 
   var saveChains={};      // દરેક વર્ગના સેવ એક પછી એક, જૂનું સેવ નવા પર ન ચડે
   var lastUpdatedAt=0;
@@ -5868,6 +5886,13 @@ window.FIREBASE_CONFIG = {
     var cloudNamed=namedCount(cloud), localNamed=namedCount(local);
     var cloudFilled=filledMarks(cloud), localFilled=filledMarks(local);
     if(cloudNamed===0){ updateEntryLock(); return; }
+    // JSON રીસ્ટોર કરેલો ડેટા જ છેલ્લો ગણાય, જૂના નામ-માર્ક્સ ભેળવવા નહીં
+    if(cloud.restoreAt&&(!local||Number(cloud.restoreAt)>Number(local.restoreAt||0))){
+      try{ if(localNamed>0) localStorage.setItem(classKey(key)+'_backup',JSON.stringify(local)); }catch(e){}
+      localStorage.setItem(classKey(key),JSON.stringify(cloud));
+      if(key===currentStd+'-'+currentSection) reloadCurrentClass();
+      updateEntryLock(); return;
+    }
     // Firebase માં નામ કે માર્ક્સ ઓછા હોય તો આ ડિવાઇસનો ડેટા ભૂંસવો નહીં,
     // બંને ભેળવી દો જેથી એક પણ નામ/માર્ક ખોવાય નહીં
     if(localNamed>0&&(cloudNamed<localNamed||cloudFilled<localFilled||(local.meta&&local.meta.classTeacher&&!(cloud.meta&&cloud.meta.classTeacher)))){
@@ -7148,6 +7173,499 @@ input[type="number"]{
     };
   }
   setTimeout(render,1200); setInterval(render,4000);
+})();
+</script>
+
+<script>
+// ===== JSON બેકઅપ / રીસ્ટોર : આચાર્ય = આખી શાળા, શિક્ષક = ફક્ત પોતાનો વર્ગ =====
+(function(){
+  var STDS=[103,1,2,3,4,5,6,7,8], SECS=['A','B','C','D'];
+  function role(){ return document.body.dataset.role||''; }
+  function isPrincipal(){ return role()==='admin'||role()==='principal'; }
+  function schoolId(){ return window.__schoolId||'home'; }
+  function curKey(){ return currentStd+'-'+currentSection; }
+  function named(snap){ return ((snap&&snap.students)||[]).filter(function(st){return st&&String(st.name||'').trim();}).length; }
+  function labelOf(key){ var p=String(key).split('-'); return classLabel(Number(p[0]),p[1]||'A'); }
+  function allKeys(){ var out=[]; STDS.forEach(function(std){SECS.forEach(function(sec){out.push(std+'-'+sec);});}); return out; }
+  function downloadJSON(payload,filename){
+    var blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob); a.download=filename; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  }
+  function stamp(){
+    var d=new Date(),p=function(n){return String(n).padStart(2,'0');};
+    return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'_'+p(d.getHours())+p(d.getMinutes());
+  }
+  function readyOrAlert(){
+    if(window.__entryLocked){ alert('Firebase જોડાયેલું નથી. ડેટા લોડ થાય પછી બેકઅપ / રીસ્ટોર કરો.'); return false; }
+    if(window.__allClassesReady&&!__allClassesReady()){
+      alert('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી ફરી પ્રયત્ન કરો, જેથી અધૂરો બેકઅપ ન ઉતરે.');
+      return false;
+    }
+    return true;
+  }
+  function collectSchoolBackup(){
+    saveClass(); // ખુલ્લા વર્ગના છેલ્લા ફેરફાર પણ બેકઅપમાં આવે
+    var classes={},links={},students=0;
+    allKeys().forEach(function(key){
+      var raw=localStorage.getItem(classKey(key));
+      if(!raw&&key.slice(-2)==='-A') raw=localStorage.getItem(classKey(key.split('-')[0]));
+      if(!raw) return;
+      var snap; try{ snap=JSON.parse(raw); }catch(e){ return; }
+      if(!snap||!Array.isArray(snap.students)||named(snap)===0) return;
+      snap=JSON.parse(JSON.stringify(snap));
+      var p=key.split('-');
+      snap.currentStd=Number(p[0]); snap.currentSection=p[1];
+      snap.acadYear=selectedAcadYear(); snap.schoolId=schoolId();
+      snap.meta=snap.meta||{}; snap.meta.acadYear=selectedAcadYear();
+      snap.meta.stdClass=labelOf(key);
+      delete snap.updatedAt; delete snap.deviceId; delete snap.restoreAt;
+      classes[key]=snap; students+=named(snap);
+      var link=localStorage.getItem('gsheet_link_'+key);
+      if(link) links[key]=link;
+    });
+    return {
+      app:'parinam-patrak', scope:'school', version:1,
+      schoolId:schoolId(), schoolName:valSafe('schoolName'),
+      acadYear:selectedAcadYear(), exportedAt:new Date().toISOString(),
+      exportedByRole:role(),
+      classCount:Object.keys(classes).length, studentCount:students,
+      classes:classes, gsheetLinks:links
+    };
+  }
+
+  window.exportSchoolJSON=function(){
+    if(!isPrincipal()){ alert('આખી શાળાનું બેકઅપ ફક્ત આચાર્ય લોગીનથી લઈ શકાય.'); return; }
+    if(!readyOrAlert()) return;
+    var payload=collectSchoolBackup();
+    if(!payload.classCount){ alert('કોઈ વર્ગમાં વિદ્યાર્થીના નામ ભરાયેલા નથી, બેકઅપ ખાલી છે.'); return; }
+    downloadJSON(payload,'parinam_school_backup_'+payload.acadYear+'_'+stamp()+'.json');
+    alert('આખી શાળાનું JSON બેકઅપ ડાઉનલોડ થયું છે.\n\nશૈક્ષણિક વર્ષ : '+payload.acadYear+
+      '\nવર્ગ : '+payload.classCount+'\nવિદ્યાર્થી : '+payload.studentCount+
+      '\n\nઆ ફાઈલ સાચવી રાખજો. રીસ્ટોર કરતી વખતે આ જ ફાઈલ જોઈશે.');
+  };
+
+  function applyClassSnap(key,snap){
+    var p=key.split('-');
+    snap=JSON.parse(JSON.stringify(snap));
+    snap.currentStd=Number(p[0]); snap.currentSection=p[1];
+    snap.acadYear=selectedAcadYear(); snap.schoolId=schoolId();
+    snap.meta=snap.meta||{}; snap.meta.acadYear=selectedAcadYear();
+    snap.meta.stdClass=labelOf(key);
+    snap.restoreAt=Date.now();
+    delete snap.updatedAt; delete snap.deviceId;
+    localStorage.setItem(classKey(key),JSON.stringify(snap));
+    if(window.cloudSaveClass) return cloudSaveClass(key,snap,true);
+    return Promise.resolve(true);
+  }
+  function reloadCurrent(){
+    var realSave=saveClass; saveClass=function(){};
+    try{ switchClass(curKey()); }finally{ saveClass=realSave; }
+  }
+
+  window.importSchoolJSON=function(e){
+    var file=e.target.files[0]; e.target.value='';
+    if(!file) return;
+    if(!isPrincipal()){ alert('આખી શાળાનું રીસ્ટોર ફક્ત આચાર્ય લોગીનથી થઈ શકે.'); return; }
+    if(!readyOrAlert()) return;
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var d; try{ d=JSON.parse(ev.target.result); }catch(err){ alert('અમાન્ય JSON ફાઈલ!'); return; }
+      if(!d||d.scope!=='school'||!d.classes||typeof d.classes!=='object'){
+        alert('આ આખી શાળાના બેકઅપની ફાઈલ નથી.\nએક વર્ગની ફાઈલ હોય તો ઉપરના "મારા વર્ગનું JSON રીસ્ટોર" થી મૂકો.');
+        return;
+      }
+      if(d.schoolId&&d.schoolId!==schoolId()){
+        alert('આ બેકઅપ બીજી શાળાનું છે ('+(d.schoolName||d.schoolId)+').\nએ શાળામાં લોગીન કરીને જ રીસ્ટોર થશે.');
+        return;
+      }
+      var keys=allKeys().filter(function(k){ return d.classes[k]&&Array.isArray(d.classes[k].students)&&named(d.classes[k])>0; });
+      if(!keys.length){ alert('આ ફાઈલમાં કોઈ વર્ગનો ડેટા નથી.'); return; }
+      var total=keys.reduce(function(n,k){return n+named(d.classes[k]);},0);
+      if(d.acadYear&&d.acadYear!==selectedAcadYear()){
+        if(!confirm('આ બેકઅપ '+d.acadYear+' નું છે, પણ હાલ '+selectedAcadYear()+' પસંદ કરેલું છે.\nડેટા '+selectedAcadYear()+' માં મૂકવો છે?')) return;
+      }
+      var list=keys.map(function(k){return labelOf(k)+' ('+named(d.classes[k])+')';}).join(', ');
+      if(!confirm('આખી શાળાનું રીસ્ટોર કરવું છે?\n\n'+
+        'બેકઅપ તારીખ : '+String(d.exportedAt||'').slice(0,10)+'\n'+
+        'વર્ગ : '+keys.length+' • વિદ્યાર્થી : '+total+'\n'+list+'\n\n'+
+        'નોંધ: ફાઈલમાં છે એ વર્ગોનો હાલનો ડેટા બદલાઈને બેકઅપ વાળો થઈ જશે. '+
+        'ફાઈલમાં નથી એ વર્ગો એમ જ રહેશે.\n'+
+        'રીસ્ટોર પહેલા હાલના ડેટાનું સેફ્ટી બેકઅપ પણ ડાઉનલોડ થશે.')) return;
+      // સેફ્ટી બેકઅપ
+      try{
+        var safety=collectSchoolBackup();
+        if(safety.classCount) downloadJSON(safety,'parinam_school_safety_backup_'+safety.acadYear+'_'+stamp()+'.json');
+      }catch(err){}
+      var done=0,failed=[];
+      var chain=Promise.resolve();
+      keys.forEach(function(key){
+        chain=chain.then(function(){
+          return applyClassSnap(key,d.classes[key])
+            .then(function(ok){ if(ok===false) failed.push(labelOf(key)); else done++; })
+            .catch(function(){ failed.push(labelOf(key)); });
+        });
+      });
+      chain.then(function(){
+        if(d.gsheetLinks){
+          Object.keys(d.gsheetLinks).forEach(function(k){
+            try{ localStorage.setItem('gsheet_link_'+k,d.gsheetLinks[k]); }catch(err){}
+          });
+        }
+        reloadCurrent();
+        alert('રીસ્ટોર પૂરું થયું.\n\nસફળ વર્ગ : '+done+
+          (failed.length?'\nનિષ્ફળ વર્ગ : '+failed.join(', ')+'\nઈન્ટરનેટ તપાસીને ફરી રીસ્ટોર કરો.':'')+
+          '\n\nડેટા Firebase માં પણ મોકલાઈ ગયો છે, બીજા ડિવાઇસમાં આપોઆપ દેખાશે.');
+      });
+    };
+    reader.readAsText(file);
+  };
+
+  // ---- એક વર્ગનું રીસ્ટોર : શિક્ષક ફક્ત પોતાનો વર્ગ ----
+  var _importJSON=window.importJSON;
+  window.importJSON=function(e){
+    var file=e.target.files[0];
+    if(!file) return;
+    if(window.__entryLocked){ alert('Firebase જોડાયેલું નથી, ડેટા એન્ટ્રી બંધ છે.'); e.target.value=''; return; }
+    var reader=new FileReader();
+    reader.onload=function(ev){
+      var d; try{ d=JSON.parse(ev.target.result); }catch(err){ alert('અમાન્ય JSON ફાઈલ!'); return; }
+      if(d&&d.scope==='school'){
+        alert(isPrincipal()
+          ? 'આ આખી શાળાના બેકઅપની ફાઈલ છે. આચાર્ય પેનલમાંથી "આખી શાળાનું JSON રીસ્ટોર" વાપરો.'
+          : 'આ આખી શાળાના બેકઅપની ફાઈલ છે. શિક્ષક ફક્ત પોતાના વર્ગનું રીસ્ટોર કરી શકે.');
+        return;
+      }
+      if(!d||!Array.isArray(d.students)){ alert('અમાન્ય JSON ફાઈલ!'); return; }
+      if(d.schoolId&&d.schoolId!==schoolId()){ alert('આ બેકઅપ બીજી શાળાનું છે.'); return; }
+      // ફાઈલ કયા વર્ગની છે?
+      var key=d.classKey||'';
+      if(!key&&d.meta&&d.meta.stdClass){
+        var found=allKeys().filter(function(k){return labelOf(k)===String(d.meta.stdClass).trim();});
+        if(found.length) key=found[0];
+      }
+      if(!key) key=curKey();
+      if(!isPrincipal()&&key!==curKey()){
+        alert('આ બેકઅપ '+labelOf(key)+' નું છે.\nશિક્ષક ફક્ત પોતાના વર્ગ ('+labelOf(curKey())+') નું જ રીસ્ટોર કરી શકે.');
+        return;
+      }
+      var fileYear=d.acadYear||(d.meta&&d.meta.acadYear)||'';
+      if(fileYear&&fileYear!==selectedAcadYear()){
+        if(!confirm('આ બેકઅપ '+fileYear+' નું છે, પણ હાલ '+selectedAcadYear()+' પસંદ કરેલું છે. ડેટા '+selectedAcadYear()+' માં મૂકવો છે?')) return;
+      }
+      if(!confirm(labelOf(key)+' નો હાલનો ડેટા બદલાઈને બેકઅપ વાળો થઈ જશે.\nવિદ્યાર્થી : '+named(d)+'\n\nરીસ્ટોર કરવું છે?')) return;
+      var meta=Object.assign({},d.meta||{});
+      if(!isPrincipal()){
+        // શિક્ષક શાળાની માહિતી બદલી ન શકે
+        ['schoolName','talukaDist','village','district','payCenter','crc','schoolDise'].forEach(function(k){ delete meta[k]; });
+      }
+      var snap={meta:meta,activeSubjects:d.activeSubjects||[],students:d.students};
+      applyClassSnap(key,snap).then(function(ok){
+        if(key===curKey()) reloadCurrent();
+        alert(ok===false
+          ? 'રીસ્ટોર આ ડિવાઇસમાં થયું, પણ Firebase માં ગયું નથી. ઈન્ટરનેટ તપાસો.'
+          : labelOf(key)+' નું રીસ્ટોર થઈ ગયું અને Firebase માં મોકલાઈ ગયું.');
+      }).catch(function(){ alert('રીસ્ટોરમાં ભૂલ આવી. ઈન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.'); });
+    };
+    reader.readAsText(file);
+    e.target.value='';
+  };
+
+  // ---- આચાર્ય પેનલમાં બટન મૂકો ----
+  function addPrincipalButtons(){
+    var panel=document.getElementById('principalReports');
+    if(!panel||document.getElementById('schoolBackupBtn')) return;
+    var div=document.createElement('div');
+    div.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #86efac';
+    div.innerHTML='<b style="color:#14532d">💾 આખી શાળાનું બેકઅપ :</b>'+
+      '<button type="button" class="btn btn-dark" id="schoolBackupBtn" onclick="exportSchoolJSON()">💾 આખી શાળાનું JSON બેકઅપ</button>'+
+      '<label class="btn" style="margin:0">📂 આખી શાળાનું JSON રીસ્ટોર '+
+      '<input type="file" accept=".json" onchange="importSchoolJSON(event)" hidden></label>'+
+      '<span style="font-size:.85rem;font-weight:700;color:#475569">બાલવાટિકા થી ધોરણ 8 ના બધા વર્ગો, પસંદ કરેલા શૈક્ષણિક વર્ષનું</span>';
+    panel.appendChild(div);
+  }
+  addPrincipalButtons();
+  setInterval(addPrincipalButtons,1000);
+})();
+</script>
+
+<script>
+// ===== નવું શૈક્ષણિક વર્ષ : વિદ્યાર્થીઓ આપોઆપ ઉપરના ધોરણમાં =====
+// બાલવાટિકા -> ધો.1 -> ... -> ધો.8 -> શાળા છોડી ગયા (ગયા વર્ષમાં ડેટા સલામત)
+// માર્ક્સ / હાજરી / પત્રક-B / HPC / નિપુણ સાથે ન જાય, બાકીની માહિતી સાથે જાય.
+(function(){
+  var SECS=['A','B','C','D'];
+  var INFO_FIELDS=['name','nameEn','grNo','childUid','fatherName','motherName','guardianName',
+    'gender','socialCat','dob','parentMobile','medium','address'];
+  function role(){ return document.body.dataset.role||''; }
+  function isPrincipal(){ return role()==='admin'||role()==='principal'; }
+  function schoolId(){ return window.__schoolId||'home'; }
+  function curKey(){ return currentStd+'-'+currentSection; }
+  function labelOf(key){ var p=String(key).split('-'); return classLabel(Number(p[0]),p[1]||'A'); }
+  function prevYear(yr){ return acadYearLabel(acadYearStart(yr)-1); }
+  function prevStd(std){ std=Number(std); return std===1?103:(std>=2&&std<=8?std-1:null); }
+  function classKeyFor(year,key){
+    var sid=schoolId(), ypart=(year===BASE_ACAD_YEAR?'':year+'_');
+    return sid==='home' ? 'parinam_class_'+ypart+key+'_v1'
+                        : 'parinam_class_'+sid+'_'+ypart+key+'_v1';
+  }
+  function localSnapFor(year,key){
+    try{
+      var raw=localStorage.getItem(classKeyFor(year,key));
+      if(!raw&&String(key).slice(-2)==='-A') raw=localStorage.getItem(classKeyFor(year,String(key).split('-')[0]));
+      var d=raw?JSON.parse(raw):null;
+      return (d&&Array.isArray(d.students))?d:null;
+    }catch(e){ return null; }
+  }
+  function namedList(snap){
+    return ((snap&&snap.students)||[]).filter(function(st){return st&&String(st.name||'').trim();});
+  }
+  function activeList(snap){
+    return namedList(snap).filter(function(st){return !st.leftAfterSem1;});
+  }
+  function cleanStudent(st,targetStd,sec){
+    var out={};
+    INFO_FIELDS.forEach(function(k){ if(st[k]!==undefined&&st[k]!==null&&st[k]!=='') out[k]=st[k]; });
+    if(out.childUid&&typeof cleanUidValue==='function') out.childUid=cleanUidValue(out.childUid);
+    out.std=targetStd; out.section=sec;
+    out.d1=''; out.d2=''; out.presentDays=''; out.patrakB=''; out.scores={};
+    return out;
+  }
+  function idsOf(st){
+    var ids=[];
+    if(st.childUid) ids.push('uid'+String(st.childUid).replace(/\D/g,''));
+    if(st.grNo) ids.push('gr'+String(st.grNo).trim());
+    if(st.name) ids.push('nm'+String(st.name).trim().toLowerCase()+'|'+String(st.dob||''));
+    if(st.nameEn) ids.push('en'+String(st.nameEn).trim().toLowerCase());
+    return ids;
+  }
+  function blankStudent(){
+    return {name:'',grNo:'',gender:'',socialCat:'',dob:'',d1:'',d2:'',presentDays:'',patrakB:'',scores:{}};
+  }
+
+  // પ્રમોશનની નોંધ (promotedFrom) દરેક સેવમાં જળવાય એ માટે
+  if(!document.getElementById('promotedFrom')){
+    var pf=document.createElement('input');
+    pf.type='hidden'; pf.id='promotedFrom'; document.body.appendChild(pf);
+  }
+  var _snapshotPromo=snapshot;
+  snapshot=function(){
+    var s=_snapshotPromo(); s.meta=s.meta||{};
+    s.meta.promotedFrom=valSafe('promotedFrom')||'';
+    return s;
+  };
+  var _switchClassPromo=switchClass;
+  switchClass=function(c){
+    _switchClassPromo(c);
+    var snap=localSnapFor(selectedAcadYear(),curKey());
+    var el=document.getElementById('promotedFrom');
+    if(el) el.value=(snap&&snap.meta&&snap.meta.promotedFrom)||'';
+  };
+
+  function loadSourceClasses(sourceYear){
+    var local={};
+    [103,1,2,3,4,5,6,7,8].forEach(function(std){
+      SECS.forEach(function(sec){
+        var key=std+'-'+sec, snap=localSnapFor(sourceYear,key);
+        if(snap) local[key]=snap;
+      });
+    });
+    if(!window.cloudLoadYearClasses) return Promise.resolve(local);
+    return cloudLoadYearClasses(sourceYear).then(function(cloud){
+      if(!cloud) return local;
+      var out={};
+      Object.keys(local).concat(Object.keys(cloud)).forEach(function(key){
+        if(out[key]) return;
+        var l=local[key], c=cloud[key];
+        if(c&&Array.isArray(c.students)&&(!l||activeList(c).length>=activeList(l).length)) out[key]=c;
+        else if(l) out[key]=l;
+      });
+      return out;
+    }).catch(function(){ return local; });
+  }
+
+  function buildPlan(sourceClasses,sourceYear,targetYear,onlyKey){
+    var items=[],alreadyPromoted=[],sourceTotal=0,std8Left=0;
+    SECS.forEach(function(sec){
+      std8Left+=activeList(sourceClasses['8-'+sec]).length;
+    });
+    [1,2,3,4,5,6,7,8].forEach(function(std){
+      SECS.forEach(function(sec){
+        var targetKey=std+'-'+sec;
+        if(onlyKey&&targetKey!==onlyKey) return;
+        var sourceKey=prevStd(std)+'-'+sec;
+        var sourceSnap=sourceClasses[sourceKey];
+        var sourceStudents=activeList(sourceSnap);
+        sourceTotal+=sourceStudents.length;
+        if(!sourceStudents.length) return;
+        var existing=localSnapFor(targetYear,targetKey);
+        var existingNamed=namedList(existing);
+        var marker=sourceYear+':'+sourceKey;
+        if(existing&&existing.meta&&existing.meta.promotedFrom===marker){
+          alreadyPromoted.push(targetKey); return;
+        }
+        var seen={};
+        existingNamed.forEach(function(st){ idsOf(st).forEach(function(id){seen[id]=1;}); });
+        var add=[],already=0;
+        sourceStudents.forEach(function(st){
+          var clean=cleanStudent(st,std,sec);
+          var ids=idsOf(clean);
+          if(ids.some(function(id){return seen[id];})){ already++; return; }
+          ids.forEach(function(id){seen[id]=1;});
+          add.push(clean);
+        });
+        if(!add.length&&!existingNamed.length) return;
+        // નવા વર્ગનો સ્નેપશોટ બનાવો
+        var sourceMeta=(sourceSnap&&sourceSnap.meta)||{};
+        var meta={};
+        ['schoolName','talukaDist','village','district','payCenter','crc','schoolDise','workDaysTotal','totalWorkDays']
+          .forEach(function(k){ if(sourceMeta[k]) meta[k]=sourceMeta[k]; });
+        if(existing&&existing.meta) Object.assign(meta,existing.meta);
+        meta.acadYear=targetYear;
+        meta.stdClass=labelOf(targetKey);
+        meta.promotedFrom=marker;
+        meta.promotedAt=new Date().toISOString();
+        if(!existingNamed.length){
+          meta.stdPreset=presetFor(std);
+          meta.classTeacher=''; meta.classTeacherYear='';
+          meta.resultDate='1/5/'+(acadYearStart(targetYear)+1);
+          meta.nipunDates='{}';
+          meta.manualOrder=sourceMeta.manualOrder||'';
+          meta.patrakBMax=std>=6?400:200;
+          Object.assign(meta,schemeForStd(std));
+        }
+        var students=existingNamed.map(function(st){return JSON.parse(JSON.stringify(st));}).concat(add);
+        while(students.length<15) students.push(blankStudent());
+        var snap={
+          meta:meta,
+          activeSubjects:(existingNamed.length&&existing.activeSubjects&&existing.activeSubjects.length)
+            ? JSON.parse(JSON.stringify(existing.activeSubjects))
+            : JSON.parse(JSON.stringify(PRESETS[presetFor(std)])),
+          students:students,
+          currentStd:std,currentSection:sec,
+          acadYear:targetYear,schoolId:schoolId()
+        };
+        items.push({sourceKey:sourceKey,targetKey:targetKey,sourceCount:sourceStudents.length,
+          addCount:add.length,alreadyCount:already,existingCount:existingNamed.length,snap:snap});
+      });
+    });
+    return {items:items,alreadyPromoted:alreadyPromoted,sourceTotal:sourceTotal,std8Left:std8Left};
+  }
+
+  var running=false;
+  function promote(manual,onlyKey){
+    if(running) return Promise.resolve(false);
+    var targetYear=selectedAcadYear(), sourceYear=prevYear(targetYear);
+    if(manual&&!isPrincipal()){ alert('આખી શાળાનું પ્રમોશન ફક્ત આચાર્ય લોગીનથી થઈ શકે.'); return Promise.resolve(false); }
+    if(acadYearStart(targetYear)<=2026){
+      if(manual) alert('2025-26 નો ડેટા આ એપમાં નથી, એટલે '+targetYear+' માં પ્રમોશન થઈ શકે નહીં.\nનવું વર્ષ પસંદ કરીને પ્રમોશન કરો.');
+      return Promise.resolve(false);
+    }
+    if(window.__entryLocked||(window.__allClassesReady&&!__allClassesReady())){
+      if(manual) alert('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી ફરી પ્રયત્ન કરો.');
+      return Promise.resolve(false);
+    }
+    running=true;
+    saveClass(); // ખુલ્લા વર્ગના છેલ્લા ફેરફાર સેવ કરી લો
+    return loadSourceClasses(sourceYear).then(function(sourceClasses){
+      var plan=buildPlan(sourceClasses,sourceYear,targetYear,onlyKey);
+      var addTotal=plan.items.reduce(function(n,x){return n+x.addCount;},0);
+      if(!plan.items.length){
+        running=false;
+        if(manual){
+          alert(plan.alreadyPromoted.length
+            ? targetYear+' માં પ્રમોશન થઈ ગયેલું છે, ફરી કરવાની જરૂર નથી.'
+            : sourceYear+' નો ડેટા મળ્યો નથી, એટલે પ્રમોશન થઈ શકે નહીં.');
+        }
+        return false;
+      }
+      if(manual){
+        var lines=plan.items.map(function(x){
+          return labelOf(x.sourceKey)+' → '+labelOf(x.targetKey)+' : '+x.addCount+' વિદ્યાર્થી'+
+            (x.alreadyCount?' ('+x.alreadyCount+' પહેલેથી છે)':'')+
+            (x.existingCount?' (વર્ગમાં હાલ '+x.existingCount+' છે)':'');
+        }).join('\n');
+        var warn='';
+        if(targetYear>currentAcadYear())
+          warn='\n\n⚠️ આ આગામી વર્ષ છે. વહેલું પ્રમોશન કરશો તો પછી '+sourceYear+' માં થતા ફેરફારો '+targetYear+' માં આપોઆપ નહીં આવે.';
+        if(targetYear<currentAcadYear())
+          warn='\n\n⚠️ આ ભૂતકાળનું વર્ષ છે.';
+        if(!confirm('વિદ્યાર્થીઓને ઉપરના ધોરણમાં લઈ જવા છે?\n\n'+sourceYear+' → '+targetYear+'\n'+lines+
+          '\n\nકુલ '+addTotal+' વિદ્યાર્થી ઉપર જશે. માર્ક્સ અને હાજરી સાથે નહીં જાય, બાકીની માહિતી સાથે જશે.'+
+          '\nબાલવાટિકા ખાલી રહેશે. ધોરણ 8 ના '+plan.std8Left+' વિદ્યાર્થી શાળા છોડી ગયા ગણાશે; એમનું '+sourceYear+' નું પરિણામ પત્રક અને માર્કશીટ એ વર્ષમાં સલામત રહેશે.'+warn)){
+          running=false; return false;
+        }
+      }
+      var done=0,failed=[];
+      var chain=Promise.resolve();
+      plan.items.forEach(function(item){
+        chain=chain.then(function(){
+          localStorage.setItem(classKeyFor(targetYear,item.targetKey),JSON.stringify(item.snap));
+          if(!window.cloudSaveClass){ done++; return; }
+          return cloudSaveClass(item.targetKey,item.snap).then(function(ok){
+            if(ok===false) failed.push(labelOf(item.targetKey)); else done++;
+          }).catch(function(){ failed.push(labelOf(item.targetKey)); });
+        });
+      });
+      return chain.then(function(){
+        running=false;
+        // ખુલ્લો વર્ગ ફરી લોડ કરો જેથી નવા વિદ્યાર્થીઓ દેખાય
+        var realSave=saveClass; saveClass=function(){};
+        try{ switchClass(curKey()); }finally{ saveClass=realSave; }
+        if(manual||addTotal>0){
+          alert((manual?'પ્રમોશન પૂરું થયું.':'🎓 નવું શૈક્ષણિક વર્ષ '+targetYear+' શરૂ થયું છે.')+
+            '\n\n'+addTotal+' વિદ્યાર્થી ઉપરના ધોરણમાં આવી ગયા છે.'+
+            (onlyKey?'':'\nબાલવાટિકા ખાલી છે, નવા બાળકો ઉમેરો.'+
+              '\nધોરણ 8 ના '+plan.std8Left+' વિદ્યાર્થી શાળા છોડી ગયા ગણાશે; એમનું '+sourceYear+' નું પરિણામ પત્રક અને માર્કશીટ એ વર્ષમાં સલામત છે.')+
+            (failed.length?'\n\n⚠️ આ વર્ગો Firebase માં ગયા નથી: '+failed.join(', ')+'\nઈન્ટરનેટ તપાસો.':''));
+        }
+        return true;
+      });
+    }).catch(function(e){
+      running=false;
+      if(manual) alert('પ્રમોશનમાં ભૂલ આવી: '+(e&&e.message||e));
+      return false;
+    });
+  }
+  window.promoteStudentsManual=function(){ promote(true,null); };
+
+  // ---- આપોઆપ પ્રમોશન : ફક્ત ચાલુ શૈક્ષણિક વર્ષમાં ----
+  var autoTried={};
+  setInterval(function(){
+    if(running||!role()) return;
+    if(window.__entryLocked) return;
+    if(window.__allClassesReady&&!__allClassesReady()) return;
+    var targetYear=selectedAcadYear();
+    if(targetYear!==currentAcadYear()) return; // જાતે પસંદ કરેલા બીજા વર્ષમાં આપોઆપ નહીં
+    if(acadYearStart(targetYear)<=2026) return;
+    if(isPrincipal()){
+      var key=schoolId()+'|'+targetYear+'|all';
+      if(autoTried[key]) return;
+      autoTried[key]=1;
+      promote(false,null);
+    }else if(role()==='teacher'){
+      if(Number(currentStd)===103) return; // બાલવાટિકા ખાલી જ રહે
+      var k=schoolId()+'|'+targetYear+'|'+curKey();
+      if(autoTried[k]) return;
+      autoTried[k]=1;
+      promote(false,curKey());
+    }
+  },3000);
+
+  // ---- આચાર્ય પેનલમાં બટન ----
+  function addPromotionButton(){
+    var panel=document.getElementById('principalReports');
+    if(!panel||document.getElementById('promotionBtn')) return;
+    var div=document.createElement('div');
+    div.style.cssText='display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed #86efac';
+    div.innerHTML='<b style="color:#14532d">🎓 નવું વર્ષ :</b>'+
+      '<button type="button" class="btn btn-success" id="promotionBtn" onclick="promoteStudentsManual()">⬆️ વિદ્યાર્થીઓને ઉપરના ધોરણમાં લઈ જાઓ</button>'+
+      '<span style="font-size:.85rem;font-weight:700;color:#475569">પસંદ કરેલા વર્ષમાં ગયા વર્ષના વિદ્યાર્થીઓ આવશે. ચાલુ વર્ષ શરૂ થતાં આ આપોઆપ થશે.</span>';
+    panel.appendChild(div);
+  }
+  addPromotionButton();
+  setInterval(addPromotionButton,1000);
 })();
 </script>
 </body>
