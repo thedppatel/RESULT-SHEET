@@ -724,7 +724,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 બોર્ડર + નામ ઓપ્શન</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 આધાર ડાયસ નંબર સુધારો</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1834,6 +1834,19 @@ function parseStdValue(v){
   const r=low.replace(/[^ivx]/g,'');
   return roman[r]||NaN;
 }
+function cleanUidValue(v){
+  let s=String(v==null?'':v).trim();
+  s=s.replace(/^['\u2018\u2019`]+/,'').replace(/['\u2018\u2019`]+$/,'');
+  s=s.replace(/[\s-]/g,'');
+  if(/^\d+\.0+$/.test(s)) s=s.replace(/\.0+$/,'');
+  const m=s.match(/^(\d+)(?:\.(\d+))?[eE]\+?(\d+)$/);
+  if(m){
+    const digits=m[1]+(m[2]||'');
+    const exp=Number(m[3]);
+    s=digits.padEnd(exp+1,'0').slice(0,exp+1);
+  }
+  return s;
+}
 function detectImportCols(row){
   const f={names:[],firsts:[],middles:[],lasts:[],guardians:[],mothers:[],fathers:[]};
   (row||[]).forEach((cell,c)=>{
@@ -1873,9 +1886,18 @@ function detectImportCols(row){
     const isSchoolDise=(/school|શાળા/.test(h)&&/dise|udise|ડાયસ/.test(h))
       ||['disecode','udisecode','schooldisecode','schooludisecode','dise','udise','ડાયસકોડ','શાળાનોડાયસકોડ'].includes(h);
     if(isSchoolDise) f.schoolDise=c;
-    else if(/childuid|childunique|uniquechild|childid|studentuid|studentunique|aadha+r|apaar|uniqueid|dise.*student|student.*dise/.test(h)
-      ||['uid','pen','pennumber','childid','studentid','diseid','studentdiseid','ચાઈલ્ડયુઆઈડી','આધારડાયસ','આધારડાયસનંબર'].includes(h)
-      ||/ચાઈલ્ડ|આધાર/.test(h)) f.childUid=c;
+    else{
+      // AadhaarUID ખાનું જ સાચું છે; બીજું Aadhaar વાળું ખાનું એને બદલી ન નાખે
+      let uidPri=0;
+      if(['aadhaaruid','aadharuid','childuid','childuniqueid','uniquechildid','studentuid','apaarid','pennumber','ચાઈલ્ડયુઆઈડી','આધારડાયસ','આધારડાયસનંબર'].includes(h)) uidPri=100;
+      else if(/aadha+ruid|childuid/.test(h)) uidPri=90;
+      else if(/apaar|^pen$/.test(h)) uidPri=70;
+      else if(/ચાઈલ્ડ|આધારડાયસ/.test(h)) uidPri=80;
+      else if(/childunique|uniquechild|childid|studentunique|uniqueid/.test(h)||['uid','studentid','diseid','studentdiseid'].includes(h)) uidPri=50;
+      else if(/aadha+r|આધાર/.test(h)) uidPri=40;
+      else if(/dise.*student|student.*dise/.test(h)) uidPri=30;
+      if(uidPri>(f.childUidPri||0)){ f.childUid=c; f.childUidPri=uidPri; }
+    }
     if(isMother){ f.mother=c; f.mothers.push(c); }
     if(isFather){ f.father=c; f.fathers.push(c); }
     if(isGuardian) f.guardian=c;
@@ -2017,7 +2039,7 @@ importCTSExcel = async function(e){
  const file=e.target.files[0]; if(!file) return;
  try{
   const sheets=await parseExcelRows(file);
-  const groups={}, seen={}; let total=0, skipped={}, noName=0, headersSeen=[], nameColsSeen=[], detectedSchoolDise='', uidCount=0, motherCount=0;
+  const groups={}, seen={}; let total=0, skipped={}, noName=0, headersSeen=[], nameColsSeen=[], detectedSchoolDise='', uidCount=0, motherCount=0, uidSample='';
   sheets.forEach(({name:sheetName,rows})=>{
    let hi=-1, cols={}, bestScore=-1;
    for(let r=0;r<Math.min(rows.length,50);r++){
@@ -2085,10 +2107,10 @@ importCTSExcel = async function(e){
      let sec = cols.section!==undefined ? normSection(row[cols.section]) : 'A';
      const secInStd=rawStd.match(/[- ]\s*([ABCDઅબકડ])\s*$/i);
      if(cols.section===undefined&&secInStd) sec=normSection(secInStd[1]);
-     const gr = cols.gr!==undefined ? String(row[cols.gr]||'').trim().replace(/\.0$/,'') : '';
-     const cleanId=v=>String(v??'').trim().replace(/\.0$/,'').replace(/[\s-]/g,'');
+     const gr = cols.gr!==undefined ? cleanUidValue(row[cols.gr]) : '';
+     const cleanId=cleanUidValue;
      const childUid=cols.childUid!==undefined?cleanId(row[cols.childUid]):'';
-     if(childUid) uidCount++;
+     if(childUid){ uidCount++; if(!uidSample) uidSample=childUid; }
      const schoolDiseVal=cols.schoolDise!==undefined?cleanId(row[cols.schoolDise]):'';
      if(schoolDiseVal&&!detectedSchoolDise) detectedSchoolDise=schoolDiseVal;
      const cellTxt=c=>c!==undefined?String(row[c]||'').trim():'';
@@ -2130,7 +2152,7 @@ importCTSExcel = async function(e){
     let old=[],oldMeta={},oldSnap={}; try{ oldSnap=JSON.parse(localStorage.getItem(classKey(key))||'{}'); old=oldSnap.students||[]; oldMeta=oldSnap.meta||{}; }catch(_){}
     const matchedOld=new Set();
     groups[key].forEach(st=>{
-      const o=old.find(x=>!matchedOld.has(x)&&((x.childUid&&st.childUid&&String(x.childUid)===String(st.childUid))||(x.grNo&&st.grNo&&String(x.grNo)===String(st.grNo))||x.name===st.name||(x.nameEn&&st.nameEn&&x.nameEn.toLowerCase()===st.nameEn.toLowerCase())));
+      const o=old.find(x=>!matchedOld.has(x)&&((x.childUid&&st.childUid&&cleanUidValue(x.childUid)===cleanUidValue(st.childUid))||(x.grNo&&st.grNo&&String(x.grNo)===String(st.grNo))||x.name===st.name||(x.nameEn&&st.nameEn&&x.nameEn.toLowerCase()===st.nameEn.toLowerCase())));
       if(o){
         matchedOld.add(o);
         const merged=Object.assign({},o,st);
@@ -2145,6 +2167,7 @@ importCTSExcel = async function(e){
         merged.patrakBDetail=o.patrakBDetail; merged.hpc=o.hpc||{}; merged.nipun=o.nipun||{};
         merged.parentMobile=st.parentMobile||o.parentMobile||'';
         ['childUid','fatherName','motherName','guardianName','medium','address'].forEach(k=>{ if(!st[k]&&o[k]) merged[k]=o[k]; });
+         if(merged.childUid) merged.childUid=cleanUidValue(merged.childUid);
         Object.assign(st,merged);
       }
     });
@@ -2199,7 +2222,7 @@ importCTSExcel = async function(e){
   const sampleNames=(groups[targetKey]||[]).slice(0,3).map(s=>s.name).filter(Boolean);
   if(sampleNames.length) msg+='\n\nનામ આ રીતે આવ્યા છે:\n'+sampleNames.join('\n');
   if(nameColsSeen.length) msg+='\n\nExcel માં નામના ખાના મળ્યા: '+nameColsSeen.join(', ');
-  msg+=uidCount?'\nચાઈલ્ડ યુઆઈડી મળ્યા: '+uidCount+' વિદ્યાર્થીના':'\n⚠️ Excel માં ચાઈલ્ડ યુઆઈડી નું ખાનું મળ્યું નથી. માર્કશીટમાં એ ખાનું ખાલી રહેશે, માર્ક્સ એન્ટ્રી ફોર્મમાં હાથે ભરી શકાશે.';
+  msg+=uidCount?'\nચાઈલ્ડ યુઆઈડી (આધાર ડાયસ) મળ્યા: '+uidCount+' વિદ્યાર્થીના'+(uidSample?'\nનમૂનો: '+uidSample:''):'\n⚠️ Excel માં ચાઈલ્ડ યુઆઈડી નું ખાનું મળ્યું નથી. માર્કશીટમાં એ ખાનું ખાલી રહેશે, માર્ક્સ એન્ટ્રી ફોર્મમાં હાથે ભરી શકાશે.';
   msg+=motherCount?'\nમાતાનું નામ મળ્યા: '+motherCount+' વિદ્યાર્થીના':'\n⚠️ Excel માં માતાનું નામ (Mother Name) નું ખાનું મળ્યું નથી. Excel ના ઉપરના ખાનાના નામ દેખાય એવો સ્ક્રીનશોટ મોકલજો.';
   if(detectedSchoolDise) msg+='\nશાળાનો ડાયસકોડ: '+detectedSchoolDise;
   const sk=Object.keys(skipped);
@@ -2319,8 +2342,10 @@ function msYearFull(){
   const m=String(y).match(/^(\d{4})-(\d{2})$/);
   return m?m[1]+'-'+(Number(m[1])+1):y;
 }
+function msChildUid(st){ return cleanUidValue(st&&st.childUid); }
 function msSchoolDise(st){
-  return valSafe('schoolDise')||((st&&st.childUid&&String(st.childUid).length>=11)?String(st.childUid).slice(0,11):'');
+  const uid=msChildUid(st);
+  return cleanUidValue(valSafe('schoolDise'))||(uid.length>=11?uid.slice(0,11):'');
 }
 function msTaluka(){
   const td=valSafe('talukaDist');
@@ -2402,7 +2427,7 @@ function patrakFPage1(st,idx,term,workDays,present,attPct){
   '<div class="ms-box"><div class="ms-box-title">વિદ્યાર્થીની વિગત</div>'+
     '<div class="ms-row ms-std-row">'+msField('ધોરણ',currentStd===103?'બાલવાટિકા':currentStd)+msField('વર્ગ',msEsc(currentSection))+'</div>'+
     '<div class="ms-row">'+msField('નામ',msNameHtml(st))+'</div>'+
-    '<div class="ms-row">'+msField('જન્મ તારીખ',msEsc(msDob(st)))+msField('ચાઈલ્ડ યુઆઈડી',msEsc(st.childUid||''),'wide')+'</div>'+
+    '<div class="ms-row">'+msField('જન્મ તારીખ',msEsc(msDob(st)))+msField('ચાઈલ્ડ યુઆઈડી',msEsc(msChildUid(st)),'wide')+'</div>'+
     '<div class="ms-row">'+msField('કાર્ય દિવસ',msEsc(workDays))+msField('હાજર દિવસ',msEsc(present))+msField('હાજરી',msEsc(attPct))+'</div>'+
     '<div class="ms-row">'+msField('પિતા/વાલીનું નામ',msEsc(msFather(st)))+'</div>'+
     '<div class="ms-row">'+msField('માતાનું નામ',msEsc(properIfLatin(st.motherName||'')))+'</div>'+
@@ -2417,7 +2442,7 @@ function patrakFPage2Top(st,idx,term){
     '<div class="ms-row">'+msField('શાળાનું નામ',msEsc(valSafe('schoolName')))+'</div>'+
     '<div class="ms-row">'+msField('શાળાનો ડાયસકોડ',msEsc(msSchoolDise(st)),'wide')+msField('ધોરણ',currentStd===103?'બાલવાટિકા':currentStd)+msField('વર્ગ',msEsc(currentSection))+'</div>'+
     '<div class="ms-row">'+msField('નામ',msNameHtml(st))+'</div>'+
-    '<div class="ms-row">'+msField('ચાઈલ્ડ યુઆઈડી',msEsc(st.childUid||''),'wide')+msField('હાજરી પત્રક નંબર',idx+1)+'</div>'+
+    '<div class="ms-row">'+msField('ચાઈલ્ડ યુઆઈડી',msEsc(msChildUid(st)),'wide')+msField('હાજરી પત્રક નંબર',idx+1)+'</div>'+
   '</div>';
 }
 function patrakFFoot(){
@@ -3294,7 +3319,7 @@ function renderEntryStudent(){
     +'<label>લિંગ<select onchange="updEntryField(\'gender\',this.value)"><option value="">--</option><option value="Male"'+(st.gender==='Male'?' selected':'')+'>કુમાર</option><option value="Female"'+(st.gender==='Female'?' selected':'')+'>કન્યા</option></select></label>'
     +'<label>જાતિ<select onchange="updEntryField(\'socialCat\',this.value)"><option value="">--</option>'+['General','OBC','SC','ST'].map(c=>'<option'+(st.socialCat===c?' selected':'')+'>'+c+'</option>').join('')+'</select></label>'
      +'<label>જન્મ તારીખ<input value="'+entryEsc(st.dob||'')+'" placeholder="DD/MM/YYYY" onchange="updEntryField(\'dob\',this.value)"></label>'
-    +'<label>ચાઈલ્ડ યુઆઈડી (આધાર ડાયસ નંબર)<input inputmode="numeric" value="'+entryEsc(st.childUid||'')+'" onchange="updEntryField(\'childUid\',this.value.replace(/[\\s-]/g,\'\'))"></label>'
+    +'<label>ચાઈલ્ડ યુઆઈડી (આધાર ડાયસ નંબર)<input inputmode="numeric" value="'+entryEsc(cleanUidValue(st.childUid))+'" onchange="updEntryField(\'childUid\',cleanUidValue(this.value))"></label>'
     +'<label>પિતા/વાલીનું નામ<input value="'+entryEsc(st.fatherName||st.guardianName||'')+'" onchange="updEntryField(\'fatherName\',this.value)"></label>'
     +'<label>માતાનું નામ<input value="'+entryEsc(st.motherName||'')+'" onchange="updEntryField(\'motherName\',this.value)"></label>'
     +'<label>માધ્યમ<input value="'+entryEsc(st.medium||'')+'" placeholder="Gujarati" onchange="updEntryField(\'medium\',this.value)"></label>'
