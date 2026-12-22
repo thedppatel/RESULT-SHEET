@@ -3,12 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | RESULT SHEET | નવું 21-12-2026</title>
-<meta name="app-version" content="2026-12-22-tab-fast">
+<title>પરિણામ પત્રક | RESULT SHEET | નવું 22-12-2026</title>
+<meta name="app-version" content="2026-12-22-login-fast">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
-  #loginOverlay{visibility:visible!important}
   html.logged-in body{visibility:visible!important}
+  /* લોગિન બોક્સ સૌથી પહેલા દેખાય અને ઈમેલ લખી શકાય */
+  #loginOverlay{visibility:visible!important;position:fixed;inset:0;height:100dvh;overflow-y:auto;background:linear-gradient(135deg,#1e3a8a,#0f766e);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;color:#0f172a;font-family:Roboto,'Hind Vadodara',sans-serif}
+  #loginBox{background:#fff;border-radius:18px;padding:26px 24px;max-width:420px;width:100%;margin:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center;box-sizing:border-box}
+  #loginBox h2{margin:4px 0;color:#14532d}
+  #loginBox input{width:100%;box-sizing:border-box;padding:12px;border:2px solid #94a3b8;border-radius:10px;font-size:16px!important;line-height:1.4;font-family:Roboto,'Hind Vadodara',sans-serif;margin-top:12px;background:#fff!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a!important;caret-color:#14532d;opacity:1!important}
+  #loginBox input::placeholder{color:#64748b!important;-webkit-text-fill-color:#64748b!important;opacity:1!important}
+  #loginBox input:focus{outline:3px solid #bbf7d0;border-color:#16a34a}
+  #loginPin{display:none;text-align:center;letter-spacing:6px;font-weight:800}
+  #loginChoice{display:none;margin-top:10px}
+  #loginChoice button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:2px solid #0f766e;background:#f0fdfa;font-family:inherit;font-weight:800;cursor:pointer;color:#0f172a}
+  #loginBtn{width:100%;margin-top:12px;padding:12px;font-size:1.05rem;background:#15803d;color:#fff;border:1px solid #15803d;border-radius:10px;font-weight:800;cursor:pointer;font-family:inherit}
+  #loginBtn:disabled{opacity:.65;cursor:wait}
+  #loginStatus{color:#475569;font-weight:700;margin-top:10px;min-height:1.2em}
+  #loginError{color:#b91c1c;font-weight:700;margin-top:6px;min-height:1.2em}
+  @media(max-height:560px){#loginOverlay{align-items:flex-start}#loginBox{margin-top:8px}}
+  @media(max-width:480px){#loginBox{padding:22px 18px}}
 </style>
 <meta name="theme-color" content="#1e3a8a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -21,9 +36,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<!-- Excel લાયબ્રેરી લોગિન વખતે લોડ નહીં થાય; Excel બટન દબાવો ત્યારે જ લોડ થશે -->
 <style>
   :root {
     --primary: #1e3a8a;
@@ -829,13 +846,46 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 </style>
 </head>
 <body>
+<div id="loginOverlay" style="display:flex">
+  <div id="loginBox">
+    <div style="font-size:40px">🏫</div>
+    <h2>પરિણામ પત્રક</h2>
+    <div style="font-weight:700;color:#475569">તમારો ઈમેલ નાખીને અંદર આવો</div>
+    <input type="email" id="loginEmail" placeholder="તમારો ઈમેલ" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" onkeydown="if(event.key==='Enter')doTeacherLogin()">
+    <input type="password" id="loginPin" placeholder="આચાર્ય PIN" inputmode="numeric" maxlength="8" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')doTeacherLogin()">
+    <div id="loginChoice"></div>
+    <button id="loginBtn" type="button" onclick="doTeacherLogin()">Login</button>
+    <div id="loginStatus">એપ લોડ થાય છે… ઈમેલ લખી શકો છો.</div>
+    <div id="loginError"></div>
+    <div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષક ફક્ત ઈમેલથી અંદર આવશે અને એને પોતાનું ધોરણ-વર્ગ જ દેખાશે. આચાર્યને ઈમેલ સાથે PIN પણ નાખવો પડશે.</div>
+  </div>
+</div>
+<script>
+(function(){
+  var e=document.getElementById('loginEmail');
+  try{ var last=localStorage.getItem('parinam_last_login_email')||''; if(last&&!e.value)e.value=last; }catch(_){ }
+  e.addEventListener('input',function(){ try{localStorage.setItem('parinam_last_login_email',e.value.trim().toLowerCase());}catch(_){ } });
+  e.addEventListener('focus',function(){ setTimeout(function(){ try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){ } },350); });
+  window.__loginClickedEarly=false;
+  window.doTeacherLogin=function(){
+    window.__loginClickedEarly=true;
+    var st=document.getElementById('loginStatus');
+    if(st)st.textContent='એપ લોડ થાય છે… લોગિન નોંધી લીધું છે, તૈયાર થતાં આપોઆપ આગળ વધશે.';
+  };
+  setTimeout(function(){
+    if(window.__loginLogicReady) return;
+    var st=document.getElementById('loginStatus');
+    if(st)st.textContent='☁️ એપ/ઇન્ટરનેટ લોડ ધીમું છે… લખેલો ઈમેલ એમ જ રહેશે, થોડી વાર રાહ જુઓ.';
+  },8000);
+})();
+</script>
 
 <header>
   <div>
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 ટેબ બદલવાનું ઝડપી કર્યું</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 લોગિન ઝડપી + ઈમેલ દેખાશે</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1537,7 +1587,8 @@ function importCTSExcel(e){
  reader.readAsArrayBuffer(file);
 }
 
-function exportExcel() {
+async function exportExcel() {
+  try{ await loadXLSX(); }catch(e){ alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.'); return; }
   const scheme = markScheme();
   const rows = students.map((st, idx) => {
     const c = calcStudent(st);
@@ -1918,7 +1969,7 @@ setInterval(function(){
   updateAcadYearUI();
 })();
 // Enter = આગળનું ખાનું
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.closest&&e.target.closest('#tbodyPatrak')){
   e.preventDefault(); const inp=[...document.querySelectorAll('#tbodyPatrak input,#tbodyPatrak select')];
   const i=inp.indexOf(e.target); if(inp[i+1]){ inp[i+1].focus(); if(inp[i+1].select)inp[i+1].select(); } }});
 const _renderTable = renderTable;
@@ -2149,6 +2200,7 @@ async function parseExcelRows(file){
       if(typeof XLSX==='undefined') throw err;
     }
   }
+  if(typeof XLSX==='undefined'&&typeof loadXLSX==='function'){ try{ await loadXLSX(); }catch(_){ } }
   if(typeof XLSX!=='undefined'){
     const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array'});
     return wb.SheetNames.map(sn=>({name:sn,rows:XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''})}));
@@ -4596,6 +4648,10 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   var session=null;
   var pendingEmail='';
   var pendingPin='';
+  var teachersCloudReady=false, schoolsCloudReady=false;
+  var teachersCloudError='', schoolsCloudError='';
+  var loginWaitTimer=null, loginWaitStarted=0, loginWaitRetried=false;
+  var loginChecking=false, loginEntering=false;
   var HOME_SCHOOL_NAME=(document.getElementById('schoolName')||{}).value||'મારી શાળા';
 
   try{ teachers=JSON.parse(localStorage.getItem('parinam_teachers_v1')||'[]'); }catch(e){ teachers=[]; }
@@ -4694,24 +4750,90 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }`;
   document.head.appendChild(css);
 
-  // ---- લોગિન પડદો ----
-  var loginOverlay=document.createElement('div');
-  loginOverlay.id='loginOverlay';
-  loginOverlay.innerHTML=
-    '<div id="loginBox">'+
-    '<div style="font-size:40px">🏫</div>'+
-    '<h2>પરિણામ પત્રક</h2>'+
-    '<div style="font-weight:700;color:#475569">તમારો ઈમેલ નાખીને અંદર આવો</div>'+
-    '<input type="email" id="loginEmail" placeholder="તમારો ઈમેલ" autocomplete="email" '+
-    'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
-    '<input type="password" id="loginPin" placeholder="આચાર્ય PIN" inputmode="numeric" maxlength="8" autocomplete="off" '+
-    'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
-    '<div id="loginChoice"></div>'+
-    '<button class="btn btn-success" style="width:100%;margin-top:12px;padding:12px;font-size:1.05rem" onclick="doTeacherLogin()">Login</button>'+
-    '<div id="loginError"></div>'+
-    '<div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષક ફક્ત ઈમેલથી અંદર આવશે અને એને પોતાનું ધોરણ-વર્ગ જ દેખાશે. આચાર્યને ઈમેલ સાથે PIN પણ નાખવો પડશે.</div>'+
-    '</div>';
-  document.body.appendChild(loginOverlay);
+  // ---- લોગિન પડદો : પેજની શરૂઆતમાં મૂકેલો જ વાપરો, જેથી લખેલો ઈમેલ જળવાઈ રહે ----
+  var loginOverlay=document.getElementById('loginOverlay');
+  if(!loginOverlay){
+    loginOverlay=document.createElement('div');
+    loginOverlay.id='loginOverlay';
+    loginOverlay.innerHTML=
+      '<div id="loginBox">'+
+      '<div style="font-size:40px">🏫</div>'+
+      '<h2>પરિણામ પત્રક</h2>'+
+      '<div style="font-weight:700;color:#475569">તમારો ઈમેલ નાખીને અંદર આવો</div>'+
+      '<input type="email" id="loginEmail" placeholder="તમારો ઈમેલ" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" '+
+      'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
+      '<input type="password" id="loginPin" placeholder="આચાર્ય PIN" inputmode="numeric" maxlength="8" autocomplete="off" enterkeyhint="go" '+
+      'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
+      '<div id="loginChoice"></div>'+
+      '<button id="loginBtn" type="button" onclick="doTeacherLogin()">Login</button>'+
+      '<div id="loginStatus"></div>'+
+      '<div id="loginError"></div>'+
+      '<div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષક ફક્ત ઈમેલથી અંદર આવશે અને એને પોતાનું ધોરણ-વર્ગ જ દેખાશે. આચાર્યને ઈમેલ સાથે PIN પણ નાખવો પડશે.</div>'+
+      '</div>';
+    document.body.appendChild(loginOverlay);
+  }
+  (function(){
+    var inp=document.getElementById('loginEmail');
+    try{
+      var last=localStorage.getItem('parinam_last_login_email')||'';
+      if(inp&&last&&!inp.value) inp.value=last;
+    }catch(e){}
+  })();
+  function setLoginStatus(msg,color){
+    var el=document.getElementById('loginStatus');
+    if(el){ el.textContent=msg||''; el.style.color=color||'#475569'; }
+  }
+  function loginDataReady(){ return teachersCloudReady&&schoolsCloudReady; }
+  function updateLoginReadyStatus(){
+    if(session||loginEntering) return;
+    if(window.__firebaseSdkFailed){
+      setLoginStatus('🔴 Firebase લોડ થયું નથી. ઇન્ટરનેટ તપાસીને પેજ ફરી ખોલો.','#b91c1c'); return;
+    }
+    if(teachersCloudError||schoolsCloudError){
+      setLoginStatus('🔴 યાદી Firebase માંથી આવી નહીં. ઇન્ટરનેટ તપાસો; યાદી આવતાં આપોઆપ આગળ વધશે.','#b91c1c'); return;
+    }
+    if(loginDataReady()){
+      setLoginStatus('✅ યાદી તૈયાર છે. ઈમેલ લખીને Login દબાવો.','#15803d');
+    }else if(teachers.length||schools.length){
+      setLoginStatus('ઈમેલ લખીને Login દબાવો. નવી યાદી પાછળ લોડ થાય છે…','#475569');
+    }else{
+      setLoginStatus('☁️ શિક્ષકો/શાળાની યાદી લોડ થાય છે… ઈમેલ લખી શકો છો.','#b45309');
+    }
+  }
+  function markLoginDataReady(kind){
+    if(kind==='teachers'){ teachersCloudReady=true; teachersCloudError=''; }
+    if(kind==='schools'){ schoolsCloudReady=true; schoolsCloudError=''; }
+    updateLoginReadyStatus();
+  }
+  window.__markLoginDataError=function(kind,msg){
+    if(kind==='teachers') teachersCloudError=msg||'ભૂલ';
+    if(kind==='schools') schoolsCloudError=msg||'ભૂલ';
+    updateLoginReadyStatus();
+  };
+  function stopLoginWait(){
+    if(loginWaitTimer){ clearInterval(loginWaitTimer); loginWaitTimer=null; }
+    loginWaitStarted=0; loginWaitRetried=false;
+  }
+  function startLoginWait(){
+    if(loginWaitTimer) return;
+    loginWaitStarted=Date.now(); loginWaitRetried=false;
+    loginWaitTimer=setInterval(function(){
+      if(session||loginEntering||!pendingEmail){ stopLoginWait(); return; }
+      if(loginDataReady()){ stopLoginWait(); updateLoginReadyStatus(); return; }
+      var sec=Math.max(1,Math.round((Date.now()-loginWaitStarted)/1000));
+      if(window.__firebaseSdkFailed){
+        setLoginStatus('🔴 Firebase લોડ થયું નથી. ઇન્ટરનેટ તપાસીને પેજ ફરી ખોલો.','#b91c1c');
+      }else if(sec>=10){
+        setLoginStatus('☁️ ઇન્ટરનેટ ધીમું છે… યાદી લોડ થાય છે ('+sec+' સેકન્ડ). યાદી આવતાં આપોઆપ લોગિન થશે, પેજ બંધ ન કરો.','#b45309');
+      }else{
+        setLoginStatus('☁️ શિક્ષકો/શાળાની યાદી લોડ થાય છે… ('+sec+' સેકન્ડ) યાદી આવતાં આપોઆપ લોગિન થશે.','#b45309');
+      }
+      if(sec>=8&&!loginWaitRetried&&window.__retryFirebaseLoad){
+        loginWaitRetried=true;
+        try{ window.__retryFirebaseLoad(); }catch(e){}
+      }
+    },1000);
+  }
 
   // ---- શિક્ષક યાદી (એડમિન) પડદો ----
   var stdOptions='<option value="103">બાલવાટિકા</option>'+
@@ -4775,6 +4897,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     }
   }
   window.applyRemoteTeachers=function(remote){
+    markLoginDataReady('teachers');
     var items=[],remoteAt=0;
     if(Array.isArray(remote)){ items=remote; }
     else if(remote&&typeof remote==='object'){
@@ -4782,17 +4905,19 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       if(items&&!Array.isArray(items)) items=Object.keys(items).map(function(k){return items[k];});
       remoteAt=Number(remote.updatedAt||0);
     }
-    if(remoteAt>teachersUpdatedAt){
+    var adoptTeachers=remoteAt>teachersUpdatedAt||(!teachers.length&&items&&items.length);
+    if(adoptTeachers){
       teachers=items||[];
-      teachersUpdatedAt=remoteAt;
+      teachersUpdatedAt=Math.max(remoteAt,teachersUpdatedAt);
       saveTeachersLocal();
-      renderTeacherList();
+      if(teacherOverlay.style.display==='block') renderTeacherList();
       revalidateSession();
-      if(pendingEmail) tryLogin(pendingEmail,true,pendingPin);
     }else if(remoteAt===0&&(!items||!items.length)&&teachers.length&&window.cloudSaveTeachers){
       // Firebase માં કંઈ જ ન હોય તો જ પહેલી વાર ઉપર મોકલો
       cloudSaveTeachers(teachers,teachersUpdatedAt).catch(function(){});
     }
+    if(pendingEmail&&!session) tryLogin(pendingEmail,!loginDataReady(),pendingPin);
+    updateLoginReadyStatus();
   };
 
   function saveSchoolsLocal(){
@@ -4808,6 +4933,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }
   window.applyRemoteSchools=function(remote){
     schoolsCloudLoaded=true;
+    markLoginDataReady('schools');
     var items=[],remoteAt=0;
     if(Array.isArray(remote)){ items=remote; }
     else if(remote&&typeof remote==='object'){
@@ -4815,21 +4941,23 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       if(items&&!Array.isArray(items)) items=Object.keys(items).map(function(k){return items[k];});
       remoteAt=Number(remote.updatedAt||0);
     }
-    if(remoteAt>schoolsUpdatedAt){
+    var adoptSchools=remoteAt>schoolsUpdatedAt||(!schools.length&&items&&items.length);
+    if(adoptSchools){
       schools=items||[];
-      schoolsUpdatedAt=remoteAt;
+      schoolsUpdatedAt=Math.max(remoteAt,schoolsUpdatedAt);
       saveSchoolsLocal();
-      renderSchoolList();
+      if(typeof schoolOverlay!=='undefined'&&schoolOverlay&&schoolOverlay.style.display==='block') renderSchoolList();
       revalidateSession();
       if(session){
         applySchoolProfile(session.schoolId);
-        if(typeof renderTable==='function') renderTable();
+        if(typeof updateBanner==='function') updateBanner();
       }
-      if(pendingEmail) tryLogin(pendingEmail,true,pendingPin);
     }else if(remoteAt===0&&(!items||!items.length)&&schools.length&&window.cloudSaveSchools){
       // Firebase માં કંઈ જ ન હોય તો જ પહેલી વાર ઉપર મોકલો
       cloudSaveSchools(schools,schoolsUpdatedAt).catch(function(){});
     }
+    if(pendingEmail&&!session) tryLogin(pendingEmail,!loginDataReady(),pendingPin);
+    updateLoginReadyStatus();
   };
   function escHtml(s){
     return String(s===null||s===undefined?'':s)
@@ -4924,12 +5052,14 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
         if(String(pin)!==adminPin)
           return {needPin:true,school:{name:'એડમિન'},error:'PIN ખોટો છે. સાચો એડમિન PIN નાખો.'};
       }else{
+        if(!schoolsCloudLoaded)
+          return {needPin:true,school:{name:'એડમિન'},error:pin
+            ? 'શાળાની યાદી લોડ થાય છે… યાદી આવતાં આપોઆપ લોગિન થશે.'
+            : 'તમારો એડમિન PIN નાખો. શાળાની યાદી પાછળ લોડ થાય છે…' };
         if(!pin) return {needPin:true,school:{name:'એડમિન'},
           error:'તમારો નવો એડમિન PIN બનાવો: ઓછામાં ઓછો ૪ અંકનો PIN નાખીને ફરી લોગિન દબાવો. પછી દર વખતે ઈમેલ + આ PIN જોઈશે.'};
         if(String(pin).length<4)
           return {needPin:true,school:{name:'એડમિન'},error:'PIN ઓછામાં ઓછો ૪ અંકનો રાખો.'};
-        if(!schoolsCloudLoaded&&window.cloudSaveSchools)
-          return {needPin:true,school:{name:'એડમિન'},error:'ડેટા લોડ થાય છે… થોડી વાર પછી ફરી લોગિન દબાવો.'};
         var rec=home||defaultHomeRecord();
         rec.pin=String(pin); rec.updatedAt=Date.now();
         if(home) schools=schools.map(function(s){return s.id==='home'?rec:s;});
@@ -4989,7 +5119,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     if(err&&msg) err.textContent=msg;
   }
   function revalidateSession(){
-    if(!session||session.role==='admin') return;
+    if(loginEntering||!session||session.role==='admin') return;
     if(session.role==='principal'){
       var rec=schoolById(session.schoolId);
       if(!rec){ forceLogout('તમારી શાળાનું ખાતું કાઢી નાખવામાં આવ્યું છે. એડમિનનો સંપર્ક કરો.'); return; }
@@ -5019,32 +5149,50 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     saveClass=function(){}; // જૂની શાળાનો ડેટા નવી શાળામાં સેવ ન થઈ જાય
     try{ switchClass(target); }finally{ saveClass=realSave; }
     applySchoolProfile(sid);
-    if(typeof renderTable==='function') renderTable();
+    if(typeof updateBanner==='function') updateBanner();
   }
   function tryLogin(email,silent,pin,chosenSchoolId){
+    if(loginEntering) return true;
     email=String(email||'').trim().toLowerCase();
     pin=String(pin||'').trim();
     var err=document.getElementById('loginError');
     var pinInp=document.getElementById('loginPin');
     var choice=document.getElementById('loginChoice');
     if(!email||email.indexOf('@')<0){
-      if(!silent) err.textContent='સાચો ઈમેલ લખો.';
+      stopLoginWait();
+      if(!silent){ err.textContent='સાચો ઈમેલ લખો.'; setLoginStatus('ઈમેલ તપાસીને ફરી Login દબાવો.','#b91c1c'); }
       return false;
     }
+    try{ localStorage.setItem('parinam_last_login_email',email); }catch(e){}
     var s=makeSession(email,pin,chosenSchoolId);
     if(!s){
       pendingEmail=email; pendingPin=pin;
-      if(!silent) err.textContent='આ ઈમેલ નોંધાયેલ નથી. આચાર્યને તમારું નામ, ધોરણ-વર્ગ અને ઈમેલ નોંધવા કહો.';
+      if(!loginDataReady()){
+        err.textContent='';
+        setLoginStatus('☁️ શિક્ષકો/શાળાની યાદી લોડ થાય છે… યાદી આવતાં આપોઆપ લોગિન થશે.','#b45309');
+        startLoginWait();
+      }else{
+        stopLoginWait();
+        if(!silent){
+          err.textContent=(teachersCloudError||schoolsCloudError)
+            ? 'યાદી Firebase માંથી આવી નહીં. ઇન્ટરનેટ તપાસીને ફરી Login દબાવો.'
+            : 'આ ઈમેલ નોંધાયેલ નથી. આચાર્યને તમારું નામ, ધોરણ-વર્ગ અને ઈમેલ નોંધવા કહો.';
+          setLoginStatus('✅ યાદી તૈયાર છે.','#15803d');
+        }
+      }
       return false;
     }
     if(s.needPin){
       pendingEmail=email; pendingPin=pin;
       if(pinInp){ pinInp.style.display='block'; if(!silent) pinInp.focus(); }
       err.textContent=s.error||('તમે '+(s.school?s.school.name:'શાળા')+' ના આચાર્ય છો. તમારો PIN નાખો.');
+      if(!loginDataReady()&&pin){ startLoginWait(); }
+      else { stopLoginWait(); setLoginStatus('PIN નાખીને Login દબાવો.','#475569'); }
       return false;
     }
     if(s.choose){
       pendingEmail=email;
+      stopLoginWait();
       if(choice){
         choice.style.display='block';
         choice.innerHTML='<div style="font-weight:800;color:#334155">તમારો ઈમેલ એકથી વધુ શાળામાં નોંધાયેલ છે. શાળા પસંદ કરો:</div>'+
@@ -5053,39 +5201,67 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
           }).join('');
       }
       err.textContent='';
+      setLoginStatus('શાળા પસંદ કરો.','#475569');
       return false;
     }
     if(s.error){
       pendingEmail=''; pendingPin='';
+      stopLoginWait();
       err.textContent=s.error;
+      setLoginStatus('','#475569');
       return false;
     }
     pendingEmail=''; pendingPin='';
+    stopLoginWait();
     session=s;
+    loginEntering=true;
     err.textContent='';
     if(pinInp){ pinInp.style.display='none'; pinInp.value=''; }
     if(choice){ choice.style.display='none'; choice.innerHTML=''; }
-    loginOverlay.style.display='none';
-    document.documentElement.classList.add('logged-in');
-    if(window.resetAcadYearToCurrent) resetAcadYearToCurrent();
-    enterSchoolContext(s);
-    applyAccess();
+    setLoginStatus('✅ લોગિન થઈ ગયું, વર્ગ ખોલું છું…','#15803d');
+    var loginBtn=document.getElementById('loginBtn');
+    if(loginBtn){ loginBtn.disabled=true; loginBtn.textContent='લોગિન થઈ ગયું…'; }
+    setTimeout(function(){
+      loginOverlay.style.display='none';
+      document.documentElement.classList.add('logged-in');
+      if(window.resetAcadYearToCurrent) resetAcadYearToCurrent();
+      enterSchoolContext(s);
+      applyAccess();
+      loginEntering=false;
+      if(loginBtn){ loginBtn.disabled=false; loginBtn.textContent='Login'; }
+    },30);
     return true;
   }
   window.chooseTeacherSchool=function(id){
     tryLogin(pendingEmail||document.getElementById('loginEmail').value,false,'',id);
   };
   window.doTeacherLogin=function(){
-    var pinInp=document.getElementById('loginPin');
-    tryLogin(document.getElementById('loginEmail').value,false,
-      pinInp&&pinInp.style.display!=='none'?pinInp.value:'');
+    if(loginChecking||loginEntering) return;
+    loginChecking=true;
+    var btn=document.getElementById('loginBtn');
+    if(btn){ btn.disabled=true; btn.textContent='તપાસું છું…'; }
+    setLoginStatus('ઈમેલ તપાસું છું…','#475569');
+    setTimeout(function(){
+      loginChecking=false;
+      if(btn&&!loginEntering){ btn.disabled=false; btn.textContent='Login'; }
+      var pinInp=document.getElementById('loginPin');
+      tryLogin(document.getElementById('loginEmail').value,false,
+        pinInp&&pinInp.style.display!=='none'?pinInp.value:'');
+    },30);
   };
   window.doLogout=function(){
+    var lastEmail=(session&&session.email)||'';
+    try{ if(!lastEmail) lastEmail=localStorage.getItem('parinam_last_login_email')||''; }catch(e){}
     session=null;
+    pendingEmail=''; pendingPin='';
+    loginChecking=false; loginEntering=false;
+    stopLoginWait();
     window.__loggedInSchool=null;
     document.documentElement.classList.remove('logged-in');
     localStorage.removeItem('parinam_login_v1');
-    document.getElementById('loginEmail').value='';
+    document.getElementById('loginEmail').value=lastEmail;
+    var loginBtn=document.getElementById('loginBtn');
+    if(loginBtn){ loginBtn.disabled=false; loginBtn.textContent='Login'; }
     var pinInp=document.getElementById('loginPin');
     if(pinInp){ pinInp.value=''; pinInp.style.display='none'; }
     var choice=document.getElementById('loginChoice');
@@ -5093,6 +5269,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     document.getElementById('loginError').textContent='';
     loginOverlay.style.display='flex';
     applyAccess();
+    updateLoginReadyStatus();
   };
 
   function allowedClasses(){
@@ -5716,14 +5893,16 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     doIndividualPrint(pages,'6mm 4mm 6mm 11mm');
   };
 
-  // દર વખતે એપ ખુલે ત્યારે ઈમેલ ફરજિયાત
+  // દર વખતે એપ ખુલે ત્યારે Login દબાવવું ફરજિયાત; ઈમેલ યાદ રહેશે, PIN યાદ નહીં રહે
   document.documentElement.classList.remove('logged-in');
   loginOverlay.style.display='flex';
   applyAccess();
-  setTimeout(function(){
-    var inp=document.getElementById('loginEmail');
-    if(inp) inp.focus();
-  },300);
+  window.__loginLogicReady=true;
+  updateLoginReadyStatus();
+  if(window.__loginClickedEarly){
+    window.__loginClickedEarly=false;
+    setTimeout(function(){ window.doTeacherLogin(); },50);
+  }
 })();
 </script>
 
@@ -6057,7 +6236,7 @@ window.FIREBASE_CONFIG = {
   // ===== ઇન્ટરનેટ / Firebase ડેટા વગર એન્ટ્રી બંધ =====
   var fbConnected=false, fbConnectedAt=0, teachersReady=false, schoolsReady=false;
   var loadStartedAt=0;
-  var entryLocked=true, lockMessage='', hasUnlocked=false, lockApplied=null, lockScanTimer=null;
+  var entryLocked=true, lockMessage='', hasUnlocked=false, lockApplied=null, lockScanTimer=null, hasLoggedInOnce=false;
   var DATA_CHANGE=/^(updField|updEntryField|updEntryNameEn|updScore|updEntryScore|updEntrySubjectValue|updPatrakB|pbUpd|updHpcLevel|updHpcNote|updNipunNote|updNipunScore|updNipunTotal|updNipunAbsent|setDomainLevel|setParentMobile|assignUnmatched|nipunDraftTotals|applyClassPreset|setNipunDate)\b/;
   var DATA_CLICK=/^(addStudent|delStudent|toggleLeftStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste|sortNamesNow|addTeacher|deleteTeacher|saveSchool|deleteSchool|regenSchoolPin|renewEditingSchool|applyScanMarks|applyGoogleSheetMarks|fetchGoogleSheetMarks)\b/;
   var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openGoogleSheetMarks|openScanPanel|pbSem|pbIdx|setPbSem|setPbStudent|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
@@ -6087,6 +6266,14 @@ window.FIREBASE_CONFIG = {
     return false;
   }
   function applyEntryLock(){
+    if(!window.__loggedInSchool){
+      window.__entryLocked=entryLocked;
+      if(lockBanner.style.display!=='none') lockBanner.style.display='none';
+      // લોગિન પહેલા આખા પેજના બધા ખાના વારંવાર તપાસવા નહીં, નહીંતર ઈમેલ લખવામાં અટકે
+      if(!hasLoggedInOnce||lockApplied===entryLocked) return;
+    }else{
+      hasLoggedInOnce=true;
+    }
     lockApplied=entryLocked;
     document.querySelectorAll('button,input,select,textarea').forEach(function(el){
       if(el.type==='hidden') return;
@@ -6153,7 +6340,7 @@ window.FIREBASE_CONFIG = {
   ['click','change','input'].forEach(function(ev){ document.addEventListener(ev,guardLocked,true); });
   if(window.MutationObserver){
     new MutationObserver(function(){
-      if(!entryLocked||lockScanTimer) return;
+      if(!window.__loggedInSchool||!entryLocked||lockScanTimer) return;
       lockScanTimer=setTimeout(function(){ lockScanTimer=null; if(entryLocked) applyEntryLock(); },200);
     }).observe(document.body,{childList:true,subtree:true});
   }
@@ -6219,6 +6406,7 @@ window.FIREBASE_CONFIG = {
     updateEntryLock();
   },function(e){
     teachersReady=false; (loadErrors=loadErrors||{}).teachers=e.code||e.message; updateEntryLock();
+    if(window.__markLoginDataError) __markLoginDataError('teachers',e.code||e.message);
     setStatus('🔴 શિક્ષકોની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
   });
   schoolsRef.on('value',function(snap){
@@ -6227,11 +6415,13 @@ window.FIREBASE_CONFIG = {
     updateEntryLock();
   },function(e){
     schoolsReady=false; (loadErrors=loadErrors||{}).schools=e.code||e.message; updateEntryLock();
+    if(window.__markLoginDataError) __markLoginDataError('schools',e.code||e.message);
     setStatus('🔴 શાળાઓની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
   });
   var lastSent={};       // key -> updatedAt (પોતાનો જ ડેટા પાછો આવે તો અવગણવા)
   var cloudReady=false;  // ખુલ્લા વર્ગનો ડેટા આવ્યા પછી જ એન્ટ્રી ખૂલે
   var readyKeys={}, classListeners={}, loadErrors={};
+  var classListenersAttached=false, classAttachToken=0, classAttachTimer=null;
   var readyWaiters=[];
   window.__allClassesReady=function(){ return Object.keys(readyKeys).length>=36; };
   function currentClassDataReady(){ return !!readyKeys[currentStd+'-'+currentSection]; }
@@ -6510,36 +6700,61 @@ window.FIREBASE_CONFIG = {
     setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+loadErrors[key]+' (Rules તપાસો)','#b91c1c');
     updateEntryLock();
   }
-  function attachClassListeners(){
+  function detachClassListeners(){
+    classAttachToken++;
+    if(classAttachTimer){ clearTimeout(classAttachTimer); classAttachTimer=null; }
     Object.keys(classListeners).forEach(function(k){
       try{ classListeners[k].ref.off('value',classListeners[k].cb); }catch(e){}
     });
     classListeners={};
+    classListenersAttached=false;
+  }
+  function attachClassListeners(){
+    detachClassListeners();
+    if(!window.__loggedInSchool) return;
+    classListenersAttached=true;
+    var myToken=classAttachToken, myRoot=rootRef;
+    var keys=[];
     [103,1,2,3,4,5,6,7,8].forEach(function(std){
-      ['A','B','C','D'].forEach(function(sec){
-        var key=std+'-'+sec, ref=rootRef.child(key);
-        var cb=function(snap){ applyRemoteClass(key,snap.val()); };
-        var eb=function(e){ onClassError(key,e); };
-        classListeners[key]={ref:ref,cb:cb};
-        ref.on('value',cb,eb);
-      });
+      ['A','B','C','D'].forEach(function(sec){ keys.push(std+'-'+sec); });
     });
+    var cur=currentStd+'-'+currentSection;
+    function attachOne(key){
+      if(classListeners[key]) return;
+      var ref=myRoot.child(key);
+      var cb=function(snap){ applyRemoteClass(key,snap.val()); };
+      var eb=function(e){ onClassError(key,e); };
+      classListeners[key]={ref:ref,cb:cb};
+      ref.on('value',cb,eb);
+    }
+    // પહેલા ખુલ્લો વર્ગ, બાકીના વર્ગો થોડી વાર પછી થોડા થોડા કરીને
+    attachOne(cur);
+    var rest=keys.filter(function(k){return k!==cur;}), idx=0;
+    function chunk(){
+      classAttachTimer=null;
+      if(myToken!==classAttachToken||rootRef!==myRoot||!window.__loggedInSchool) return;
+      var end=Math.min(idx+6,rest.length);
+      for(;idx<end;idx++) attachOne(rest[idx]);
+      if(idx<rest.length) classAttachTimer=setTimeout(chunk,120);
+    }
+    classAttachTimer=setTimeout(chunk,700);
   }
   window.__retryFirebaseLoad=function(){
     loadStartedAt=Date.now();
     if(!teachersReady) teachersRef.once('value').then(function(snap){
       teachersReady=true; if(window.applyRemoteTeachers) applyRemoteTeachers(snap.val()); updateEntryLock();
-    }).catch(function(e){ (loadErrors=loadErrors||{}).teachers=e.code||e.message; updateEntryLock(); });
+    }).catch(function(e){ (loadErrors=loadErrors||{}).teachers=e.code||e.message; if(window.__markLoginDataError) __markLoginDataError('teachers',e.code||e.message); updateEntryLock(); });
     if(!schoolsReady) schoolsRef.once('value').then(function(snap){
       schoolsReady=true; if(window.applyRemoteSchools) applyRemoteSchools(snap.val()); updateEntryLock();
-    }).catch(function(e){ (loadErrors=loadErrors||{}).schools=e.code||e.message; updateEntryLock(); });
+    }).catch(function(e){ (loadErrors=loadErrors||{}).schools=e.code||e.message; if(window.__markLoginDataError) __markLoginDataError('schools',e.code||e.message); updateEntryLock(); });
+    if(window.__loggedInSchool&&!classListenersAttached) attachClassListeners();
     var key=currentStd+'-'+currentSection;
-    if(!readyKeys[key]) rootRef.child(key).once('value').then(function(snap){
+    if(window.__loggedInSchool&&!readyKeys[key]) rootRef.child(key).once('value').then(function(snap){
       applyRemoteClass(key,snap.val());
     }).catch(function(e){ onClassError(key,e); });
     updateEntryLock();
   };
-  attachClassListeners();
+  // લોગિન પહેલા બધા વર્ગોનો ડેટા લોડ કરવો નહીં; ફક્ત શિક્ષકો/શાળાની યાદી આવે
   // લોગિન / વર્ષ બદલાય ત્યારે એ શાળા-વર્ષના ખાના સાથે જોડાઓ
   function setCloudRoot(){
     rootRef=classesRefFor(currentCloudSchool,currentCloudYear);
@@ -6550,11 +6765,15 @@ window.FIREBASE_CONFIG = {
     updateEntryLock();
     firstLoad=true;
     lastSent={};
-    attachClassListeners();
+    if(window.__loggedInSchool) attachClassListeners();
+    else detachClassListeners();
   }
   window.cloudSetSchool=function(sid){
     sid=sid||'home';
-    if(sid===currentCloudSchool) return;
+    if(sid===currentCloudSchool){
+      if(window.__loggedInSchool&&!classListenersAttached) attachClassListeners();
+      return;
+    }
     currentCloudSchool=sid;
     setCloudRoot();
   };
@@ -6564,6 +6783,14 @@ window.FIREBASE_CONFIG = {
     currentCloudYear=yr;
     setCloudRoot();
   };
+  // Firebase લોડ થાય એ પહેલા લોગિન થઈ ગયું હોય તો હવે વર્ગો જોડો
+  if(window.__loggedInSchool){
+    var needRoot=false;
+    if(currentCloudSchool!==window.__loggedInSchool){ currentCloudSchool=window.__loggedInSchool; needRoot=true; }
+    if(window.__acadYear&&currentCloudYear!==window.__acadYear){ currentCloudYear=window.__acadYear; needRoot=true; }
+    if(needRoot) setCloudRoot();
+    else if(!classListenersAttached) attachClassListeners();
+  }
 
   db.ref('.info/connected').on('value',function(s){
     if(s.val()===true){
@@ -6855,6 +7082,17 @@ async function exportPrintExcel(){
 
 <script>
 // ===== સુધારો: Excel ડાઉનલોડ + પ્રથમ સત્ર માર્કશીટ =====
+function loadXLSX(){
+ return new Promise(function(res,rej){
+  if(typeof XLSX!=='undefined')return res();
+  var urls=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+  var i=0;
+  (function next(){ if(i>=urls.length)return rej(new Error('લાયબ્રેરી લોડ ન થઈ'));
+   var sc=document.createElement('script');sc.src=urls[i++];
+   sc.onload=function(){typeof XLSX!=='undefined'?res():next();};
+   sc.onerror=next;document.head.appendChild(sc); })();
+ });
+}
 function loadExcelJS(){
  return new Promise(function(res,rej){
   if(typeof ExcelJS!=='undefined')return res();
@@ -8906,10 +9144,10 @@ function copyHubCode(source){
     navigator.clipboard.writeText(code).then(done).catch(function(){prompt('આ કોડ કોપી કરો:',code);});
   }else prompt('આ કોડ કોપી કરો:',code);
 }
-function exportHubExcel(source){
+async function exportHubExcel(source){
   var payload=hubPayload(source);
   if(!payload){alert('આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.');return;}
-  if(typeof XLSX==='undefined'){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
+  try{ await loadXLSX(); }catch(e){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
   if(source==='nipun'){
     var rows2=payload.list.map(function(x){
       return [x.seq,x.g||x.n,
