@@ -3,27 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | RESULT SHEET | નવું 22-12-2026</title>
-<meta name="app-version" content="2026-12-22-login-fast">
+<title>પરિણામ પત્રક | RESULT SHEET | નવું 21-12-2026</title>
+<meta name="app-version" content="2026-12-22-swift-tab7-only">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
+  #loginOverlay{visibility:visible!important}
   html.logged-in body{visibility:visible!important}
-  /* લોગિન બોક્સ સૌથી પહેલા દેખાય અને ઈમેલ લખી શકાય */
-  #loginOverlay{visibility:visible!important;position:fixed;inset:0;height:100dvh;overflow-y:auto;background:linear-gradient(135deg,#1e3a8a,#0f766e);z-index:10000;display:flex;align-items:center;justify-content:center;padding:16px;color:#0f172a;font-family:Roboto,'Hind Vadodara',sans-serif}
-  #loginBox{background:#fff;border-radius:18px;padding:26px 24px;max-width:420px;width:100%;margin:auto;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center;box-sizing:border-box}
-  #loginBox h2{margin:4px 0;color:#14532d}
-  #loginBox input{width:100%;box-sizing:border-box;padding:12px;border:2px solid #94a3b8;border-radius:10px;font-size:16px!important;line-height:1.4;font-family:Roboto,'Hind Vadodara',sans-serif;margin-top:12px;background:#fff!important;color:#0f172a!important;-webkit-text-fill-color:#0f172a!important;caret-color:#14532d;opacity:1!important}
-  #loginBox input::placeholder{color:#64748b!important;-webkit-text-fill-color:#64748b!important;opacity:1!important}
-  #loginBox input:focus{outline:3px solid #bbf7d0;border-color:#16a34a}
-  #loginPin{display:none;text-align:center;letter-spacing:6px;font-weight:800}
-  #loginChoice{display:none;margin-top:10px}
-  #loginChoice button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;border:2px solid #0f766e;background:#f0fdfa;font-family:inherit;font-weight:800;cursor:pointer;color:#0f172a}
-  #loginBtn{width:100%;margin-top:12px;padding:12px;font-size:1.05rem;background:#15803d;color:#fff;border:1px solid #15803d;border-radius:10px;font-weight:800;cursor:pointer;font-family:inherit}
-  #loginBtn:disabled{opacity:.65;cursor:wait}
-  #loginStatus{color:#475569;font-weight:700;margin-top:10px;min-height:1.2em}
-  #loginError{color:#b91c1c;font-weight:700;margin-top:6px;min-height:1.2em}
-  @media(max-height:560px){#loginOverlay{align-items:flex-start}#loginBox{margin-top:8px}}
-  @media(max-width:480px){#loginBox{padding:22px 18px}}
 </style>
 <meta name="theme-color" content="#1e3a8a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,11 +21,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<!-- Excel લાયબ્રેરી લોગિન વખતે લોડ નહીં થાય; Excel બટન દબાવો ત્યારે જ લોડ થશે -->
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -846,46 +829,13 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 </style>
 </head>
 <body>
-<div id="loginOverlay" style="display:flex">
-  <div id="loginBox">
-    <div style="font-size:40px">🏫</div>
-    <h2>પરિણામ પત્રક</h2>
-    <div style="font-weight:700;color:#475569">તમારો ઈમેલ નાખીને અંદર આવો</div>
-    <input type="email" id="loginEmail" placeholder="તમારો ઈમેલ" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" onkeydown="if(event.key==='Enter')doTeacherLogin()">
-    <input type="password" id="loginPin" placeholder="આચાર્ય PIN" inputmode="numeric" maxlength="8" autocomplete="off" enterkeyhint="go" onkeydown="if(event.key==='Enter')doTeacherLogin()">
-    <div id="loginChoice"></div>
-    <button id="loginBtn" type="button" onclick="doTeacherLogin()">Login</button>
-    <div id="loginStatus">એપ લોડ થાય છે… ઈમેલ લખી શકો છો.</div>
-    <div id="loginError"></div>
-    <div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષક ફક્ત ઈમેલથી અંદર આવશે અને એને પોતાનું ધોરણ-વર્ગ જ દેખાશે. આચાર્યને ઈમેલ સાથે PIN પણ નાખવો પડશે.</div>
-  </div>
-</div>
-<script>
-(function(){
-  var e=document.getElementById('loginEmail');
-  try{ var last=localStorage.getItem('parinam_last_login_email')||''; if(last&&!e.value)e.value=last; }catch(_){ }
-  e.addEventListener('input',function(){ try{localStorage.setItem('parinam_last_login_email',e.value.trim().toLowerCase());}catch(_){ } });
-  e.addEventListener('focus',function(){ setTimeout(function(){ try{e.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){ } },350); });
-  window.__loginClickedEarly=false;
-  window.doTeacherLogin=function(){
-    window.__loginClickedEarly=true;
-    var st=document.getElementById('loginStatus');
-    if(st)st.textContent='એપ લોડ થાય છે… લોગિન નોંધી લીધું છે, તૈયાર થતાં આપોઆપ આગળ વધશે.';
-  };
-  setTimeout(function(){
-    if(window.__loginLogicReady) return;
-    var st=document.getElementById('loginStatus');
-    if(st)st.textContent='☁️ એપ/ઇન્ટરનેટ લોડ ધીમું છે… લખેલો ઈમેલ એમ જ રહેશે, થોડી વાર રાહ જુઓ.';
-  },8000);
-})();
-</script>
 
 <header>
   <div>
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 લોગિન ઝડપી + ઈમેલ દેખાશે</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 SwiftChat + સ્પીડ સુધારો (સલામત)</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1109,15 +1059,17 @@ function slugKey(name) {
   return map[clean] || ('sub_' + clean.replace(/\s+/g, '_'));
 }
 
+let _subjectChipsHtml = null;
 function renderSubjectChips() {
   const el = document.getElementById('subjectChipsContainer');
   if(!el) return;
-  el.innerHTML = activeSubjects.map((s, i) => `
+  const html = activeSubjects.map((s, i) => `
     <span class="sub-chip">
       <span>${i + 1}. ${s.label}</span>
       <button type="button" onclick="removeSubject(${i})" title="દૂર કરો">✕</button>
     </span>
   `).join('');
+  if(html !== _subjectChipsHtml){ el.innerHTML = html; _subjectChipsHtml = html; }
 }
 
 function applyClassPreset() {
@@ -1190,10 +1142,18 @@ function markScheme() {
   const TW = 40; // સત્રાંતનો ગુણભાર બધા ધોરણમાં ૪૦ (ધો.૬-૮ માં ૮૦ માંથી ÷૨)
   return { f: F, s: S, t: T, tWeight: TW, sem: F + S + TW, year: 2 * (F + S + TW) };
 }
-function calcStudent(st) {
-  const scheme = markScheme();
-  const workDays = Number((document.getElementById('workDaysTotal') || {}).value) || 230;
-  const pbMax = Number(document.getElementById('patrakBMax').value) || 400;
+function calcContext() {
+  return {
+    scheme: markScheme(),
+    workDays: Number((document.getElementById('workDaysTotal') || {}).value) || 230,
+    pbMax: Number(document.getElementById('patrakBMax').value) || 400
+  };
+}
+function calcStudent(st, ctx) {
+  ctx = ctx || calcContext();
+  const scheme = ctx.scheme;
+  const workDays = ctx.workDays;
+  const pbMax = ctx.pbMax;
 
   const d1 = isNum(st.d1) ? Number(st.d1) : null;
   const d2 = isNum(st.d2) ? Number(st.d2) : null;
@@ -1262,10 +1222,14 @@ function calcStudent(st) {
   };
 }
 
+let _headerKeyCache = null;
 function renderHeader() {
   const thead = document.getElementById('theadPatrak');
   const pbMax = Number(document.getElementById('patrakBMax').value) || 400;
   const scheme = markScheme();
+  const workDays = Number((document.getElementById('workDaysTotal')||{}).value)||230;
+  const headerKey = activeSubjects.map(s=>s.label).join('|')+'#'+scheme.f+'/'+scheme.s+'/'+scheme.t+'/'+scheme.tWeight+'#'+pbMax+'#'+workDays;
+  if(headerKey === _headerKeyCache && thead.firstChild) return;
   const maxGrand = (activeSubjects.length * scheme.year) + pbMax;
 
   let r1 = `
@@ -1280,7 +1244,7 @@ function renderHeader() {
   `;
   let r2 = '';
   let r3 = '';
-  let rMax = `<td></td><td></td><td></td><td></td><td></td><td></td><td>${Number((document.getElementById('workDaysTotal')||{}).value)||230}</td><td></td>`;
+  let rMax = `<td></td><td></td><td></td><td></td><td></td><td></td><td>${workDays}</td><td></td>`;
   let rColNum = `<td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td>`;
 
   let colCounter = 9;
@@ -1323,22 +1287,22 @@ function renderHeader() {
     <tr class="max-row">${rMax}</tr>
     <tr class="colnum-row">${rColNum}</tr>
   `;
+  _headerKeyCache = headerKey;
 }
 
 function renderTable() {
   const scheme = markScheme();
+  const calcCtx = calcContext();
   renderSubjectChips();
   renderHeader();
   updateBanner();
 
   const tbody = document.getElementById('tbodyPatrak');
-  tbody.innerHTML = '';
+  const rows = [];
 
   students.forEach((st, idx) => {
     if (!st.scores) st.scores = {};
-    const c = calcStudent(st);
-    const tr = document.createElement('tr');
-    if (st.leftAfterSem1) tr.className = 'left-student';
+    const c = calcStudent(st, calcCtx);
 
     let subCells = '';
     activeSubjects.forEach(s => {
@@ -1355,7 +1319,7 @@ function renderTable() {
       `;
     });
 
-    tr.innerHTML = `
+    rows.push(`<tr${st.leftAfterSem1?' class="left-student"':''}>
       <td class="num">${idx + 1}</td>
       <td><input type="text" class="name-inp" value="${displayStudentName(st).replace(/"/g,'&quot;')}" placeholder="વિદ્યાર્થીનું નામ" onchange="updStudentName(${idx},this.value)">${st.leftAfterSem1?'<div class="left-badge">🚪 શાળા છોડી ગયેલ (સત્ર-1 પછી)</div>':(st.leftSchoolAfterStd8?'<div class="left-badge">🚪 ધોરણ 8 પછી શાળા છોડી ગયેલ</div>':'')}</td>
       <td><input type="text" class="num" style="width:45px;" value="${st.grNo || ''}" placeholder="GR" onchange="updField(${idx},'grNo',this.value)"></td>
@@ -1373,19 +1337,22 @@ function renderTable() {
       <td class="no-print"><button class="btn btn-sm btn-success" title="આ વિદ્યાર્થીની માર્કશીટ પ્રિન્ટ" onclick="printStudent(${idx})">🖨️ માર્કશીટ</button></td>
       <td class="no-print"><button class="btn btn-sm ${st.leftAfterSem1?'btn-success':'btn-dark'}" title="${st.leftAfterSem1?'વિદ્યાર્થી પાછો આવ્યો હોય તો ફરી ચાલુ કરો':'પ્રથમ સત્ર પછી શાળા છોડી ગયો હોય તો આ દબાવો. નામ અને પ્રથમ સત્રના માર્ક્સ રહેશે, બીજા સત્રની એન્ટ્રીમાં નહીં આવે'}" onclick="toggleLeftStudent(${idx})">${st.leftAfterSem1?'↩ પાછા આવ્યા':'🚪 છોડી ગયા'}</button></td>
       <td class="no-print"><button class="btn btn-danger btn-sm" title="વિદ્યાર્થીની બધી વિગત કાયમ માટે કાઢી નાખો" onclick="delStudent(${idx})">✕ ડિલીટ</button></td>
-    `;
-    tbody.appendChild(tr);
+    </tr>`);
   });
+  tbody.innerHTML = rows.join('');
 
   saveState();
 }
 
+let _bannerTextCache = null;
 function updateBanner() {
   const school = document.getElementById('schoolName').value;
   const taluka = document.getElementById('talukaDist').value;
   const year = document.getElementById('acadYear').value;
   const cls = document.getElementById('stdClass').value;
   const subText = `શાળા: ${school}, ${taluka} | શૈક્ષણિક વર્ષ: ${year} | ધોરણ: ${cls}`;
+  if(subText === _bannerTextCache) return;
+  _bannerTextCache = subText;
   document.getElementById('headerSubInfo').textContent = subText;
   document.getElementById('printBanner').innerHTML = `
     <h2>પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h2>
@@ -1464,9 +1431,10 @@ function renderSummary() {
   });
   subMap['patrakB'] = { A:0, B:0, C:0, D:0, E:0, total:0 };
 
+  const calcCtx = calcContext();
   students.forEach(st => {
     if (st.leftAfterSem1) return;
-    const c = calcStudent(st);
+    const c = calcStudent(st, calcCtx);
     if (ov[c.avgGrade] !== undefined) ov[c.avgGrade]++;
     activeSubjects.forEach(s => {
       const g = c.subCalc[s.key].grade;
@@ -1587,8 +1555,7 @@ function importCTSExcel(e){
  reader.readAsArrayBuffer(file);
 }
 
-async function exportExcel() {
-  try{ await loadXLSX(); }catch(e){ alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.'); return; }
+function exportExcel() {
   const scheme = markScheme();
   const rows = students.map((st, idx) => {
     const c = calcStudent(st);
@@ -1969,7 +1936,7 @@ setInterval(function(){
   updateAcadYearUI();
 })();
 // Enter = આગળનું ખાનું
-document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.closest&&e.target.closest('#tbodyPatrak')){
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'){
   e.preventDefault(); const inp=[...document.querySelectorAll('#tbodyPatrak input,#tbodyPatrak select')];
   const i=inp.indexOf(e.target); if(inp[i+1]){ inp[i+1].focus(); if(inp[i+1].select)inp[i+1].select(); } }});
 const _renderTable = renderTable;
@@ -2200,7 +2167,6 @@ async function parseExcelRows(file){
       if(typeof XLSX==='undefined') throw err;
     }
   }
-  if(typeof XLSX==='undefined'&&typeof loadXLSX==='function'){ try{ await loadXLSX(); }catch(_){ } }
   if(typeof XLSX!=='undefined'){
     const wb=XLSX.read(new Uint8Array(await file.arrayBuffer()),{type:'array'});
     return wb.SheetNames.map(sn=>({name:sn,rows:XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''})}));
@@ -2557,8 +2523,11 @@ function gujaratiStudentName(st){
   if(typeof nameToGujarati==='function'&&/[A-Za-z]/.test(en)) return nameToGujarati(en);
   return (typeof transliterateName==='function'&&/[A-Za-z]/.test(en))?transliterateName(en):nm;
 }
+let _nameLangCache = null;
 function nameLang(){
-  try{ return localStorage.getItem('parinam_name_lang')==='en'?'en':'gu'; }catch(e){ return 'gu'; }
+  if(_nameLangCache) return _nameLangCache;
+  try{ _nameLangCache = localStorage.getItem('parinam_name_lang')==='en'?'en':'gu'; }catch(e){ _nameLangCache = 'gu'; }
+  return _nameLangCache;
 }
 function printStudentName(st){
   return nameLang()==='en'?properEnName(englishStudentName(st)):gujaratiStudentName(st);
@@ -2620,7 +2589,8 @@ function updateNameLangBtns(){
   if(e) e.classList.toggle('active',en);
 }
 function setNameLang(lang){
-  try{ localStorage.setItem('parinam_name_lang',lang==='en'?'en':'gu'); }catch(e){}
+  _nameLangCache = lang==='en'?'en':'gu';
+  try{ localStorage.setItem('parinam_name_lang',_nameLangCache); }catch(e){}
   updateNameLangBtns();
   refreshNameLangViews();
 }
@@ -2704,11 +2674,13 @@ printTarij = function(){
   const cats=['SC','ST','OBC','General'], data={};
   cats.forEach(k=>data[k]={regM:0,regF:0,regT:0,g:{}});
   let unknown=0;
-  list.forEach(st=>{
+  const calcCtx=calcContext();
+  const calcs=list.map(st=>({st:st,c:calcStudent(st,calcCtx)}));
+  calcs.forEach(({st,c})=>{
     let cat=normCat(st.socialCat); if(!cats.includes(cat)){ cat='General'; unknown++; }
     const d=data[cat], male=st.gender==='Male', female=st.gender==='Female';
     d.regT++; if(male)d.regM++; if(female)d.regF++;
-    const g=gradeLetter(calcStudent(st).avgGrade);
+    const g=gradeLetter(c.avgGrade);
     d.g[g]=d.g[g]||{m:0,f:0,t:0}; d.g[g].t++; if(male)d.g[g].m++; if(female)d.g[g].f++;
   });
   const cell=(d,g)=>{ const x=d.g[g]||{m:0,f:0,t:0};
@@ -2721,7 +2693,6 @@ printTarij = function(){
       tot.g[g]=tot.g[g]||{m:0,f:0,t:0}; tot.g[g].m+=x.m; tot.g[g].f+=x.f; tot.g[g].t+=x.t; }); });
 
   // ---- ફ્રન્ટ પેજ ડેશબોર્ડ ----
-  const calcs=list.map(st=>({st:st,c:calcStudent(st)}));
   const n=list.length;
   const pcts=calcs.map(x=>Number(x.c.pct)||0);
   const avgPct=n?pcts.reduce((a,b)=>a+b,0)/n:0;
@@ -2875,7 +2846,14 @@ function hpcFilled(st,sem){
 }
 function hpcCountText(st){ return 'સત્ર 1: '+hpcFilled(st,1)+' / '+hpcTotal()+' • સત્ર 2: '+hpcFilled(st,2)+' / '+hpcTotal()+' ભરાયું'; }
 function hpcTotal(){ return HPC_DOMAINS.reduce((n,d)=>n+d.items.length,0); }
-function hpcToggle(idx,open){ if(open)hpcOpen.add(idx); else hpcOpen.delete(idx); }
+function hpcToggle(idx,open){
+  if(open){
+    const wasOpen=hpcOpen.has(idx);
+    hpcOpen.add(idx);
+    const body=document.querySelectorAll('.hpc-student')[idx]?.querySelector('.hpc-body');
+    if(!wasOpen || !body || !body.dataset.hpcLoaded) renderHpc();
+  } else hpcOpen.delete(idx);
+}
 function updHpcLevel(idx,sem,key,val){
   const h=hpcOf(students[idx]);
   h['levels'+sem][key]=val; h.levels=h.levels1; saveClass();
@@ -2905,7 +2883,8 @@ function renderHpc(){
   if(!students.length){ list.innerHTML='<p>વિદ્યાર્થી નથી. ઉપરથી નવો વિદ્યાર્થી ઉમેરો અથવા CTS Excel અપલોડ કરો.</p>'; return; }
   list.innerHTML=students.map((st,idx)=>{
     const h=hpcOf(st);
-    const domains=HPC_DOMAINS.map(d=>
+    const isOpen=hpcOpen.has(idx);
+    const domains=!isOpen?'':HPC_DOMAINS.map(d=>
       '<div class="hpc-domain" style="border-left-color:'+d.color+'"><h4>'+d.icon+' '+d.title+
       '<span class="hpc-domain-tools">'+[1,2].map(sem=>
         '<select onchange="setDomainLevel('+idx+',\''+d.key+'\','+sem+',this.value)">'+
@@ -2920,18 +2899,18 @@ function renderHpc(){
           HPC_LEVELS.map(l=>'<option value="'+l.key+'"'+(cur===l.key?' selected':'')+'>'+l.label+'</option>').join('')+'</select></label>';
         }).join('')+'</div>';
       }).join('')+'</div>').join('');
-    const notes=HPC_NOTES.map(n=>
+    const notes=!isOpen?'':HPC_NOTES.map(n=>
       '<div><label>'+n[1]+'</label><textarea onchange="updHpcNote('+idx+',\''+n[0]+'\',this.value)" placeholder="અહીં લખો…">'+hpcEsc(h[n[0]]||'')+'</textarea></div>').join('');
-    return '<details class="hpc-student" '+(hpcOpen.has(idx)?'open':'')+' ontoggle="hpcToggle('+idx+',this.open)">'+
+    return '<details class="hpc-student" '+(isOpen?'open':'')+' ontoggle="hpcToggle('+idx+',this.open)">'+
     '<summary><span>'+(idx+1)+'. '+hpcEsc(displayStudentName(st)||'(નામ ભરો)')+'</span>'+
     '<span class="hpc-count" id="hpcCount'+idx+'">'+hpcCountText(st)+'</span>'+
     '<button class="btn btn-sm btn-success" onclick="event.preventDefault();printHpcStudent('+idx+')">🖨️ આનું કાર્ડ</button></summary>'+
-    '<div class="hpc-body"><div class="hpc-info">'+
+    '<div class="hpc-body"'+(isOpen?' data-hpc-loaded="1"':'')+'>'+(!isOpen?'':'<div class="hpc-info">'+
     '<div><label>વિદ્યાર્થીનું નામ</label><input value="'+hpcEsc(displayStudentName(st))+'" onchange="updStudentName('+idx+',this.value)"></div>'+
     '<div><label>વ.પ. નંબર</label><input value="'+hpcEsc(st.grNo||'')+'" onchange="updField('+idx+',\'grNo\',this.value)"></div>'+
     '<div><label>જન્મ તારીખ</label><input value="'+hpcEsc(st.dob||'')+'" placeholder="dd/mm/yyyy" onchange="updField('+idx+',\'dob\',this.value)"></div>'+
     '<div><label>હાજર દિવસ</label><input type="number" value="'+hpcEsc(st.presentDays??'')+'" onchange="updField('+idx+',\'presentDays\',this.value)"></div>'+
-    '</div>'+domains+'<div class="hpc-notes">'+notes+'</div></div></details>';
+    '</div>'+domains+'<div class="hpc-notes">'+notes+'</div>')+'</div></details>';
   }).join('');
 }
 function hpcCardHTML(st,idx){
@@ -3341,20 +3320,31 @@ function nipunDateText(v){
   const p=String(v).split('-');
   return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:v;
 }
+const _nipunSchoolCache = {};
 function nipunSchoolRows(){
   const rows=[];
   [103,1,2,3,4,5].forEach(std=>{
     ['A','B','C','D'].forEach(sec=>{
-      let list=[];
-      if(std===Number(currentStd)&&sec===currentSection) list=students;
-      else{
+      let stats;
+      if(std===Number(currentStd)&&sec===currentSection){
+        stats=nipunStats(students,nipunRound,std);
+      }else{
+        let saved=null;
         try{
-          let saved=localStorage.getItem(classKey(std+'-'+sec));
+          saved=localStorage.getItem(classKey(std+'-'+sec));
           if(!saved&&sec==='A') saved=localStorage.getItem(classKey(std));
-          if(saved) list=JSON.parse(saved).students||[];
         }catch(e){}
+        const cacheKey=classKey(std+'-'+sec)+'|'+nipunRound;
+        const hit=_nipunSchoolCache[cacheKey];
+        if(hit && hit.raw===saved){
+          stats=hit.stats;
+        }else{
+          let list=[];
+          try{ if(saved) list=JSON.parse(saved).students||[]; }catch(e){}
+          stats=nipunStats(list,nipunRound,std);
+          _nipunSchoolCache[cacheKey]={raw:saved,stats:stats};
+        }
       }
-      const stats=nipunStats(list,nipunRound,std);
       if(stats.named) rows.push({std,sec,stats});
     });
   });
@@ -3972,7 +3962,7 @@ switchTab=function(tab){
     document.getElementById('view-entry').classList.remove('hidden');
     document.getElementById('tab-entry').classList.add('active');
     renderEntry();
-    window.scrollTo(0,0);
+    window.scrollTo({top:0,behavior:'smooth'});
     return;
   }
   const wasEntry=!document.getElementById('view-entry').classList.contains('hidden');
@@ -4648,10 +4638,6 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   var session=null;
   var pendingEmail='';
   var pendingPin='';
-  var teachersCloudReady=false, schoolsCloudReady=false;
-  var teachersCloudError='', schoolsCloudError='';
-  var loginWaitTimer=null, loginWaitStarted=0, loginWaitRetried=false;
-  var loginChecking=false, loginEntering=false;
   var HOME_SCHOOL_NAME=(document.getElementById('schoolName')||{}).value||'મારી શાળા';
 
   try{ teachers=JSON.parse(localStorage.getItem('parinam_teachers_v1')||'[]'); }catch(e){ teachers=[]; }
@@ -4750,90 +4736,24 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }`;
   document.head.appendChild(css);
 
-  // ---- લોગિન પડદો : પેજની શરૂઆતમાં મૂકેલો જ વાપરો, જેથી લખેલો ઈમેલ જળવાઈ રહે ----
-  var loginOverlay=document.getElementById('loginOverlay');
-  if(!loginOverlay){
-    loginOverlay=document.createElement('div');
-    loginOverlay.id='loginOverlay';
-    loginOverlay.innerHTML=
-      '<div id="loginBox">'+
-      '<div style="font-size:40px">🏫</div>'+
-      '<h2>પરિણામ પત્રક</h2>'+
-      '<div style="font-weight:700;color:#475569">તમારો ઈમેલ નાખીને અંદર આવો</div>'+
-      '<input type="email" id="loginEmail" placeholder="તમારો ઈમેલ" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="go" '+
-      'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
-      '<input type="password" id="loginPin" placeholder="આચાર્ય PIN" inputmode="numeric" maxlength="8" autocomplete="off" enterkeyhint="go" '+
-      'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
-      '<div id="loginChoice"></div>'+
-      '<button id="loginBtn" type="button" onclick="doTeacherLogin()">Login</button>'+
-      '<div id="loginStatus"></div>'+
-      '<div id="loginError"></div>'+
-      '<div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષક ફક્ત ઈમેલથી અંદર આવશે અને એને પોતાનું ધોરણ-વર્ગ જ દેખાશે. આચાર્યને ઈમેલ સાથે PIN પણ નાખવો પડશે.</div>'+
-      '</div>';
-    document.body.appendChild(loginOverlay);
-  }
-  (function(){
-    var inp=document.getElementById('loginEmail');
-    try{
-      var last=localStorage.getItem('parinam_last_login_email')||'';
-      if(inp&&last&&!inp.value) inp.value=last;
-    }catch(e){}
-  })();
-  function setLoginStatus(msg,color){
-    var el=document.getElementById('loginStatus');
-    if(el){ el.textContent=msg||''; el.style.color=color||'#475569'; }
-  }
-  function loginDataReady(){ return teachersCloudReady&&schoolsCloudReady; }
-  function updateLoginReadyStatus(){
-    if(session||loginEntering) return;
-    if(window.__firebaseSdkFailed){
-      setLoginStatus('🔴 Firebase લોડ થયું નથી. ઇન્ટરનેટ તપાસીને પેજ ફરી ખોલો.','#b91c1c'); return;
-    }
-    if(teachersCloudError||schoolsCloudError){
-      setLoginStatus('🔴 યાદી Firebase માંથી આવી નહીં. ઇન્ટરનેટ તપાસો; યાદી આવતાં આપોઆપ આગળ વધશે.','#b91c1c'); return;
-    }
-    if(loginDataReady()){
-      setLoginStatus('✅ યાદી તૈયાર છે. ઈમેલ લખીને Login દબાવો.','#15803d');
-    }else if(teachers.length||schools.length){
-      setLoginStatus('ઈમેલ લખીને Login દબાવો. નવી યાદી પાછળ લોડ થાય છે…','#475569');
-    }else{
-      setLoginStatus('☁️ શિક્ષકો/શાળાની યાદી લોડ થાય છે… ઈમેલ લખી શકો છો.','#b45309');
-    }
-  }
-  function markLoginDataReady(kind){
-    if(kind==='teachers'){ teachersCloudReady=true; teachersCloudError=''; }
-    if(kind==='schools'){ schoolsCloudReady=true; schoolsCloudError=''; }
-    updateLoginReadyStatus();
-  }
-  window.__markLoginDataError=function(kind,msg){
-    if(kind==='teachers') teachersCloudError=msg||'ભૂલ';
-    if(kind==='schools') schoolsCloudError=msg||'ભૂલ';
-    updateLoginReadyStatus();
-  };
-  function stopLoginWait(){
-    if(loginWaitTimer){ clearInterval(loginWaitTimer); loginWaitTimer=null; }
-    loginWaitStarted=0; loginWaitRetried=false;
-  }
-  function startLoginWait(){
-    if(loginWaitTimer) return;
-    loginWaitStarted=Date.now(); loginWaitRetried=false;
-    loginWaitTimer=setInterval(function(){
-      if(session||loginEntering||!pendingEmail){ stopLoginWait(); return; }
-      if(loginDataReady()){ stopLoginWait(); updateLoginReadyStatus(); return; }
-      var sec=Math.max(1,Math.round((Date.now()-loginWaitStarted)/1000));
-      if(window.__firebaseSdkFailed){
-        setLoginStatus('🔴 Firebase લોડ થયું નથી. ઇન્ટરનેટ તપાસીને પેજ ફરી ખોલો.','#b91c1c');
-      }else if(sec>=10){
-        setLoginStatus('☁️ ઇન્ટરનેટ ધીમું છે… યાદી લોડ થાય છે ('+sec+' સેકન્ડ). યાદી આવતાં આપોઆપ લોગિન થશે, પેજ બંધ ન કરો.','#b45309');
-      }else{
-        setLoginStatus('☁️ શિક્ષકો/શાળાની યાદી લોડ થાય છે… ('+sec+' સેકન્ડ) યાદી આવતાં આપોઆપ લોગિન થશે.','#b45309');
-      }
-      if(sec>=8&&!loginWaitRetried&&window.__retryFirebaseLoad){
-        loginWaitRetried=true;
-        try{ window.__retryFirebaseLoad(); }catch(e){}
-      }
-    },1000);
-  }
+  // ---- લોગિન પડદો ----
+  var loginOverlay=document.createElement('div');
+  loginOverlay.id='loginOverlay';
+  loginOverlay.innerHTML=
+    '<div id="loginBox">'+
+    '<div style="font-size:40px">🏫</div>'+
+    '<h2>પરિણામ પત્રક</h2>'+
+    '<div style="font-weight:700;color:#475569">તમારો ઈમેલ નાખીને અંદર આવો</div>'+
+    '<input type="email" id="loginEmail" placeholder="તમારો ઈમેલ" autocomplete="email" '+
+    'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
+    '<input type="password" id="loginPin" placeholder="આચાર્ય PIN" inputmode="numeric" maxlength="8" autocomplete="off" '+
+    'onkeydown="if(event.key===\'Enter\')doTeacherLogin()">'+
+    '<div id="loginChoice"></div>'+
+    '<button class="btn btn-success" style="width:100%;margin-top:12px;padding:12px;font-size:1.05rem" onclick="doTeacherLogin()">Login</button>'+
+    '<div id="loginError"></div>'+
+    '<div style="font-size:.85rem;color:#64748b;margin-top:6px">શિક્ષક ફક્ત ઈમેલથી અંદર આવશે અને એને પોતાનું ધોરણ-વર્ગ જ દેખાશે. આચાર્યને ઈમેલ સાથે PIN પણ નાખવો પડશે.</div>'+
+    '</div>';
+  document.body.appendChild(loginOverlay);
 
   // ---- શિક્ષક યાદી (એડમિન) પડદો ----
   var stdOptions='<option value="103">બાલવાટિકા</option>'+
@@ -4897,7 +4817,6 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     }
   }
   window.applyRemoteTeachers=function(remote){
-    markLoginDataReady('teachers');
     var items=[],remoteAt=0;
     if(Array.isArray(remote)){ items=remote; }
     else if(remote&&typeof remote==='object'){
@@ -4905,19 +4824,17 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       if(items&&!Array.isArray(items)) items=Object.keys(items).map(function(k){return items[k];});
       remoteAt=Number(remote.updatedAt||0);
     }
-    var adoptTeachers=remoteAt>teachersUpdatedAt||(!teachers.length&&items&&items.length);
-    if(adoptTeachers){
+    if(remoteAt>teachersUpdatedAt){
       teachers=items||[];
-      teachersUpdatedAt=Math.max(remoteAt,teachersUpdatedAt);
+      teachersUpdatedAt=remoteAt;
       saveTeachersLocal();
-      if(teacherOverlay.style.display==='block') renderTeacherList();
+      renderTeacherList();
       revalidateSession();
+      if(pendingEmail) tryLogin(pendingEmail,true,pendingPin);
     }else if(remoteAt===0&&(!items||!items.length)&&teachers.length&&window.cloudSaveTeachers){
       // Firebase માં કંઈ જ ન હોય તો જ પહેલી વાર ઉપર મોકલો
       cloudSaveTeachers(teachers,teachersUpdatedAt).catch(function(){});
     }
-    if(pendingEmail&&!session) tryLogin(pendingEmail,!loginDataReady(),pendingPin);
-    updateLoginReadyStatus();
   };
 
   function saveSchoolsLocal(){
@@ -4933,7 +4850,6 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
   }
   window.applyRemoteSchools=function(remote){
     schoolsCloudLoaded=true;
-    markLoginDataReady('schools');
     var items=[],remoteAt=0;
     if(Array.isArray(remote)){ items=remote; }
     else if(remote&&typeof remote==='object'){
@@ -4941,23 +4857,21 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
       if(items&&!Array.isArray(items)) items=Object.keys(items).map(function(k){return items[k];});
       remoteAt=Number(remote.updatedAt||0);
     }
-    var adoptSchools=remoteAt>schoolsUpdatedAt||(!schools.length&&items&&items.length);
-    if(adoptSchools){
+    if(remoteAt>schoolsUpdatedAt){
       schools=items||[];
-      schoolsUpdatedAt=Math.max(remoteAt,schoolsUpdatedAt);
+      schoolsUpdatedAt=remoteAt;
       saveSchoolsLocal();
-      if(typeof schoolOverlay!=='undefined'&&schoolOverlay&&schoolOverlay.style.display==='block') renderSchoolList();
+      renderSchoolList();
       revalidateSession();
       if(session){
         applySchoolProfile(session.schoolId);
-        if(typeof updateBanner==='function') updateBanner();
+        if(typeof renderTable==='function') renderTable();
       }
+      if(pendingEmail) tryLogin(pendingEmail,true,pendingPin);
     }else if(remoteAt===0&&(!items||!items.length)&&schools.length&&window.cloudSaveSchools){
       // Firebase માં કંઈ જ ન હોય તો જ પહેલી વાર ઉપર મોકલો
       cloudSaveSchools(schools,schoolsUpdatedAt).catch(function(){});
     }
-    if(pendingEmail&&!session) tryLogin(pendingEmail,!loginDataReady(),pendingPin);
-    updateLoginReadyStatus();
   };
   function escHtml(s){
     return String(s===null||s===undefined?'':s)
@@ -5052,14 +4966,12 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
         if(String(pin)!==adminPin)
           return {needPin:true,school:{name:'એડમિન'},error:'PIN ખોટો છે. સાચો એડમિન PIN નાખો.'};
       }else{
-        if(!schoolsCloudLoaded)
-          return {needPin:true,school:{name:'એડમિન'},error:pin
-            ? 'શાળાની યાદી લોડ થાય છે… યાદી આવતાં આપોઆપ લોગિન થશે.'
-            : 'તમારો એડમિન PIN નાખો. શાળાની યાદી પાછળ લોડ થાય છે…' };
         if(!pin) return {needPin:true,school:{name:'એડમિન'},
           error:'તમારો નવો એડમિન PIN બનાવો: ઓછામાં ઓછો ૪ અંકનો PIN નાખીને ફરી લોગિન દબાવો. પછી દર વખતે ઈમેલ + આ PIN જોઈશે.'};
         if(String(pin).length<4)
           return {needPin:true,school:{name:'એડમિન'},error:'PIN ઓછામાં ઓછો ૪ અંકનો રાખો.'};
+        if(!schoolsCloudLoaded&&window.cloudSaveSchools)
+          return {needPin:true,school:{name:'એડમિન'},error:'ડેટા લોડ થાય છે… થોડી વાર પછી ફરી લોગિન દબાવો.'};
         var rec=home||defaultHomeRecord();
         rec.pin=String(pin); rec.updatedAt=Date.now();
         if(home) schools=schools.map(function(s){return s.id==='home'?rec:s;});
@@ -5119,7 +5031,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     if(err&&msg) err.textContent=msg;
   }
   function revalidateSession(){
-    if(loginEntering||!session||session.role==='admin') return;
+    if(!session||session.role==='admin') return;
     if(session.role==='principal'){
       var rec=schoolById(session.schoolId);
       if(!rec){ forceLogout('તમારી શાળાનું ખાતું કાઢી નાખવામાં આવ્યું છે. એડમિનનો સંપર્ક કરો.'); return; }
@@ -5149,50 +5061,32 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     saveClass=function(){}; // જૂની શાળાનો ડેટા નવી શાળામાં સેવ ન થઈ જાય
     try{ switchClass(target); }finally{ saveClass=realSave; }
     applySchoolProfile(sid);
-    if(typeof updateBanner==='function') updateBanner();
+    if(typeof renderTable==='function') renderTable();
   }
   function tryLogin(email,silent,pin,chosenSchoolId){
-    if(loginEntering) return true;
     email=String(email||'').trim().toLowerCase();
     pin=String(pin||'').trim();
     var err=document.getElementById('loginError');
     var pinInp=document.getElementById('loginPin');
     var choice=document.getElementById('loginChoice');
     if(!email||email.indexOf('@')<0){
-      stopLoginWait();
-      if(!silent){ err.textContent='સાચો ઈમેલ લખો.'; setLoginStatus('ઈમેલ તપાસીને ફરી Login દબાવો.','#b91c1c'); }
+      if(!silent) err.textContent='સાચો ઈમેલ લખો.';
       return false;
     }
-    try{ localStorage.setItem('parinam_last_login_email',email); }catch(e){}
     var s=makeSession(email,pin,chosenSchoolId);
     if(!s){
       pendingEmail=email; pendingPin=pin;
-      if(!loginDataReady()){
-        err.textContent='';
-        setLoginStatus('☁️ શિક્ષકો/શાળાની યાદી લોડ થાય છે… યાદી આવતાં આપોઆપ લોગિન થશે.','#b45309');
-        startLoginWait();
-      }else{
-        stopLoginWait();
-        if(!silent){
-          err.textContent=(teachersCloudError||schoolsCloudError)
-            ? 'યાદી Firebase માંથી આવી નહીં. ઇન્ટરનેટ તપાસીને ફરી Login દબાવો.'
-            : 'આ ઈમેલ નોંધાયેલ નથી. આચાર્યને તમારું નામ, ધોરણ-વર્ગ અને ઈમેલ નોંધવા કહો.';
-          setLoginStatus('✅ યાદી તૈયાર છે.','#15803d');
-        }
-      }
+      if(!silent) err.textContent='આ ઈમેલ નોંધાયેલ નથી. આચાર્યને તમારું નામ, ધોરણ-વર્ગ અને ઈમેલ નોંધવા કહો.';
       return false;
     }
     if(s.needPin){
       pendingEmail=email; pendingPin=pin;
       if(pinInp){ pinInp.style.display='block'; if(!silent) pinInp.focus(); }
       err.textContent=s.error||('તમે '+(s.school?s.school.name:'શાળા')+' ના આચાર્ય છો. તમારો PIN નાખો.');
-      if(!loginDataReady()&&pin){ startLoginWait(); }
-      else { stopLoginWait(); setLoginStatus('PIN નાખીને Login દબાવો.','#475569'); }
       return false;
     }
     if(s.choose){
       pendingEmail=email;
-      stopLoginWait();
       if(choice){
         choice.style.display='block';
         choice.innerHTML='<div style="font-weight:800;color:#334155">તમારો ઈમેલ એકથી વધુ શાળામાં નોંધાયેલ છે. શાળા પસંદ કરો:</div>'+
@@ -5201,67 +5095,39 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
           }).join('');
       }
       err.textContent='';
-      setLoginStatus('શાળા પસંદ કરો.','#475569');
       return false;
     }
     if(s.error){
       pendingEmail=''; pendingPin='';
-      stopLoginWait();
       err.textContent=s.error;
-      setLoginStatus('','#475569');
       return false;
     }
     pendingEmail=''; pendingPin='';
-    stopLoginWait();
     session=s;
-    loginEntering=true;
     err.textContent='';
     if(pinInp){ pinInp.style.display='none'; pinInp.value=''; }
     if(choice){ choice.style.display='none'; choice.innerHTML=''; }
-    setLoginStatus('✅ લોગિન થઈ ગયું, વર્ગ ખોલું છું…','#15803d');
-    var loginBtn=document.getElementById('loginBtn');
-    if(loginBtn){ loginBtn.disabled=true; loginBtn.textContent='લોગિન થઈ ગયું…'; }
-    setTimeout(function(){
-      loginOverlay.style.display='none';
-      document.documentElement.classList.add('logged-in');
-      if(window.resetAcadYearToCurrent) resetAcadYearToCurrent();
-      enterSchoolContext(s);
-      applyAccess();
-      loginEntering=false;
-      if(loginBtn){ loginBtn.disabled=false; loginBtn.textContent='Login'; }
-    },30);
+    loginOverlay.style.display='none';
+    document.documentElement.classList.add('logged-in');
+    if(window.resetAcadYearToCurrent) resetAcadYearToCurrent();
+    enterSchoolContext(s);
+    applyAccess();
     return true;
   }
   window.chooseTeacherSchool=function(id){
     tryLogin(pendingEmail||document.getElementById('loginEmail').value,false,'',id);
   };
   window.doTeacherLogin=function(){
-    if(loginChecking||loginEntering) return;
-    loginChecking=true;
-    var btn=document.getElementById('loginBtn');
-    if(btn){ btn.disabled=true; btn.textContent='તપાસું છું…'; }
-    setLoginStatus('ઈમેલ તપાસું છું…','#475569');
-    setTimeout(function(){
-      loginChecking=false;
-      if(btn&&!loginEntering){ btn.disabled=false; btn.textContent='Login'; }
-      var pinInp=document.getElementById('loginPin');
-      tryLogin(document.getElementById('loginEmail').value,false,
-        pinInp&&pinInp.style.display!=='none'?pinInp.value:'');
-    },30);
+    var pinInp=document.getElementById('loginPin');
+    tryLogin(document.getElementById('loginEmail').value,false,
+      pinInp&&pinInp.style.display!=='none'?pinInp.value:'');
   };
   window.doLogout=function(){
-    var lastEmail=(session&&session.email)||'';
-    try{ if(!lastEmail) lastEmail=localStorage.getItem('parinam_last_login_email')||''; }catch(e){}
     session=null;
-    pendingEmail=''; pendingPin='';
-    loginChecking=false; loginEntering=false;
-    stopLoginWait();
     window.__loggedInSchool=null;
     document.documentElement.classList.remove('logged-in');
     localStorage.removeItem('parinam_login_v1');
-    document.getElementById('loginEmail').value=lastEmail;
-    var loginBtn=document.getElementById('loginBtn');
-    if(loginBtn){ loginBtn.disabled=false; loginBtn.textContent='Login'; }
+    document.getElementById('loginEmail').value='';
     var pinInp=document.getElementById('loginPin');
     if(pinInp){ pinInp.value=''; pinInp.style.display='none'; }
     var choice=document.getElementById('loginChoice');
@@ -5269,7 +5135,6 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     document.getElementById('loginError').textContent='';
     loginOverlay.style.display='flex';
     applyAccess();
-    updateLoginReadyStatus();
   };
 
   function allowedClasses(){
@@ -5893,16 +5758,14 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     doIndividualPrint(pages,'6mm 4mm 6mm 11mm');
   };
 
-  // દર વખતે એપ ખુલે ત્યારે Login દબાવવું ફરજિયાત; ઈમેલ યાદ રહેશે, PIN યાદ નહીં રહે
+  // દર વખતે એપ ખુલે ત્યારે ઈમેલ ફરજિયાત
   document.documentElement.classList.remove('logged-in');
   loginOverlay.style.display='flex';
   applyAccess();
-  window.__loginLogicReady=true;
-  updateLoginReadyStatus();
-  if(window.__loginClickedEarly){
-    window.__loginClickedEarly=false;
-    setTimeout(function(){ window.doTeacherLogin(); },50);
-  }
+  setTimeout(function(){
+    var inp=document.getElementById('loginEmail');
+    if(inp) inp.focus();
+  },300);
 })();
 </script>
 
@@ -6236,7 +6099,7 @@ window.FIREBASE_CONFIG = {
   // ===== ઇન્ટરનેટ / Firebase ડેટા વગર એન્ટ્રી બંધ =====
   var fbConnected=false, fbConnectedAt=0, teachersReady=false, schoolsReady=false;
   var loadStartedAt=0;
-  var entryLocked=true, lockMessage='', hasUnlocked=false, lockApplied=null, lockScanTimer=null, hasLoggedInOnce=false;
+  var entryLocked=true, lockMessage='', hasUnlocked=false;
   var DATA_CHANGE=/^(updField|updEntryField|updEntryNameEn|updScore|updEntryScore|updEntrySubjectValue|updPatrakB|pbUpd|updHpcLevel|updHpcNote|updNipunNote|updNipunScore|updNipunTotal|updNipunAbsent|setDomainLevel|setParentMobile|assignUnmatched|nipunDraftTotals|applyClassPreset|setNipunDate)\b/;
   var DATA_CLICK=/^(addStudent|delStudent|toggleLeftStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste|sortNamesNow|addTeacher|deleteTeacher|saveSchool|deleteSchool|regenSchoolPin|renewEditingSchool|applyScanMarks|applyGoogleSheetMarks|fetchGoogleSheetMarks)\b/;
   var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openGoogleSheetMarks|openScanPanel|pbSem|pbIdx|setPbSem|setPbStudent|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
@@ -6265,16 +6128,10 @@ window.FIREBASE_CONFIG = {
       return ALLOWED_INPUT.test(handlerName(el,'oninput'))||ALLOWED_CHANGE.test(handlerName(el,'onchange'));
     return false;
   }
+  var lastLockApplied=null;
   function applyEntryLock(){
-    if(!window.__loggedInSchool){
-      window.__entryLocked=entryLocked;
-      if(lockBanner.style.display!=='none') lockBanner.style.display='none';
-      // લોગિન પહેલા આખા પેજના બધા ખાના વારંવાર તપાસવા નહીં, નહીંતર ઈમેલ લખવામાં અટકે
-      if(!hasLoggedInOnce||lockApplied===entryLocked) return;
-    }else{
-      hasLoggedInOnce=true;
-    }
-    lockApplied=entryLocked;
+    var lockStateKey=(entryLocked?'1':'0')+'|'+(window.__loggedInSchool?'1':'0')+'|'+lockMessage;
+    if(!entryLocked && lastLockApplied===lockStateKey) return;
     document.querySelectorAll('button,input,select,textarea').forEach(function(el){
       if(el.type==='hidden') return;
       var lab=el.closest?el.closest('label'):null;
@@ -6291,6 +6148,7 @@ window.FIREBASE_CONFIG = {
     if(lockBanner.style.display!==disp) lockBanner.style.display=disp;
     if(show&&lockText.textContent!==lockMessage) lockText.textContent=lockMessage;
     window.__entryLocked=entryLocked;
+    lastLockApplied=lockStateKey;
   }
   function updateEntryLock(){
     var reason='';
@@ -6327,8 +6185,7 @@ window.FIREBASE_CONFIG = {
         hasUnlocked=true;
       }
     }
-    if(entryLocked||lockApplied!==entryLocked) applyEntryLock();
-    else if(lockBanner.style.display!=='none') lockBanner.style.display='none';
+    applyEntryLock();
   }
   function guardLocked(e){
     if(!entryLocked) return;
@@ -6339,12 +6196,10 @@ window.FIREBASE_CONFIG = {
   }
   ['click','change','input'].forEach(function(ev){ document.addEventListener(ev,guardLocked,true); });
   if(window.MutationObserver){
-    new MutationObserver(function(){
-      if(!window.__loggedInSchool||!entryLocked||lockScanTimer) return;
-      lockScanTimer=setTimeout(function(){ lockScanTimer=null; if(entryLocked) applyEntryLock(); },200);
-    }).observe(document.body,{childList:true,subtree:true});
+    new MutationObserver(function(){ if(entryLocked) applyEntryLock(); })
+      .observe(document.body,{childList:true,subtree:true});
   }
-  setInterval(updateEntryLock,1000);
+  setInterval(updateEntryLock,600);
   window.addEventListener('offline',function(){
     fbConnected=false; cloudReady=false; teachersReady=false; schoolsReady=false;
     setStatus('🔴 ઇન્ટરનેટ નથી — ડેટા એન્ટ્રી બંધ છે','#b91c1c');
@@ -6406,7 +6261,6 @@ window.FIREBASE_CONFIG = {
     updateEntryLock();
   },function(e){
     teachersReady=false; (loadErrors=loadErrors||{}).teachers=e.code||e.message; updateEntryLock();
-    if(window.__markLoginDataError) __markLoginDataError('teachers',e.code||e.message);
     setStatus('🔴 શિક્ષકોની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
   });
   schoolsRef.on('value',function(snap){
@@ -6415,13 +6269,11 @@ window.FIREBASE_CONFIG = {
     updateEntryLock();
   },function(e){
     schoolsReady=false; (loadErrors=loadErrors||{}).schools=e.code||e.message; updateEntryLock();
-    if(window.__markLoginDataError) __markLoginDataError('schools',e.code||e.message);
     setStatus('🔴 શાળાઓની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
   });
   var lastSent={};       // key -> updatedAt (પોતાનો જ ડેટા પાછો આવે તો અવગણવા)
   var cloudReady=false;  // ખુલ્લા વર્ગનો ડેટા આવ્યા પછી જ એન્ટ્રી ખૂલે
   var readyKeys={}, classListeners={}, loadErrors={};
-  var classListenersAttached=false, classAttachToken=0, classAttachTimer=null;
   var readyWaiters=[];
   window.__allClassesReady=function(){ return Object.keys(readyKeys).length>=36; };
   function currentClassDataReady(){ return !!readyKeys[currentStd+'-'+currentSection]; }
@@ -6700,61 +6552,36 @@ window.FIREBASE_CONFIG = {
     setStatus('🔴 Firebase વાંચવામાં ભૂલ: '+loadErrors[key]+' (Rules તપાસો)','#b91c1c');
     updateEntryLock();
   }
-  function detachClassListeners(){
-    classAttachToken++;
-    if(classAttachTimer){ clearTimeout(classAttachTimer); classAttachTimer=null; }
+  function attachClassListeners(){
     Object.keys(classListeners).forEach(function(k){
       try{ classListeners[k].ref.off('value',classListeners[k].cb); }catch(e){}
     });
     classListeners={};
-    classListenersAttached=false;
-  }
-  function attachClassListeners(){
-    detachClassListeners();
-    if(!window.__loggedInSchool) return;
-    classListenersAttached=true;
-    var myToken=classAttachToken, myRoot=rootRef;
-    var keys=[];
     [103,1,2,3,4,5,6,7,8].forEach(function(std){
-      ['A','B','C','D'].forEach(function(sec){ keys.push(std+'-'+sec); });
+      ['A','B','C','D'].forEach(function(sec){
+        var key=std+'-'+sec, ref=rootRef.child(key);
+        var cb=function(snap){ applyRemoteClass(key,snap.val()); };
+        var eb=function(e){ onClassError(key,e); };
+        classListeners[key]={ref:ref,cb:cb};
+        ref.on('value',cb,eb);
+      });
     });
-    var cur=currentStd+'-'+currentSection;
-    function attachOne(key){
-      if(classListeners[key]) return;
-      var ref=myRoot.child(key);
-      var cb=function(snap){ applyRemoteClass(key,snap.val()); };
-      var eb=function(e){ onClassError(key,e); };
-      classListeners[key]={ref:ref,cb:cb};
-      ref.on('value',cb,eb);
-    }
-    // પહેલા ખુલ્લો વર્ગ, બાકીના વર્ગો થોડી વાર પછી થોડા થોડા કરીને
-    attachOne(cur);
-    var rest=keys.filter(function(k){return k!==cur;}), idx=0;
-    function chunk(){
-      classAttachTimer=null;
-      if(myToken!==classAttachToken||rootRef!==myRoot||!window.__loggedInSchool) return;
-      var end=Math.min(idx+6,rest.length);
-      for(;idx<end;idx++) attachOne(rest[idx]);
-      if(idx<rest.length) classAttachTimer=setTimeout(chunk,120);
-    }
-    classAttachTimer=setTimeout(chunk,700);
   }
   window.__retryFirebaseLoad=function(){
     loadStartedAt=Date.now();
     if(!teachersReady) teachersRef.once('value').then(function(snap){
       teachersReady=true; if(window.applyRemoteTeachers) applyRemoteTeachers(snap.val()); updateEntryLock();
-    }).catch(function(e){ (loadErrors=loadErrors||{}).teachers=e.code||e.message; if(window.__markLoginDataError) __markLoginDataError('teachers',e.code||e.message); updateEntryLock(); });
+    }).catch(function(e){ (loadErrors=loadErrors||{}).teachers=e.code||e.message; updateEntryLock(); });
     if(!schoolsReady) schoolsRef.once('value').then(function(snap){
       schoolsReady=true; if(window.applyRemoteSchools) applyRemoteSchools(snap.val()); updateEntryLock();
-    }).catch(function(e){ (loadErrors=loadErrors||{}).schools=e.code||e.message; if(window.__markLoginDataError) __markLoginDataError('schools',e.code||e.message); updateEntryLock(); });
-    if(window.__loggedInSchool&&!classListenersAttached) attachClassListeners();
+    }).catch(function(e){ (loadErrors=loadErrors||{}).schools=e.code||e.message; updateEntryLock(); });
     var key=currentStd+'-'+currentSection;
-    if(window.__loggedInSchool&&!readyKeys[key]) rootRef.child(key).once('value').then(function(snap){
+    if(!readyKeys[key]) rootRef.child(key).once('value').then(function(snap){
       applyRemoteClass(key,snap.val());
     }).catch(function(e){ onClassError(key,e); });
     updateEntryLock();
   };
-  // લોગિન પહેલા બધા વર્ગોનો ડેટા લોડ કરવો નહીં; ફક્ત શિક્ષકો/શાળાની યાદી આવે
+  attachClassListeners();
   // લોગિન / વર્ષ બદલાય ત્યારે એ શાળા-વર્ષના ખાના સાથે જોડાઓ
   function setCloudRoot(){
     rootRef=classesRefFor(currentCloudSchool,currentCloudYear);
@@ -6765,15 +6592,11 @@ window.FIREBASE_CONFIG = {
     updateEntryLock();
     firstLoad=true;
     lastSent={};
-    if(window.__loggedInSchool) attachClassListeners();
-    else detachClassListeners();
+    attachClassListeners();
   }
   window.cloudSetSchool=function(sid){
     sid=sid||'home';
-    if(sid===currentCloudSchool){
-      if(window.__loggedInSchool&&!classListenersAttached) attachClassListeners();
-      return;
-    }
+    if(sid===currentCloudSchool) return;
     currentCloudSchool=sid;
     setCloudRoot();
   };
@@ -6783,14 +6606,6 @@ window.FIREBASE_CONFIG = {
     currentCloudYear=yr;
     setCloudRoot();
   };
-  // Firebase લોડ થાય એ પહેલા લોગિન થઈ ગયું હોય તો હવે વર્ગો જોડો
-  if(window.__loggedInSchool){
-    var needRoot=false;
-    if(currentCloudSchool!==window.__loggedInSchool){ currentCloudSchool=window.__loggedInSchool; needRoot=true; }
-    if(window.__acadYear&&currentCloudYear!==window.__acadYear){ currentCloudYear=window.__acadYear; needRoot=true; }
-    if(needRoot) setCloudRoot();
-    else if(!classListenersAttached) attachClassListeners();
-  }
 
   db.ref('.info/connected').on('value',function(s){
     if(s.val()===true){
@@ -6878,6 +6693,12 @@ window.FIREBASE_CONFIG = {
 </script>
 <script>
 // ===== વર્ગ શિક્ષક: શિક્ષકોની યાદીમાંથી ઓટોમેટિક =====
+var _teachersRawCache=null, _teachersListCache=null, _teacherNameEls=null, _backfillCache={};
+function teachersListCached(){
+  var raw=localStorage.getItem('parinam_teachers_v1')||'[]';
+  if(raw!==_teachersRawCache){ _teachersListCache=JSON.parse(raw); _teachersRawCache=raw; }
+  return _teachersListCache;
+}
 window.getClassTeacherName=function(){
   try{
     var el=document.getElementById('classTeacher');
@@ -6887,7 +6708,7 @@ window.getClassTeacherName=function(){
     var yr=selectedAcadYear(), cur=currentAcadYear();
     // ભૂતકાળના વર્ષમાં એ વર્ષમાં સેવ થયેલું નામ જ રહે, આજના શિક્ષકનું નહીં
     if(yr<cur) return (saved&&(!savedYear||savedYear===yr))?saved:'';
-    var list=JSON.parse(localStorage.getItem('parinam_teachers_v1')||'[]');
+    var list=teachersListCached();
     var sid=window.__schoolId||'home';
     var t=list.find(function(x){return Number(x.std)===Number(currentStd)&&String(x.sec||'A')===String(currentSection||'A')&&String(x.schoolId||'home')===String(sid);})
       || list.find(function(x){return Number(x.std)===Number(currentStd)&&String(x.sec||'A')===String(currentSection||'A');});
@@ -6907,7 +6728,9 @@ window.syncClassTeacher=function(){
     if(name&&yel.value!==selectedAcadYear()) yel.value=selectedAcadYear();
     if(!name&&yel.value) yel.value='';
   }
-  document.querySelectorAll('.class-teacher-name').forEach(function(n){n.textContent=name;});
+  if(!_teacherNameEls || !_teacherNameEls.length || !document.contains(_teacherNameEls[0]))
+    _teacherNameEls=document.querySelectorAll('.class-teacher-name');
+  _teacherNameEls.forEach(function(n){ if(n.textContent!==name) n.textContent=name; });
 };
 // દરેક વર્ગના સેવ ડેટામાં એ વર્ષના વર્ગ શિક્ષકનું નામ નોંધી રાખો,
 // જેથી શિક્ષક યાદીમાંથી નીકળી જાય તો પણ એ વર્ષ પૂરતું નામ રહે
@@ -6915,8 +6738,9 @@ window.backfillClassTeacherSnapshots=function(){
   try{
     if(!document.body.dataset.role) return;
     if(selectedAcadYear()!==currentAcadYear()) return;
-    var list=JSON.parse(localStorage.getItem('parinam_teachers_v1')||'[]');
+    var list=teachersListCached();
     var sid=window.__schoolId||'home';
+    var yr=selectedAcadYear();
     var byClass={};
     list.forEach(function(t){
       if(String(t.schoolId||'home')!==String(sid)) return;
@@ -6925,23 +6749,29 @@ window.backfillClassTeacherSnapshots=function(){
     });
     Object.keys(byClass).forEach(function(key){
       if(key===currentStd+'-'+currentSection) return; // ખુલ્લો વર્ગ sync થી થાય છે
-      var raw=localStorage.getItem(classKey(key));
+      var ck=classKey(key);
+      var raw=localStorage.getItem(ck);
       if(!raw) return;
-      var snap; try{ snap=JSON.parse(raw); }catch(e){ return; }
+      var hit=_backfillCache[ck];
+      if(hit && hit.raw===raw && hit.teacher===byClass[key] && hit.yr===yr) return;
+      var sig={raw:raw,teacher:byClass[key],yr:yr};
+      var snap; try{ snap=JSON.parse(raw); }catch(e){ _backfillCache[ck]=sig; return; }
       snap.meta=snap.meta||{};
-      if(snap.meta.classTeacher===byClass[key]&&snap.meta.classTeacherYear===selectedAcadYear()) return;
+      if(snap.meta.classTeacher===byClass[key]&&snap.meta.classTeacherYear===yr){ _backfillCache[ck]=sig; return; }
       snap.meta.classTeacher=byClass[key];
-      snap.meta.classTeacherYear=selectedAcadYear();
-      if(!snap.acadYear) snap.acadYear=selectedAcadYear();
+      snap.meta.classTeacherYear=yr;
+      if(!snap.acadYear) snap.acadYear=yr;
       if(!snap.schoolId) snap.schoolId=sid;
-      localStorage.setItem(classKey(key),JSON.stringify(snap));
+      var out=JSON.stringify(snap);
+      localStorage.setItem(ck,out);
+      _backfillCache[ck]={raw:out,teacher:byClass[key],yr:yr};
       if(window.cloudSaveClass) cloudSaveClass(key,snap).catch(function(){});
     });
   }catch(e){}
 };
-setInterval(window.backfillClassTeacherSnapshots,30000);
+setInterval(window.backfillClassTeacherSnapshots,5000);
 document.addEventListener('click',function(){setTimeout(window.syncClassTeacher,50);},true);
-setInterval(window.syncClassTeacher,5000);
+setInterval(window.syncClassTeacher,1000);
 window.addEventListener('load',window.syncClassTeacher);
 </script>
 
@@ -7082,17 +6912,6 @@ async function exportPrintExcel(){
 
 <script>
 // ===== સુધારો: Excel ડાઉનલોડ + પ્રથમ સત્ર માર્કશીટ =====
-function loadXLSX(){
- return new Promise(function(res,rej){
-  if(typeof XLSX!=='undefined')return res();
-  var urls=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
-  var i=0;
-  (function next(){ if(i>=urls.length)return rej(new Error('લાયબ્રેરી લોડ ન થઈ'));
-   var sc=document.createElement('script');sc.src=urls[i++];
-   sc.onload=function(){typeof XLSX!=='undefined'?res():next();};
-   sc.onerror=next;document.head.appendChild(sc); })();
- });
-}
 function loadExcelJS(){
  return new Promise(function(res,rej){
   if(typeof ExcelJS!=='undefined')return res();
@@ -7991,9 +7810,9 @@ input[type="number"]{
   function syncPrincipalUI(){
     var ok=isPrincipalLogin();
     var tab=window.__currentTab||'sheet';
-    var sd0=document.getElementById('nipunSchool');
+    var schoolData=document.getElementById('nipunSchool');
     var pkey=(ok?'1':'0')+'|'+tab+(document.getElementById('schoolBackupBtn')?'|b':'');
-    if(pkey===lastPrincipalKey&&!(ok&&tab==='nipun'&&sd0&&!sd0.innerHTML.trim())) return;
+    if(pkey===lastPrincipalKey && !(ok&&schoolData&&!schoolData.firstChild)) return;
     lastPrincipalKey=pkey;
     panel.style.display=(ok&&(tab==='sheet'||tab==='nipun'))?'block':'none';
     panel.querySelectorAll('button,label').forEach(function(el){
@@ -8009,10 +7828,9 @@ input[type="number"]{
     // નિપુણ ટેબમાં આખી શાળાની સ્થિતિ પણ ફક્ત આચાર્યને દેખાય
     var schoolBox=document.querySelector('.nipun-school');
     if(schoolBox) schoolBox.style.display=ok?'':'none';
-    var schoolData=document.getElementById('nipunSchool');
-    if(ok&&tab==='nipun'&&schoolData&&!schoolData.innerHTML.trim()&&typeof renderNipunSchool==='function')
+    if(ok&&schoolData&&!schoolData.firstChild&&typeof renderNipunSchool==='function')
       renderNipunSchool();
-    if(!ok&&schoolData&&schoolData.innerHTML) schoolData.innerHTML='';
+    if(!ok&&schoolData&&schoolData.firstChild) schoolData.innerHTML='';
   }
   syncPrincipalUI();
   setInterval(syncPrincipalUI,800);
@@ -8027,32 +7845,54 @@ input[type="number"]{
     Object.keys(st.scores||{}).forEach(function(k){ Object.keys(st.scores[k]||{}).forEach(function(f){
       var v=st.scores[k][f]; if(v!==''&&v!==null&&v!==undefined)n++; }); });
   }); return n; }
+  var countCache={}, lastRenderSig='';
+  function countsFor(storageKey,raw){
+    var hit=countCache[storageKey];
+    if(hit && hit.raw===raw) return hit;
+    var obj=null;
+    try{ obj=raw?JSON.parse(raw):null; }catch(e){}
+    hit={raw:raw,named:named(obj),filled:filled(obj)};
+    countCache[storageKey]=hit;
+    return hit;
+  }
   function candidates(){
     var out=[];
     [103,1,2,3,4,5,6,7,8].forEach(function(std){ ['A','B','C','D'].forEach(function(sec){
-      var key=std+'-'+sec, local=null, backup=null;
-      try{ local=JSON.parse(localStorage.getItem(classKey(key))||'null'); }catch(e){}
-      try{ backup=JSON.parse(localStorage.getItem(classKey(key)+'_backup')||'null'); }catch(e){}
-      if(backup&&(named(backup)>named(local)||filled(backup)>filled(local)))
-        out.push({key:key,local:local,backup:backup});
+      var key=std+'-'+sec;
+      var localRaw=null, backupRaw=null;
+      try{ localRaw=localStorage.getItem(classKey(key)); }catch(e){}
+      try{ backupRaw=localStorage.getItem(classKey(key)+'_backup'); }catch(e){}
+      if(!backupRaw) return;
+      var lc=countsFor(classKey(key),localRaw), bc=countsFor(classKey(key)+'_backup',backupRaw);
+      if(bc.named>lc.named||bc.filled>lc.filled)
+        out.push({key:key,localNamed:lc.named,backupNamed:bc.named});
     });});
     return out;
   }
   function render(){
-    if(document.hidden) return;
     var c=candidates(), btn=document.getElementById('backupRestoreBtn');
-    if(!c.length){ if(btn) btn.remove(); return; }
+    var sig=c.map(function(x){return x.key+':'+x.localNamed+':'+x.backupNamed;}).join(',');
+    if(!c.length){ lastRenderSig=''; if(btn) btn.remove(); return; }
+    if(btn && sig===lastRenderSig) return;
+    lastRenderSig=sig;
     if(!btn){
       btn=document.createElement('button'); btn.id='backupRestoreBtn'; btn.className='btn';
       btn.style.cssText='background:#fef3c7;border:2px solid #f59e0b;color:#92400e;font-weight:800';
       var tb=document.querySelector('.toolbar'); if(tb) tb.appendChild(btn);
     }
-    btn.textContent='🛟 જૂનો બેકઅપ મળ્યો છે ('+c.map(function(x){return x.key+': '+named(x.backup)+' નામ';}).join(', ')+') — પાછો લાવો';
+    btn.textContent='🛟 જૂનો બેકઅપ મળ્યો છે ('+c.map(function(x){return x.key+': '+x.backupNamed+' નામ';}).join(', ')+') — પાછો લાવો';
     btn.onclick=function(){
       if(window.__entryLocked){ alert('પહેલા Firebase જોડાય અને ડેટા લોડ થાય, પછી બેકઅપ પાછો લાવો.'); return; }
       if(window.__allClassesReady&&!__allClassesReady()){ alert('બધા વર્ગોનો ડેટા હજી લોડ થાય છે, થોડી વાર પછી બેકઅપ પાછો લાવો.'); return; }
-      if(!confirm('જૂનો બેકઅપ પાછો મૂકું?\n\n'+c.map(function(x){return x.key+': હાલ '+named(x.local)+' નામ, બેકઅપમાં '+named(x.backup)+' નામ';}).join('\n'))) return;
-      c.forEach(function(x){
+      var fresh=c.map(function(x){
+        var local=null, backup=null;
+        try{ local=JSON.parse(localStorage.getItem(classKey(x.key))||'null'); }catch(e){}
+        try{ backup=JSON.parse(localStorage.getItem(classKey(x.key)+'_backup')||'null'); }catch(e){}
+        return {key:x.key,local:local,backup:backup};
+      }).filter(function(x){ return !!x.backup; });
+      if(!fresh.length){ render(); return; }
+      if(!confirm('જૂનો બેકઅપ પાછો મૂકું?\n\n'+fresh.map(function(x){return x.key+': હાલ '+named(x.local)+' નામ, બેકઅપમાં '+named(x.backup)+' નામ';}).join('\n'))) return;
+      fresh.forEach(function(x){
         localStorage.setItem(classKey(x.key),JSON.stringify(x.backup));
         if(window.cloudSaveClass) cloudSaveClass(x.key,x.backup,true).catch(function(){});
       });
@@ -8061,7 +7901,7 @@ input[type="number"]{
       render();
     };
   }
-  setTimeout(render,1200); setInterval(render,20000);
+  setTimeout(render,1200); setInterval(render,4000);
 })();
 </script>
 
@@ -8642,7 +8482,7 @@ input[type="number"]{
     if(st&&tab==='summary')
       st.textContent=(typeof isHpcClass==='function'&&isHpcClass())
         ?'HPC : ક્ષેત્રવાર અને સત્રવાર સ્તરનો સારાંશ':'વિષયવાર ગ્રેડ વિશ્લેષણ (A થી E)';
-    if(scroll&&changed){var br=bar.getBoundingClientRect();if(br.bottom<0||br.top>window.innerHeight)bar.scrollIntoView({block:'start'});}
+    if(scroll&&changed) bar.scrollIntoView({block:'start'});
   }
   window.applyTabUI=applyTabUI;
 
@@ -8684,6 +8524,8 @@ input[type="number"]{
 // ધો.૩-૫ માં ત્રણેય અલગ-અલગ જશે. ધો.૬-૮ માં ત્રિમાસિક + પરિણામ જશે.
 // ત્રિમાસિક માર્ક્સ વિદ્યાર્થી સાથે st.trimonthly માં સેવ થાય છે (પરિણામથી અલગ).
 var hubSource=localStorage.getItem('swift_hub_source')||'nipun';
+var hubNipunSend=localStorage.getItem('swift_hub_nipun_send')||'survey';
+var hubNipunCustomTotal=Number(localStorage.getItem('swift_hub_nipun_total'))||20;
 var hubTriTest=localStorage.getItem('swift_hub_tri_test')||'t1';
 var hubTriSubject=localStorage.getItem('swift_hub_tri_subject')||'guj';
 var hubTriMode=localStorage.getItem('swift_hub_tri_mode')||'subject';
@@ -8744,32 +8586,33 @@ swiftBookmarklet=function(payload){
   return 'javascript:'+encodeURIComponent('('+hubRuntimeSource()+')('+JSON.stringify(payload)+');void(0)');
 };
 
-// SwiftChat નિપુણમાં ગુણનું ખાનું નથી, દરેક વિષયનું લેવલ પસંદ કરવાનું છે.
-// લેવલ ટકાવારી પરથી નક્કી થાય છે : 0-30% ઉદયમાન, 31-79% પ્રગતિશીલ, 80%+ નિપુણ.
-function hubNipunLevel(entry){
-  var c=nipunSubjectCalc(entry);
-  if(c.pct===null)return null;
-  return {key:c.status,label:NIPUN_CATS[c.status].short,pct:c.pct};
+function hubNipunTarget(){
+  if(hubNipunSend==='custom')return Math.max(1,Number(hubNipunCustomTotal)||20);
+  return NIPUN_SURVEY_TOTALS[hubStd()]||20;
 }
-var hubPayloadCache=null;
+function hubNipunConverted(entry){
+  if(!entry||entry.absent||entry.score===''||entry.score===null||entry.score===undefined)return '';
+  var score=Number(entry.score),total=Math.max(1,Number(entry.total)||1);
+  if(hubNipunSend==='raw')return String(score);
+  return String(Math.round(score/total*hubNipunTarget()));
+}
 function hubPayload(source){
-  if(hubPayloadCache&&hubPayloadCache[source])return hubPayloadCache[source];
   var subjects,list,title,subjectLabel;
   if(source==='nipun'){
     if(!hubCanNipun())return null;
-    subjects=[{key:'guj',label:'ગુજરાતી',pos:1},{key:'maths',label:'ગણિત',pos:2}];
+    subjects=[
+      {key:'guj',label:'ગુજરાતી',pos:hubClampPos(hubPos.nipunGuj,1)},
+      {key:'maths',label:'ગણિત',pos:hubClampPos(hubPos.nipunMaths,2)}];
     list=entryNamed().map(function(x,seq0){
       var e=nipunEntry(x.st);
-      var lg=hubNipunLevel(e.guj), lm=hubNipunLevel(e.maths);
-      var levels=[lg?lg.key:'',lm?lm.key:''];
-      var labels=[lg?lg.label:'',lm?lm.label:''];
-      return {seq:seq0+1,n:englishStudentName(x.st),g:gujaratiStudentName(x.st),
-        m:labels[0],ms:labels,levels:levels,levelLabels:labels,
+      var ms=[hubNipunConverted(e.guj),hubNipunConverted(e.maths)];
+      return {seq:seq0+1,n:englishStudentName(x.st),g:gujaratiStudentName(x.st),m:ms[0],ms:ms,
         absent:!!(e.guj.absent&&e.maths.absent),
         skip:!!x.st.leftAfterSem1&&nipunRound==='endline'};
     });
     subjectLabel='નિપુણ ગુજરાત';
-    title=classLabel(currentStd,currentSection)+' • નિપુણ ગુજરાત લેવલ • '+nipunRoundInfo().label;
+    title=classLabel(currentStd,currentSection)+' • નિપુણ ગુજરાત • '+nipunRoundInfo().label+
+      (hubNipunSend==='raw'?' • ભરેલા કુલ પ્રમાણે':' • SwiftChat કુલ '+hubNipunTarget()+' પ્રમાણે');
   }else if(source==='tri'){
     if(!hubCanTri())return null;
     if(hubTriMode==='all'){
@@ -8797,346 +8640,19 @@ function hubPayload(source){
       (hubTriMode==='all'?'બધા વિષય એકસાથે':subjects[0].label);
   }else if(source==='result'){
     if(!hubCanResult())return null;
-    var rp=swiftPayload(); if(hubPayloadCache)hubPayloadCache[source]=rp; return rp;
+    return swiftPayload();
   }else return null;
-  var out={title:title,subject:subjectLabel,mode:source,subjects:subjects,pos:subjects[0].pos,
+  return {title:title,subject:subjectLabel,mode:source,subjects:subjects,pos:subjects[0].pos,
     start:Number(swiftStart)||1,count:Number(swiftCount)||0,list:list};
-  if(hubPayloadCache)hubPayloadCache[source]=out;
-  return out;
 }
 function hubReady(payload){
   if(!payload)return [];
   return payload.list.filter(function(x){
-    var has=x.ms.some(function(m){return m!=='';});
-    return !x.skip&&(payload.mode==='nipun'?has:(x.absent||has))&&
+    return !x.skip&&(x.absent||x.ms.some(function(m){return m!=='';}))&&
       x.seq>=payload.start&&(!payload.count||x.seq<payload.start+payload.count);
   });
 }
-// આ ફંક્શન SwiftChat ના નિપુણ પેજ પર ચાલે છે, એટલે બહારની કોઈ વસ્તુ વાપરતું નથી.
-// ત્યાં ગુણનું ખાનું નથી : વિદ્યાર્થી ખોલી, ગુજરાતી અને ગણિતનું લેવલ પસંદ કરી Submit કરવાનું છે.
-// સપોર્ટ પ્લાનને આ અડતું નથી.
-function hubNipunRuntime(D){
-  if(window.__swiftAutoRunning){alert('SwiftChat ઓટો એન્ટ્રી પહેલેથી ચાલુ છે.');return;}
-  window.__swiftAutoRunning=true;
-  window.__swiftAutoStop=false;
-  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
-  function norm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF]/g,'');}
-  function visible(el){
-    if(!el)return false;
-    var r=el.getBoundingClientRect();
-    var st=el.ownerDocument.defaultView.getComputedStyle(el);
-    return r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden';
-  }
-  function allDocs(){
-    var a=[document];
-    document.querySelectorAll('iframe').forEach(function(f){
-      try{if(f.contentDocument&&f.contentDocument.body)a.push(f.contentDocument);}catch(e){}
-    });
-    return a;
-  }
-  function clickEl(el){
-    try{el.scrollIntoView({block:'center'});}catch(e){}
-    var win=el.ownerDocument.defaultView;
-    ['mousedown','mouseup'].forEach(function(type){
-      el.dispatchEvent(new win.MouseEvent(type,{bubbles:true,cancelable:true,view:win}));
-    });
-    el.click();
-  }
-  function txt(el){return String((el&&el.textContent)||'').replace(/\s+/g,' ').trim();}
-  var LEVEL_WORDS={
-    emerging:['ઉદયમાન','emerging','beginning','beginner'],
-    progressive:['પ્રગતિશીલ','progressive','developing','intermediate'],
-    nipun:['નિપુણ','nipun','proficient','advanced']};
-  function levelOfText(t){
-    var raw=String(t||'').replace(/\s+/g,' ').trim().toLowerCase()
-      .replace(/^[^a-z\u0A80-\u0AFF]+/,'');
-    if(!raw||raw.length>42)return '';
-    var keys=Object.keys(LEVEL_WORDS);
-    for(var i=0;i<keys.length;i++){
-      var words=LEVEL_WORDS[keys[i]];
-      for(var j=0;j<words.length;j++){
-        if(raw===words[j])return keys[i];
-        if(raw.indexOf(words[j])===0&&raw.length<=words[j].length+16)return keys[i];
-      }
-    }
-    return '';
-  }
-  function findStudent(doc,st){
-    var names=[norm(st.n),norm(st.g)].filter(Boolean);
-    if(!names.length)return null;
-    var els=Array.prototype.slice.call(doc.querySelectorAll("a,button,li,[role='button'],[role='option'],div,span,p"));
-    var cands=[];
-    els.forEach(function(el){
-      if(!visible(el))return;
-      var t=txt(el);
-      if(t.length<2||t.length>140)return;
-      var nt=norm(t);
-      for(var i=0;i<names.length;i++){
-        if(nt===names[i]||nt.indexOf(names[i])>-1){
-          cands.push({el:el,len:t.length,exact:nt===names[i]});
-          break;
-        }
-      }
-    });
-    if(!cands.length)return null;
-    cands.sort(function(a,b){
-      if(a.exact!==b.exact)return a.exact?-1:1;
-      return a.len-b.len;
-    });
-    var best=cands[0];
-    var same=cands.filter(function(c){
-      return c.exact===best.exact&&c.len===best.len&&c.el!==best.el&&
-        !c.el.contains(best.el)&&!best.el.contains(c.el);
-    });
-    if(same.length)return {dup:true};
-    return best;
-  }
-  function findStudentAny(st){
-    var ds=allDocs();
-    for(var i=0;i<ds.length;i++){
-      var r=findStudent(ds[i],st);
-      if(r)return {doc:ds[i],found:r};
-    }
-    return null;
-  }
-  function levelGroups(doc){
-    var selects=Array.prototype.slice.call(doc.querySelectorAll('select')).filter(function(sel){
-      return visible(sel)&&Array.prototype.slice.call(sel.options).some(function(o){return levelOfText(o.textContent);});
-    });
-    if(selects.length){
-      return selects.map(function(sel){
-        return Array.prototype.slice.call(sel.options)
-          .filter(function(o){return levelOfText(o.textContent);})
-          .map(function(o){return {level:levelOfText(o.textContent),el:sel,option:o,kind:'select'};});
-      });
-    }
-    var radios=Array.prototype.slice.call(doc.querySelectorAll("input[type='radio']"));
-    var radioOpts=[];
-    radios.forEach(function(r){
-      var label=null;
-      if(r.id)label=doc.querySelector("label[for='"+r.id+"']");
-      if(!label&&r.closest)label=r.closest('label');
-      var t=label?txt(label):txt(r.parentElement);
-      var lv=levelOfText(t)||levelOfText(r.value);
-      if(lv)radioOpts.push({level:lv,el:label||r,input:r,kind:'radio',name:r.name||''});
-    });
-    if(radioOpts.length>=3){
-      var groups=[],byName={};
-      radioOpts.forEach(function(o){
-        var k=o.name||('g'+groups.length);
-        if(!byName[k]){byName[k]=[];groups.push(byName[k]);}
-        byName[k].push(o);
-      });
-      return groups;
-    }
-    var els=Array.prototype.slice.call(doc.querySelectorAll("button,a,label,[role='button'],[role='radio'],[role='option'],div,span"));
-    var cands=[];
-    els.forEach(function(el){
-      if(!visible(el))return;
-      var t=txt(el);
-      var lv=levelOfText(t);
-      if(lv)cands.push({level:lv,el:el,kind:'click',len:t.length});
-    });
-    cands.sort(function(a,b){return a.len-b.len;});
-    var opts=[];
-    cands.forEach(function(c){
-      var overlap=opts.some(function(o){return o.el.contains(c.el)||c.el.contains(o.el);});
-      if(!overlap)opts.push(c);
-    });
-    opts.sort(function(a,b){
-      var p=a.el.compareDocumentPosition(b.el);
-      if(p&4)return -1;
-      if(p&2)return 1;
-      return 0;
-    });
-    if(opts.length<2)return opts.length?[opts]:[];
-    function heading(words){
-      var hs=Array.prototype.slice.call(doc.querySelectorAll('div,span,p,h1,h2,h3,h4,label,b,strong'));
-      for(var i=0;i<hs.length;i++){
-        if(!visible(hs[i]))continue;
-        var t=txt(hs[i]).toLowerCase();
-        if(t.length<=24&&words.indexOf(t)>-1)return hs[i];
-      }
-      return null;
-    }
-    var hg=heading(['ગુજરાતી','gujarati']), hm=heading(['ગણિત','maths','mathematics','math']);
-    if(hg&&hm){
-      var g=[],m=[];
-      opts.forEach(function(o){
-        var afterG=!!(hg.compareDocumentPosition(o.el)&4);
-        var afterM=!!(hm.compareDocumentPosition(o.el)&4);
-        if(afterM)m.push(o);
-        else if(afterG)g.push(o);
-      });
-      if(g.length&&m.length)return [g,m];
-    }
-    if(opts.length>=6){
-      var half=Math.floor(opts.length/2);
-      return [opts.slice(0,half),opts.slice(half)];
-    }
-    return [opts];
-  }
-  function findSubmit(doc,includeDisabled){
-    var els=Array.prototype.slice.call(doc.querySelectorAll("button,input[type='button'],input[type='submit'],[role='button']"));
-    var best=null;
-    els.forEach(function(el){
-      if(!visible(el))return;
-      var t=String(txt(el)||el.value||'').trim().toLowerCase();
-      if(!/^(submit|save|સબમિટ|મોકલો|સાચવો)/.test(t))return;
-      var dis=el.disabled||el.getAttribute('aria-disabled')==='true'||
-        (el.className&&String(el.className).indexOf('disabled')>-1);
-      if(dis&&!includeDisabled)return;
-      if(t==='submit'||!best)best=el;
-    });
-    return best;
-  }
-  function pickLevel(group,key){
-    if(!group||!key)return false;
-    for(var i=0;i<group.length;i++){
-      var o=group[i];
-      if(o.level!==key)continue;
-      if(o.kind==='select'){
-        o.el.value=o.option.value;
-        var win=o.el.ownerDocument.defaultView;
-        o.el.dispatchEvent(new win.Event('input',{bubbles:true}));
-        o.el.dispatchEvent(new win.Event('change',{bubbles:true}));
-      }else if(o.kind==='radio'){
-        clickEl(o.el);
-        if(!o.input.checked)clickEl(o.input);
-      }else clickEl(o.el);
-      return true;
-    }
-    return false;
-  }
-  var box=document.createElement('div');
-  box.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;background:#4c1d95;color:#fff;font-family:sans-serif;font-weight:700;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:94vw;text-align:center';
-  box.innerHTML='<div id="swiftAutoMsg">નિપુણ લેવલ એન્ટ્રી તૈયાર થાય છે…</div>'
-    +'<button id="swiftAutoStop" style="margin-top:8px;background:#dc2626;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:900;cursor:pointer">■ બંધ કરો</button>';
-  document.body.appendChild(box);
-  function msg(t){var el=document.getElementById('swiftAutoMsg');if(el)el.textContent=t;}
-  document.getElementById('swiftAutoStop').onclick=function(){window.__swiftAutoStop=true;msg('બંધ કરું છું…');};
-  function finish(text){
-    window.__swiftAutoRunning=false;
-    msg(text);
-    var b=document.getElementById('swiftAutoStop');
-    if(b){b.textContent='બંધ કરો (પટ્ટી કાઢો)';b.onclick=function(){box.remove();};}
-  }
-  function summary(x){
-    return 'ગુજરાતી '+(x.levelLabels[0]||'—')+', ગણિત '+(x.levelLabels[1]||'—');
-  }
-  (async function(){
-    var done=0;
-    try{
-      var start=parseInt(prompt('કયા ક્રમથી શરૂ કરવું છે?',D.start),10);
-      if(!start||start<1){finish('રદ કર્યું.');return;}
-      var readyList=D.list.filter(function(x){
-        return x.seq>=start&&!x.skip&&!x.absent&&x.levels.some(function(l){return l;});
-      });
-      var count=parseInt(prompt('કેટલા વિદ્યાર્થીના લેવલ નાખવા છે?\n(લેવલ તૈયાર બાકી : '+readyList.length+')',D.count||readyList.length),10);
-      if(!count||count<1){finish('રદ કર્યું.');return;}
-      var todo=readyList.slice(0,count);
-      if(!todo.length)throw new Error('આ ક્રમમાં લેવલ તૈયાર વિદ્યાર્થી નથી.');
-      if(!confirm(D.title+'\n\n'+todo.length+' વિદ્યાર્થીના લેવલ નખાશે. સપોર્ટ પ્લાનને અડવામાં નહીં આવે.\n'
-        +'પહેલો : '+todo[0].seq+'. '+(todo[0].g||todo[0].n)+' ('+summary(todo[0])+')\n'
-        +'છેલ્લો : '+todo[todo.length-1].seq+'. '+(todo[todo.length-1].g||todo[todo.length-1].n)+' ('+summary(todo[todo.length-1])+')\n\n'
-        +'SwiftChat માં વિદ્યાર્થીઓની યાદી ખુલ્લી હોવી જોઈએ. શરૂ કરું?')){
-        finish('રદ કર્યું.');return;
-      }
-      for(var idx=0;idx<todo.length;idx++){
-        if(window.__swiftAutoStop){finish('બંધ કર્યું. '+done+' વિદ્યાર્થીના લેવલ નખાયા. ફરી શરૂ કરવું હોય તો ક્રમ '+todo[idx].seq+' થી શરૂ કરજો.');return;}
-        var st=todo[idx];
-        msg('લેવલ એન્ટ્રી ચાલુ છે : '+(idx+1)+' / '+todo.length+' • ક્રમ '+st.seq+' • '+(st.g||st.n)+' • '+summary(st));
-        var found=null;
-        for(var tries=0;tries<18&&!found;tries++){
-          found=findStudentAny(st);
-          if(!found)await wait(350);
-        }
-        if(!found)throw new Error('યાદીમાં વિદ્યાર્થી મળ્યો નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)
-          +'\n\n'+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે. આ વિદ્યાર્થીનું નામ SwiftChat ની યાદીમાં જુદું લખાયું હોય, એની એન્ટ્રી થઈ ગઈ હોય, કે યાદી બીજા વર્ગની હોય એવું બની શકે. ચકાસીને આ ક્રમથી ફરી શરૂ કરજો.');
-        if(found.found.dup)throw new Error('એક જ નામના બે વિદ્યાર્થી યાદીમાં છે : '+(st.g||st.n)
-          +'\n\nખોટા વિદ્યાર્થી પર લેવલ ન જાય એટલે અહીં અટક્યું છે. '+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે. આ વિદ્યાર્થીનું લેવલ હાથે નાખી, પછીના ક્રમથી ફરી શરૂ કરજો.');
-        var doc=found.doc;
-        clickEl(found.found.el);
-        var groups=[];
-        for(var t2=0;t2<20;t2++){
-          await wait(350);
-          var docs=allDocs();
-          for(var di=0;di<docs.length;di++){
-            if(levelGroups(docs[di]).length>=2){doc=docs[di];break;}
-          }
-          groups=levelGroups(doc);
-          if(groups.length>=2&&findSubmit(doc,true))break;
-          if(groups.length>=2&&t2>8)break;
-        }
-        if(groups.length<2)throw new Error('વિદ્યાર્થી ખુલ્યા પછી બંને વિષયના લેવલ મળ્યા નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)
-          +'\n\n'+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે. આ સ્ક્રીનનો સ્ક્રીનશોટ મોકલજો, એ પ્રમાણે સુધારી આપીશ. ત્યાં સુધી આ વિદ્યાર્થીનું લેવલ હાથે નાખજો.');
-        if(st.levels[0]&&!pickLevel(groups[0],st.levels[0]))
-          throw new Error('ગુજરાતીનું લેવલ "'+st.levelLabels[0]+'" પસંદ થયું નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)+'\n\nસ્ક્રીનશોટ મોકલજો.');
-        await wait(450);
-        groups=levelGroups(doc);
-        if(st.levels[1]&&!pickLevel(groups[1],st.levels[1]))
-          throw new Error('ગણિતનું લેવલ "'+st.levelLabels[1]+'" પસંદ થયું નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)+'\n\nસ્ક્રીનશોટ મોકલજો.');
-        await wait(550);
-        var submit=null;
-        for(var t3=0;t3<14&&!submit;t3++){
-          submit=findSubmit(doc);
-          if(!submit)await wait(350);
-        }
-        if(!submit)throw new Error('લેવલ પસંદ કર્યા પછી Submit બટન ચાલુ થયું નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)
-          +'\n\nસ્ક્રીન પર લેવલ પસંદ થયેલા દેખાય છે કે નહીં એ જોઈને સ્ક્રીનશોટ મોકલજો.');
-        if(window.__swiftAutoStop){finish('બંધ કર્યું. '+done+' વિદ્યાર્થીના લેવલ નખાયા. આ વિદ્યાર્થીનું Submit થયું નથી, ચકાસી લેજો.');return;}
-        clickEl(submit);
-        await wait(1300);
-        var okBtn=null;
-        Array.prototype.slice.call(doc.querySelectorAll("button,[role='button']")).forEach(function(el){
-          var t=txt(el).toLowerCase();
-          if(visible(el)&&(t==='ok'||t==='yes'||t==='હા'))okBtn=el;
-        });
-        if(okBtn){clickEl(okBtn);await wait(900);}
-        done++;
-        if(idx===todo.length-1)break;
-        var back=false;
-        for(var t4=0;t4<18;t4++){
-          if(findStudentAny(todo[idx+1])){back=true;break;}
-          await wait(350);
-        }
-        if(!back){
-          var backBtn=null;
-          Array.prototype.slice.call(doc.querySelectorAll("button,a,[role='button']")).forEach(function(el){
-            var t=txt(el).toLowerCase();
-            if(visible(el)&&(t==='←'||t==='‹'||t.indexOf('back')>-1||t.indexOf('પાછા')>-1))backBtn=el;
-          });
-          if(backBtn){
-            clickEl(backBtn);
-            for(var t5=0;t5<14;t5++){
-              if(findStudentAny(todo[idx+1])){back=true;break;}
-              await wait(350);
-            }
-          }
-        }
-        if(!back){
-          finish('⚠️ '+done+' વિદ્યાર્થીના લેવલ નખાયા, પછી યાદી પાછી મળી નહીં એટલે અટક્યું. SwiftChat માં યાદી ખોલી ક્રમ '+todo[idx+1].seq+' થી ફરી શરૂ કરજો.');
-          alert(done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે.\n\nSubmit પછી વિદ્યાર્થીઓની યાદી આપોઆપ પાછી આવી નહીં, એટલે આગળ વધ્યું નથી. યાદી ખોલીને ક્રમ '+todo[idx+1].seq+' થી ફરી બુકમાર્ક દબાવજો.\n\nઆ સ્ક્રીનનો સ્ક્રીનશોટ મોકલશો તો એ પ્રમાણે સુધારી આપીશ.');
-          return;
-        }
-        await wait(300);
-      }
-      finish('✅ પૂરું થયું. '+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા : '+D.title);
-      alert('✅ નિપુણ લેવલ એન્ટ્રી પૂરી થઈ.\n\n'+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા : '+D.title+'\n\nછેલ્લા થોડા વિદ્યાર્થીના લેવલ SwiftChat માં ચકાસી લેજો.');
-    }catch(err){
-      finish('⚠️ અટક્યું : '+(err&&err.message?err.message:err));
-      alert('⚠️ નિપુણ લેવલ એન્ટ્રી અટકી.\n\n'+(err&&err.message?err.message:err));
-    }
-  })();
-}
-
-function hubBookmarklet(source){
-  var payload=hubPayload(source);
-  if(!payload)return '#';
-  if(source==='nipun')
-    return 'javascript:'+encodeURIComponent('('+hubNipunRuntime.toString()+')('+JSON.stringify(payload)+');void(0)');
-  return swiftBookmarklet(payload);
-}
+function hubBookmarklet(source){return swiftBookmarklet(hubPayload(source));}
 function copyHubCode(source){
   var code=hubBookmarklet(source);
   function done(){alert('કોડ કોપી થઈ ગયો.\n\n1. Ctrl+Shift+B દબાવી બુકમાર્ક પટ્ટી દેખાડો.\n2. Ctrl+D દબાવો, પછી More / Edit ખોલો.\n3. Name માં SwiftChat ઓટો એન્ટ્રી લખો.\n4. Folder માં Bookmarks bar પસંદ કરો.\n5. URL નું જૂનું લખાણ કાઢીને ત્યાં કોડ પેસ્ટ કરો અને Save કરો.\n\nકોડ ઉપરના એડ્રેસ બારમાં પેસ્ટ ન કરવો. પેસ્ટ કર્યા પછી કોડની શરૂઆતમાં javascript: દેખાવું જોઈએ.');}
@@ -9144,24 +8660,10 @@ function copyHubCode(source){
     navigator.clipboard.writeText(code).then(done).catch(function(){prompt('આ કોડ કોપી કરો:',code);});
   }else prompt('આ કોડ કોપી કરો:',code);
 }
-async function exportHubExcel(source){
+function exportHubExcel(source){
   var payload=hubPayload(source);
   if(!payload){alert('આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.');return;}
-  try{ await loadXLSX(); }catch(e){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
-  if(source==='nipun'){
-    var rows2=payload.list.map(function(x){
-      return [x.seq,x.g||x.n,
-        x.absent?'ગેરહાજર':(x.levelLabels[0]||'બાકી'),
-        x.absent?'ગેરહાજર':(x.levelLabels[1]||'બાકી'),
-        x.skip?'શાળા છોડી ગયેલ':''];
-    });
-    var ws2=XLSX.utils.aoa_to_sheet([['ક્રમ','Student Name','ગુજરાતી લેવલ','ગણિત લેવલ','નોંધ']].concat(rows2));
-    var wb2=XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb2,ws2,'Sheet1');
-    XLSX.writeFile(wb2,('SwiftChat_'+classLabel(currentStd,currentSection)+'_નિપુણ_લેવલ.xlsx').replace(/[\\\/:*?"<>|]/g,'_'));
-    alert('Excel ફાઇલ બની ગઈ: '+payload.title+'\n\nએમાં ગુણ નહીં, દરેક વિદ્યાર્થીના ગુજરાતી અને ગણિતના લેવલ છે.');
-    return;
-  }
+  if(typeof XLSX==='undefined'){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
   var maxPos=Math.max.apply(null,payload.subjects.map(function(sub){return sub.pos;}));
   var header=['Student Name'];
   for(var j=1;j<=maxPos;j++)header.push('');
@@ -9183,43 +8685,26 @@ async function exportHubExcel(source){
 }
 function hubActionsHTML(source,payload){
   if(!payload)return '<div class="hub-note">આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.</div>';
-  var isNipun=source==='nipun';
   var ready=hubReady(payload);
-  var absent=payload.list.filter(function(x){return x.absent&&!x.skip;}).length;
+  var absent=ready.filter(function(x){return x.absent;}).length;
   var blank=payload.list.filter(function(x){return !x.skip&&!x.absent&&x.ms.every(function(m){return m==='';});}).length;
   var partial=ready.filter(function(x){return !x.absent&&x.ms.some(function(m){return m==='';});}).length;
   var skip=payload.list.filter(function(x){return x.skip;}).length;
-  var dragMsg=isNipun
-    ? 'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં નિપુણ ગુજરાતમાં વિદ્યાર્થીઓની યાદી ખોલીને ત્યાં આ બુકમાર્ક દબાવો.'
-    : 'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં આ જ પ્રકારનું માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.';
-  var html='<div class="swift-actions">'
-    +'<a class="swift-bookmark" href="'+entryEsc(hubBookmarklet(source))+'" onclick="alert(\''+dragMsg+'\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી : '+entryEsc(payload.title)+'</a>'
+  return '<div class="swift-actions">'
+    +'<a class="swift-bookmark" href="'+entryEsc(hubBookmarklet(source))+'" onclick="alert(\'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં આ જ પ્રકારનું માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી : '+entryEsc(payload.title)+'</a>'
     +'<button class="btn" onclick="copyHubCode(\''+source+'\')">📋 કોડ કોપી કરો</button>'
-    +'<button class="btn" onclick="exportHubExcel(\''+source+'\')">⬇️ Excel ફાઇલ'+(isNipun?' (લેવલ યાદી)':' (જૂના મેક્રો માટે)')+'</button>'
+    +'<button class="btn" onclick="exportHubExcel(\''+source+'\')">⬇️ Excel ફાઇલ (જૂના મેક્રો માટે)</button>'
     +'<button class="btn btn-primary" onclick="window.open(\'https://web.convegenius.ai/chat/webview\',\'_blank\')">🌐 SwiftChat ખોલો</button>'
     +'</div>'
-    +'<div class="swift-summary">તૈયાર : '+ready.length+' વિદ્યાર્થી'
-    +(absent?' • ગેરહાજર : '+absent+(isNipun?' (છોડી દેવાશે)':''):'')
+    +'<div class="swift-summary">તૈયાર : '+ready.length+' વિદ્યાર્થી'+(absent?' (એમાં ગેરહાજર '+absent+')':'')
     +' • બાકી : '+blank+(partial?' • અધૂરા વિષયવાળા : '+partial:'')+(skip?' • છોડવાના : '+skip:'')
-    +(isNipun?'':' • ખાના ક્રમ : '+payload.subjects.map(function(sub){return sub.pos+'. '+entryEsc(sub.label);}).join(', '))
-    +'</div>';
-  if(isNipun){
-    html+='<ol class="swift-steps">'
-      +'<li>દરેક વર્ગ માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને "નિપુણ ગુજરાત લેવલ" દેખાશે.</li>'
-      +'<li>SwiftChat માં <b>નિપુણ ગુજરાત</b>માં ધોરણ પસંદ કરી <b>વિદ્યાર્થીઓની યાદી</b> ખોલો. વર્ગ અ અને બ ના વિદ્યાર્થી ભેગા દેખાશે, બુકમાર્ક <b>નામથી</b> વિદ્યાર્થી શોધશે.</li>'
-      +'<li>બુકમાર્ક દબાવતાં ક્રમ અને સંખ્યા પૂછશે. પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો.</li>'
-      +'<li>દરેક વિદ્યાર્થીમાં <b>સપોર્ટ પ્લાનને અડ્યા વગર</b> ગુજરાતી અને ગણિતનું લેવલ પસંદ કરી <b>Submit</b> થશે. એક જ વિષયનું લેવલ હોય તો એટલું જ જશે, બંને વિષયમાં ગેરહાજર હોય તો એ વિદ્યાર્થી છોડી દેવાશે.</li>'
-      +'<li>ક્યાંક અટકે તો સંદેશમાં કારણ આવશે. એ સ્ક્રીનનો <b>સ્ક્રીનશોટ</b> મોકલજો, એ પ્રમાણે સુધારી આપીશ.</li>'
-      +'</ol>';
-  }else{
-    html+='<ol class="swift-steps">'
-      +'<li>દરેક વર્ગ અને દરેક પ્રકાર (ત્રિમાસિક / પરિણામ) માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને પ્રકાર દેખાશે.</li>'
-      +'<li>SwiftChat માં <b>આ જ પ્રકારનું</b> ફોર્મ ખોલો, જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
-      +'<li>ફોર્મમાં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર <b>ખાના ક્રમ</b> બદલીને નવું બુકમાર્ક બનાવો.</li>'
-      +'<li>પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો. બંને વિષયમાં ગેરહાજર હોય તો <b>Absent</b> પસંદ થશે, એક વિષય ગેરહાજર હોય તો બીજા વિષયના ગુણ જશે અને ગેરહાજર ખાનું ખાલી રહેશે.</li>'
-      +'</ol>';
-  }
-  return html;
+    +' • ખાના ક્રમ : '+payload.subjects.map(function(sub){return sub.pos+'. '+entryEsc(sub.label);}).join(', ')+'</div>'
+    +'<ol class="swift-steps">'
+    +'<li>દરેક વર્ગ અને દરેક પ્રકાર (નિપુણ / ત્રિમાસિક / પરિણામ) માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને પ્રકાર દેખાશે.</li>'
+    +'<li>SwiftChat માં <b>આ જ પ્રકારનું</b> ફોર્મ ખોલો (નિપુણનું હોય તો નિપુણનું, ત્રિમાસિકનું હોય તો ત્રિમાસિકનું), જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
+    +'<li>ફોર્મમાં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર <b>ખાના ક્રમ</b> બદલીને નવું બુકમાર્ક બનાવો.</li>'
+    +'<li>પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો. બંને વિષયમાં ગેરહાજર હોય તો <b>Absent</b> પસંદ થશે, એક વિષય ગેરહાજર હોય તો બીજા વિષયના ગુણ જશે અને ગેરહાજર ખાનું ખાલી રહેશે.</li>'
+    +'</ol>';
 }
 function hubStartCountHTML(){
   return '<label>શરૂઆતનો ક્રમ<input type="number" min="1" value="'+entryEsc(swiftStart)+'" onchange="swiftStart=this.value;renderSwiftHub()"></label>'
@@ -9241,6 +8726,9 @@ function hubSetNipunRound(v){
   nipunMode=nipunRoundInfo(v).mode;localStorage.setItem('nipun_mode',nipunMode);
   nipunDraftTotals=null;renderSwiftHub();
 }
+function hubSetNipunSend(v){hubNipunSend=v;localStorage.setItem('swift_hub_nipun_send',v);renderSwiftHub();}
+function hubSetNipunCustom(v){hubNipunCustomTotal=Math.max(1,Number(v)||20);localStorage.setItem('swift_hub_nipun_total',hubNipunCustomTotal);renderSwiftHub();}
+function hubSetNipunPos(which,v){hubPos[which]=hubClampPos(v,which==='nipunGuj'?1:2);hubSavePos();renderSwiftHub();}
 function hubUpdNipun(idx,subject,field,v){
   var st=students[idx];if(!st)return;
   var e=nipunEntry(st)[subject];
@@ -9260,33 +8748,41 @@ function hubUpdNipun(idx,subject,field,v){
 }
 function hubNipunHTML(){
   var payload=hubPayload('nipun');
-  function lvlBadge(c){
-    return '<span class="nipun-badge '+c.status+'">'+NIPUN_CATS[c.status].label+'</span>';
-  }
-  var html='<div class="swift-panel"><h3>🎯 નિપુણ ગુજરાત : SwiftChat માં લેવલ જશે</h3>'
-    +'<div class="hub-ok">SwiftChat ના નિપુણ ગુજરાતમાં <b>ગુણ ભરવાનું ખાનું નથી</b>. ત્યાં દરેક વિદ્યાર્થીને ખોલીને ગુજરાતી અને ગણિતનું <b>લેવલ</b> પસંદ કરી Submit કરવાનું છે, એટલે અહીંથી ગુણ નહીં, લેવલ જશે.<br>'
-    +'લેવલ ટકાવારી પરથી નક્કી થાય છે : <b>🔴 ઉદયમાન 0-30%</b> • <b>🟠 પ્રગતિશીલ 31-79%</b> • <b>🟢 નિપુણ 80% કે વધુ</b>. નીચેના કોષ્ટકમાં <b>SwiftChat માં લેવલ જશે</b> એ ખાનામાં બંને વિષયના લેવલ પહેલેથી દેખાશે.</div>'
+  var target=NIPUN_SURVEY_TOTALS[hubStd()]||20;
+  var html='<div class="swift-panel"><h3>🎯 નિપુણ ગુજરાત : SwiftChat એન્ટ્રી</h3>'
     +'<div class="hub-tools">'
     +'<label>સર્વે / સ્થિતિ<select onchange="hubSetNipunRound(this.value)">'
     +NIPUN_ROUNDS.map(function(r){return '<option value="'+r.key+'"'+(nipunRound===r.key?' selected':'')+'>'+r.label+'</option>';}).join('')
     +'</select></label>'
     +'<label>તારીખ<input type="date" value="'+entryEsc(nipunDates[nipunRound]||'')+'" onchange="setNipunDate(this.value);renderSwiftHub()"></label>'
+    +'<label>SwiftChat માં કયા ગુણ મોકલવા?<select onchange="hubSetNipunSend(this.value)">'
+    +'<option value="survey"'+(hubNipunSend==='survey'?' selected':'')+'>SwiftChat કુલ '+target+' પ્રમાણે ફેરવીને</option>'
+    +'<option value="raw"'+(hubNipunSend==='raw'?' selected':'')+'>ભરેલા કુલ પ્રમાણે જ (ફેરવ્યા વગર)</option>'
+    +'<option value="custom"'+(hubNipunSend==='custom'?' selected':'')+'>બીજા કુલ પ્રમાણે ફેરવીને</option>'
+    +'</select></label>'
+    +(hubNipunSend==='custom'?'<label>SwiftChat નું કુલ<input type="number" min="1" value="'+hubNipunCustomTotal+'" onchange="hubSetNipunCustom(this.value)"></label>':'')
+    +'<label>ગુજરાતીનું ખાનું ક્રમ<input type="number" min="1" max="15" value="'+hubClampPos(hubPos.nipunGuj,1)+'" onchange="hubSetNipunPos(\'nipunGuj\',this.value)"></label>'
+    +'<label>ગણિતનું ખાનું ક્રમ<input type="number" min="1" max="15" value="'+hubClampPos(hubPos.nipunMaths,2)+'" onchange="hubSetNipunPos(\'nipunMaths\',this.value)"></label>'
     +hubStartCountHTML()
     +'</div>';
+  if(hubNipunSend!=='raw'){
+    html+='<div class="hub-note">અહીં ટ્રેકરના કુલ પ્રમાણે સિદ્ધ ભર્યા હોય તો SwiftChat માં <b>'+hubNipunTarget()+' માંથી</b> ફેરવાઈને જશે. દા.ત. 55 માંથી 44 હોય તો 20 માંથી 16 જશે. SwiftChat ના ફોર્મમાં કુલ જુદું દેખાય તો ઉપરથી બદલી લેજો. નીચેના કોષ્ટકમાં <b>SwiftChat માં જશે</b> એ ખાનામાં ફેરવાયેલા ગુણ પહેલેથી દેખાશે.</div>';
+  }else{
+    html+='<div class="hub-note">ગુણ ફેરવ્યા વગર, અહીં ભરેલા કુલ પ્રમાણે જ જશે. SwiftChat ના ફોર્મમાં એટલું જ કુલ હોય તો જ આ વિકલ્પ રાખજો.</div>';
+  }
   html+=hubActionsHTML('nipun',payload);
   html+='<div style="margin:10px 0"><button class="btn" onclick="switchTab(\'nipun\')">🎯 નિપુણ ટેબમાં વિગતવાર જુઓ</button></div>';
   var named=entryNamed();
   if(!named.length)return html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p></div>';
   html+='<div class="hub-table-wrap"><table class="hub-table"><thead><tr>'
     +'<th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>ગુજરાતી સિદ્ધ / કુલ</th><th>ગેરહાજર</th>'
-    +'<th>ગણિત સિદ્ધ / કુલ</th><th>ગેરહાજર</th><th>SwiftChat માં લેવલ જશે<br>ગુજરાતી / ગણિત</th><th>સ્થિતિ</th>'
+    +'<th>ગણિત સિદ્ધ / કુલ</th><th>ગેરહાજર</th><th>SwiftChat માં જશે</th><th>સ્થિતિ</th>'
     +'</tr></thead><tbody>';
   named.forEach(function(x,seq0){
     var st=x.st,i=x.i,e=nipunEntry(st),c=nipunCalc(st);
     var bothAbsent=e.guj.absent&&e.maths.absent;
-    var levels=bothAbsent?'<span class="nipun-badge absent">ગેરહાજર</span>'
-      :lvlBadge(c.guj)+' / '+lvlBadge(c.maths);
-    var done=bothAbsent||(c.guj.pct!==null&&c.maths.pct!==null);
+    var conv=bothAbsent?'ગેરહાજર':((hubNipunConverted(e.guj)||'—')+' / '+(hubNipunConverted(e.maths)||'—'));
+    var done=bothAbsent||(e.guj.score!==''&&e.maths.score!=='');
     html+='<tr class="'+(done?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
       +'<td><b>'+entryEsc(displayStudentName(st))+'</b>'+(st.grNo?'<div style="font-size:.8rem;color:#64748b">વ.પ.નં. '+entryEsc(st.grNo)+'</div>':'')
       +(st.leftAfterSem1?'<div style="font-size:.8rem;font-weight:800;color:#92400e">🚪 શાળા છોડી ગયેલ</div>':'')+'</td>'
@@ -9296,7 +8792,7 @@ function hubNipunHTML(){
       +'<td style="text-align:center"><input type="number" min="0" value="'+entryEsc(e.maths.score)+'" '+(e.maths.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'maths\',\'score\',this.value)"> / '
       +'<input type="number" class="total-inp" min="1" value="'+e.maths.total+'" onchange="hubUpdNipun('+i+',\'maths\',\'total\',this.value)"></td>'
       +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.maths.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'maths\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
-      +'<td style="text-align:center;white-space:nowrap">'+levels+'</td>'
+      +'<td style="text-align:center;font-weight:900;color:#5b21b6">'+entryEsc(conv)+'</td>'
       +'<td style="text-align:center">'+nipunBadge(c.overall)+'</td></tr>';
   });
   html+='</tbody></table></div></div>';
@@ -9501,7 +8997,7 @@ function hubSourceBtn(source,label,sub,enabled){
 function renderSwiftHub(){
   var body=document.getElementById('swiftHubBody');
   if(!body||window.__hubRendering)return;
-  window.__hubRendering=true; hubPayloadCache={};
+  window.__hubRendering=true;
   try{
     if(hubSource==='nipun'&&!hubCanNipun())hubSource='tri';
     if(hubSource==='tri'&&!hubCanTri())hubSource='nipun';
@@ -9511,8 +9007,8 @@ function renderSwiftHub(){
       hubTriSubject=activeSubjects.length?activeSubjects[0].key:'guj';
     var y=window.scrollY;
     var applyText;
-    if(!hubCanResult())applyText='આ વર્ગમાં પરિણામ પત્રકના માર્ક્સ ભરવાના નથી. SwiftChat માં ફક્ત <b>નિપુણ ગુજરાતના લેવલ</b> જશે, ગુણ નહીં.';
-    else if(hubCanNipun())applyText='આ વર્ગમાં SwiftChat માં <b>ત્રણેય</b> એન્ટ્રી જશે : નિપુણ ગુજરાતના <b>લેવલ</b>, ત્રિમાસિક કસોટીના માર્ક્સ અને પરિણામ પત્રકના માર્ક્સ. ત્રણેયના બુકમાર્ક અલગ બનશે.';
+    if(!hubCanResult())applyText='આ વર્ગમાં પરિણામ પત્રકના માર્ક્સ ભરવાના નથી. SwiftChat માં ફક્ત <b>નિપુણ ગુજરાત</b>ની એન્ટ્રી જશે.';
+    else if(hubCanNipun())applyText='આ વર્ગમાં SwiftChat માં <b>ત્રણેય</b> એન્ટ્રી જશે : નિપુણ ગુજરાત, ત્રિમાસિક કસોટી અને પરિણામ પત્રકના માર્ક્સ. ત્રણેયના બુકમાર્ક અલગ બનશે.';
     else applyText='આ વર્ગમાં SwiftChat માં <b>ત્રિમાસિક કસોટી</b> અને <b>પરિણામ પત્રકના માર્ક્સ</b> જશે. નિપુણ ગુજરાત આ ધોરણમાં નથી.';
     var nipunReady=hubCanNipun()?hubReady(hubPayload('nipun')).length:0;
     var triReady=hubCanTri()?hubReady(hubPayload('tri')).length:0;
@@ -9530,7 +9026,7 @@ function renderSwiftHub(){
     else html+=hubResultHTML();
     body.innerHTML=html;
     window.scrollTo(0,y);
-  }finally{window.__hubRendering=false;hubPayloadCache=null;}
+  }finally{window.__hubRendering=false;}
 }
 var _switchTabHub=switchTab;
 switchTab=function(t){
@@ -9553,7 +9049,7 @@ switchTab=function(t){
     var panel=document.querySelector('.teacher-info-box');
     if(panel)panel.classList.add('tab-hide');
     renderSwiftHub();
-    window.scrollTo(0,0);
+    window.scrollTo({top:0,behavior:'smooth'});
     return;
   }
   var v=document.getElementById('view-swift');if(v)v.classList.add('hidden');
@@ -9592,52 +9088,6 @@ addStudent=function(){
 };
 </script>
 
-<script>
-// ===== ટેબ બદલવાનું ઝડપી : ક્લિક તરત દેખાય, ભારે કામ પછી થાય =====
-(function(){
-  var prevSwitchTabFast=switchTab;
-  var pendingTab=null, tabTimer=null;
-  var VIEWS=['sheet','entry','summary','hpc','nipun','patrakb','swift'];
-  function clearHiddenHeavy(t){
-    // છુપાયેલા ટેબમાં હજારો ખાના પડ્યા રહે તો આખું પેજ ભારે થઈ જાય છે.
-    // એ ટેબ ફરી ખુલશે ત્યારે એનો ડેટા ફરીથી બની જશે, ડેટા સેવ થયેલો જ છે.
-    // નિપુણમાં ખાના nipunMain ની અંદર જ છે, એટલે ત્યાં ફક્ત કોષ્ટક સાફ કરો
-    var map={patrakb:['patrakBBody'],hpc:['hpcList'],swift:['swiftHubBody'],
-             nipun:['nipunTbody','nipunDashboard','nipunRounds','nipunSchool']};
-    Object.keys(map).forEach(function(k){
-      if(k===t) return;
-      map[k].forEach(function(id){
-        var el=document.getElementById(id);
-        if(el&&el.innerHTML) el.innerHTML='';
-      });
-    });
-  }
-  switchTab=function(t){
-    var view=document.getElementById('view-'+t);
-    var tabEl=document.getElementById('tab-'+t);
-    var othersVisible=VIEWS.some(function(x){
-      if(x===t) return false;
-      var v=document.getElementById('view-'+x);
-      return v&&!v.classList.contains('hidden');
-    });
-    // એ જ ટેબ પહેલેથી ખુલ્લો હોય તો ફરીથી આખું પેજ બનાવવું નહીં
-    if(view&&tabEl&&!view.classList.contains('hidden')&&tabEl.classList.contains('active')&&!othersVisible&&!pendingTab)
-      return;
-    document.querySelectorAll('.tab').forEach(function(el){
-      el.classList.toggle('active',el.id==='tab-'+t);
-    });
-    pendingTab=t;
-    if(tabTimer) clearTimeout(tabTimer);
-    tabTimer=setTimeout(function(){
-      tabTimer=null;
-      if(pendingTab!==t) return;
-      pendingTab=null;
-      try{ prevSwitchTabFast(t); }
-      finally{ clearHiddenHeavy(t); }
-    },30);
-  };
-})();
-</script>
 </body>
 
 </html>
