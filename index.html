@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | RESULT SHEET | નવું 22-12-2026</title>
+<title>પરિણામ પત્રક | RESULT SHEET | નવું 23-12-2026</title>
 <meta name="app-version" content="2026-12-22-swift-tab7-only">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
@@ -105,6 +105,8 @@
   .btn-success { background: #15803d; color: #fff; border-color: #15803d; }
   .btn-success:hover { background: #166534; }
   .btn-danger { background: #b91c1c; color: #fff; border-color: #b91c1c; }
+  /* વિદ્યાર્થી ડિલીટ ફક્ત આચાર્ય / એડમિનને જ દેખાય; શિક્ષકને કોલમ જ નહીં */
+  body:not([data-role="admin"]):not([data-role="principal"]) .delete-col { display: none !important; }
   .btn-sm { padding: 3px 8px; font-size: 0.78rem; }
 
   .panel-box {
@@ -835,7 +837,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 SwiftChat + સ્પીડ સુધારો-2 (કાળજીપૂર્વક)</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 23-12-2026 સ્પીડ સુધારો-2 + શિક્ષક ડિલીટ બંધ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1222,13 +1224,21 @@ function calcStudent(st, ctx) {
   };
 }
 
+function canDeleteStudent() {
+  // ભૂલથી વિદ્યાર્થી ડિલીટ ન થાય એટલે શિક્ષક લોગીનમાં ડિલીટ બંધ.
+  // ફક્ત આચાર્ય / એડમિન લોગીનમાં જ ડિલીટ બટન દેખાશે.
+  const role = (document.body && document.body.dataset) ? document.body.dataset.role : '';
+  return role === 'admin' || role === 'principal';
+}
+
 let _headerKeyCache = null;
 function renderHeader() {
   const thead = document.getElementById('theadPatrak');
   const pbMax = Number(document.getElementById('patrakBMax').value) || 400;
   const scheme = markScheme();
   const workDays = Number((document.getElementById('workDaysTotal')||{}).value)||230;
-  const headerKey = activeSubjects.map(s=>s.label).join('|')+'#'+scheme.f+'/'+scheme.s+'/'+scheme.t+'/'+scheme.tWeight+'#'+pbMax+'#'+workDays;
+  const canDelete = canDeleteStudent();
+  const headerKey = activeSubjects.map(s=>s.label).join('|')+'#'+scheme.f+'/'+scheme.s+'/'+scheme.t+'/'+scheme.tWeight+'#'+pbMax+'#'+workDays+'#'+(canDelete?'delete':'nodelete');
   if(headerKey === _headerKeyCache && thead.firstChild) return;
   const maxGrand = (activeSubjects.length * scheme.year) + pbMax;
 
@@ -1275,10 +1285,10 @@ function renderHeader() {
     <th rowspan="3" class="th-vert vert-grand">ટકા</th>
     <th rowspan="3" class="no-print">માર્કશીટ</th>
     <th rowspan="3" class="no-print">શાળા છોડી</th>
-    <th rowspan="3" class="no-print">ડિલીટ</th>
+    ${canDelete ? '<th rowspan="3" class="no-print delete-col">ડિલીટ</th>' : ''}
   `;
-  rMax += `<td>${pbMax}</td><td></td><td>${maxGrand}</td><td></td><td></td><td class="no-print"></td><td class="no-print"></td><td class="no-print"></td>`;
-  rColNum += `<td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td class="no-print"></td><td class="no-print"></td><td class="no-print"></td>`;
+  rMax += `<td>${pbMax}</td><td></td><td>${maxGrand}</td><td></td><td></td><td class="no-print"></td><td class="no-print"></td>${canDelete ? '<td class="no-print delete-col"></td>' : ''}`;
+  rColNum += `<td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td class="no-print"></td><td class="no-print"></td>${canDelete ? '<td class="no-print delete-col"></td>' : ''}`;
 
   thead.innerHTML = `
     <tr>${r1}</tr>
@@ -1298,6 +1308,7 @@ function renderTable() {
   updateBanner();
 
   const tbody = document.getElementById('tbodyPatrak');
+  const canDelete = canDeleteStudent();
   const rows = [];
 
   students.forEach((st, idx) => {
@@ -1336,7 +1347,7 @@ function renderTable() {
       <td class="c-grand" data-calc="pct">${c.pct}</td>
       <td class="no-print"><button class="btn btn-sm btn-success" title="આ વિદ્યાર્થીની માર્કશીટ પ્રિન્ટ" onclick="printStudent(${idx})">🖨️ માર્કશીટ</button></td>
       <td class="no-print"><button class="btn btn-sm ${st.leftAfterSem1?'btn-success':'btn-dark'}" title="${st.leftAfterSem1?'વિદ્યાર્થી પાછો આવ્યો હોય તો ફરી ચાલુ કરો':'પ્રથમ સત્ર પછી શાળા છોડી ગયો હોય તો આ દબાવો. નામ અને પ્રથમ સત્રના માર્ક્સ રહેશે, બીજા સત્રની એન્ટ્રીમાં નહીં આવે'}" onclick="toggleLeftStudent(${idx})">${st.leftAfterSem1?'↩ પાછા આવ્યા':'🚪 છોડી ગયા'}</button></td>
-      <td class="no-print"><button class="btn btn-danger btn-sm" title="વિદ્યાર્થીની બધી વિગત કાયમ માટે કાઢી નાખો" onclick="delStudent(${idx})">✕ ડિલીટ</button></td>
+      ${canDelete ? `<td class="no-print delete-col"><button class="btn btn-danger btn-sm" title="વિદ્યાર્થીની બધી વિગત કાયમ માટે કાઢી નાખો" onclick="delStudent(${idx})">✕ ડિલીટ</button></td>` : ''}
     </tr>`);
   });
   tbody.innerHTML = rows.join('');
@@ -1441,6 +1452,10 @@ function addStudent() {
 }
 
 function delStudent(idx) {
+  if (!canDeleteStudent()) {
+    alert('વિદ્યાર્થી ડિલીટ ફક્ત આચાર્ય લોગીનથી થઈ શકે.\nશિક્ષક લોગીનમાં ભૂલથી ડિલીટ ન થાય એટલે ડિલીટ બંધ છે.');
+    return;
+  }
   const st = students[idx] || {};
   const nm = displayStudentName(st).trim() || ('ક્રમ ' + (idx + 1));
   if (confirm('⚠️ "' + nm + '" ની બધી વિગત અને બધા માર્ક્સ કાયમ માટે ડિલીટ થઈ જશે.\n\nજો વિદ્યાર્થી ફક્ત શાળા છોડીને બીજી શાળામાં ગયો હોય તો ડિલીટ ન કરો, બાજુનું "🚪 છોડી ગયા" બટન દબાવો. એથી નામ અને પ્રથમ સત્રના માર્ક્સ રહેશે.\n\nખરેખર ડિલીટ કરવું છે?')) {
@@ -1452,7 +1467,7 @@ function toggleLeftStudent(idx) {
   const st = students[idx]; if (!st) return;
   const nm = displayStudentName(st).trim() || ('ક્રમ ' + (idx + 1));
   if (st.leftAfterSem1) {
-    if (!confirm('"' + nm + '" પાછો આવ્યો છે?\n\nહા કરશો એટલે એ ફરી બીજા સત્રની માર્ક્સ એન્ટ્રીમાં અને વાર્ષિક પરિણામમાં આવશે.')) return;
+    if (!confirm('"' + nm + '" પાછો આવ્યો છે?\n\nહા કરશો એટલે એ ફરી બીજા સત્રની માર્ક્સ એન્ટ્રીમાં અને વાર્ષિક પરિણામમાં આવશે.\nનામ અને ભરેલા માર્ક્સ એમ જ રહેશે.')) return;
     delete st.leftAfterSem1; delete st.leftDate;
   } else {
     if (!confirm('"' + nm + '" પ્રથમ સત્ર પછી શાળા છોડીને ગયો છે?\n\n• નામ, વિગત અને પ્રથમ સત્રના માર્ક્સ એમ જ રહેશે\n• ગમે ત્યારે પ્રથમ સત્રની માર્કશીટ બની શકશે\n• બીજા સત્રની માર્ક્સ એન્ટ્રીના ક્રમમાં એ નહીં આવે\n• વાર્ષિક પરિણામ પત્રક અને તારીજમાં એ નહીં ગણાય')) return;
@@ -5202,6 +5217,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     loginOverlay.style.display='none';
     document.documentElement.classList.add('logged-in');
     if(window.resetAcadYearToCurrent) resetAcadYearToCurrent();
+    document.body.dataset.role=s.role||'';
     enterSchoolContext(s);
     applyAccess();
     return true;
