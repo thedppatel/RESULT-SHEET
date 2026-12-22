@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>પરિણામ પત્રક | RESULT SHEET | નવું 21-12-2026</title>
-<meta name="app-version" content="2026-12-21-sem2-row-colors">
+<meta name="app-version" content="2026-12-22-swift-bookmark-help">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -659,6 +659,11 @@ table.nipun-table .total-inp{width:50px!important}
 .entry-row .roll{font-weight:900;text-align:center;background:#e0e7ff;border-radius:50%;width:38px;height:38px;line-height:38px}
 .entry-row .nm{font-weight:800}.entry-row .gr{color:#64748b;font-size:.85rem}
 .entry-row input{width:100%;padding:12px;border:1.5px solid #94a3b8;border-radius:10px;text-align:center;font-size:1.25rem;font-weight:900;box-sizing:border-box}
+.entry-note{display:block;margin-top:10px;font-size:.85rem;font-weight:800;color:#475569}
+.entry-note input,.entry-row input.entry-row-note{width:100%;margin-top:4px;padding:10px 12px;border:1.5px solid #c4b5fd;border-radius:9px;font-family:inherit;font-size:1rem;font-weight:600;text-align:left;box-sizing:border-box;background:#faf5ff}
+.entry-row input.entry-row-note{grid-column:2/-1;margin-top:0}
+.entry-note input:focus,.entry-row input.entry-row-note:focus{outline:3px solid #ddd6fe;border-color:#7c3aed}
+.marksheet td.note-cell{text-align:left!important;font-size:10.5pt;line-height:1.35;word-break:break-word}
 @media(max-width:700px){.entry-sem{grid-template-columns:1fr}.entry-row{grid-template-columns:42px 1fr 104px}.entry-tools label{flex:1 1 42%}.entry-tools select,.entry-tools input{width:100%;box-sizing:border-box}}
 
 .entry-part-btns{display:flex;gap:7px;flex-wrap:wrap}
@@ -2322,14 +2327,18 @@ importCTSExcel = async function(e){
 };
 
 function gradeLetter(g){ return g.startsWith('A')?'A':g.startsWith('B')?'B':g.startsWith('C')?'C':g; }
+function subjectNoteText(st,key){ return (st&&st.subjectNotes&&st.subjectNotes[key])||''; }
+function subjectNoteCell(st,key){ var t=String(subjectNoteText(st,key)||''); return '<td class="note-cell">'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</td>'; }
+function updSubjectNote(idx,key,val){ var st=students[idx]; if(!st) return; if(!st.subjectNotes) st.subjectNotes={}; st.subjectNotes[key]=String(val||'').trim(); saveClass(); }
+function subjectNoteOptions(){ return '<datalist id="subjectNoteOptions"><option value="ખૂબ સરસ"><option value="સારું"><option value="મહાવરો જરૂરી"><option value="વાંચનમાં સુધારો જરૂરી"><option value="લેખનમાં સુધારો જરૂરી"><option value="ગણતરીમાં ધ્યાન આપવું"><option value="વધુ પ્રયત્ન જરૂરી"></datalist>'; }
 reportHTML = function(st,idx){
   const c=calcStudent(st), pbMax=Number(valSafe('patrakBMax'))||400;
   const workDays = valSafe('workDaysTotal') || ((Number(valSafe('totalWorkDays'))||120)*2);
   const present = (Number(c.d1)||0)+(Number(c.d2)||0);
   let rows=activeSubjects.map((s,i)=>{ const sc=c.subCalc[s.key];
     const label=s.label.replace(/^વિષય\s*-\s*/,'');
-    return '<tr><td>'+(i+1)+'</td><td style="text-align:left">'+label+'</td><td>200</td><td><b>'+sc.subTotal+'</b></td><td>'+gradeLetter(sc.grade)+'</td><td></td></tr>'; }).join('');
-  rows += '<tr><td>'+(activeSubjects.length+1)+'</td><td style="text-align:left">વ્યક્તિત્વ વિકાસ</td><td>'+pbMax+'</td><td><b>'+c.pbScore+'</b></td><td>'+gradeLetter(c.pbGrade)+'</td><td></td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td style="text-align:left">'+label+'</td><td>200</td><td><b>'+sc.subTotal+'</b></td><td>'+gradeLetter(sc.grade)+'</td>'+subjectNoteCell(st,s.key)+'</tr>'; }).join('');
+  rows += '<tr><td>'+(activeSubjects.length+1)+'</td><td style="text-align:left">વ્યક્તિત્વ વિકાસ</td><td>'+pbMax+'</td><td><b>'+c.pbScore+'</b></td><td>'+gradeLetter(c.pbGrade)+'</td>'+subjectNoteCell(st,'patrakB')+'</tr>';
   return '<div class="report marksheet"><h2>શાળાકીય સર્વગ્રાહી મૂલ્યાંકન</h2>'+
   '<div style="text-align:center;font-weight:600">વર્ષ : '+valSafe('acadYear')+'</div>'+
   '<div class="ms-info"><div>• <b>શાળાનું નામ :</b> '+valSafe('schoolName')+'</div>'+
@@ -2590,8 +2599,8 @@ reportHTML = function(st,idx){
   const workDays=Number(valSafe('workDaysTotal'))||230;
   let rows=activeSubjects.map((s,i)=>{ const sc=c.subCalc[s.key];
     const label=s.label.replace(/^વિષય\s*-\s*/,'');
-    return '<tr><td>'+(i+1)+'</td><td class="left">'+label+'</td><td>200</td><td><b>'+sc.subTotal+'</b></td><td>'+gradeBadge(gradeLetter(sc.grade))+'</td><td></td></tr>'; }).join('');
-  rows+='<tr><td>'+(activeSubjects.length+1)+'</td><td class="left">વ્યક્તિત્વ વિકાસ</td><td>'+pbMax+'</td><td><b>'+c.pbScore+'</b></td><td>'+gradeBadge(gradeLetter(c.pbGrade))+'</td><td></td></tr>';
+    return '<tr><td>'+(i+1)+'</td><td class="left">'+label+'</td><td>200</td><td><b>'+sc.subTotal+'</b></td><td>'+gradeBadge(gradeLetter(sc.grade))+'</td>'+subjectNoteCell(st,s.key)+'</tr>'; }).join('');
+  rows+='<tr><td>'+(activeSubjects.length+1)+'</td><td class="left">વ્યક્તિત્વ વિકાસ</td><td>'+pbMax+'</td><td><b>'+c.pbScore+'</b></td><td>'+gradeBadge(gradeLetter(c.pbGrade))+'</td>'+subjectNoteCell(st,'patrakB')+'</tr>';
   const present=(c.presentDays===''||c.presentDays===undefined)?'':c.presentDays;
   const att=(c.attPct==='-'||c.attPct===undefined)?'':c.attPct+' %';
   return '<div class="report marksheet fancy">'+
@@ -3406,6 +3415,7 @@ loadNipunMeta();
 // ===== માર્ક્સ એન્ટ્રી ફોર્મ =====
 let entryMode='student', entryStudentIdx=0, entrySubjectKey='', entryPart='t1';
 let swiftPosOverride='', swiftStart=1, swiftCount='', swiftMarksType='part';
+let swiftMode='subject', swiftSubjectPos={};
 const ENTRY_PARTS=[
   {key:'f1',label:'પ્રથમ સત્ર : રચનાત્મક મૂલ્યાંકન',short:'રચનાત્મક'},
   {key:'t1',label:'પ્રથમ સત્ર : સત્રાંત લેખિત પરીક્ષા',short:'સત્રાંત'},
@@ -3501,7 +3511,8 @@ function renderEntryStudent(){
     +'<label>દ્વિતીય સત્ર હાજર દિવસ<input type="number" min="0" '+(st.leftAfterSem1?'disabled ':'')+'value="'+entryEsc(st.d2??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'d2\',this.value)"></label>'
     +'<label>કુલ હાજર દિવસ (સીધા ભરવા હોય તો)<input type="number" min="0" '+(st.leftAfterSem1?'disabled ':'')+'value="'+entryEsc(st.presentDays??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'presentDays\',this.value)"></label>'
     +'<label>પત્રક-B ગુણ / '+(Number(valSafe('patrakBMax'))||400)+'<input type="number" min="0" max="'+(Number(valSafe('patrakBMax'))||400)+'" value="'+entryEsc(st.patrakB??'')+'" onkeydown="entryEnter(event)" onchange="updEntryField(\'patrakB\',this.value)"></label>'
-    +'</div>';
+    +'<label>વ્યક્તિત્વ વિકાસ : વિશેષ નોંધ<input list="subjectNoteOptions" value="'+entryEsc(subjectNoteText(st,'patrakB'))+'" placeholder="માર્કશીટમાં છપાશે" onchange="updSubjectNote(entryStudentIdx,\'patrakB\',this.value)"></label>'
+    +'</div>'+subjectNoteOptions();
   const calc=calcStudent(st);
   activeSubjects.forEach((s,si)=>{
     const sub=calc.subCalc[s.key]||{subTotal:0,grade:''};
@@ -3518,7 +3529,7 @@ function renderEntryStudent(){
       });
       html+='</div></div>';
     });
-    html+='</div></div>';
+    html+='</div><label class="entry-note">📝 માર્કશીટમાં વિશેષ નોંધ (આ વિષય માટે)<input list="subjectNoteOptions" value="'+entryEsc(subjectNoteText(st,s.key))+'" placeholder="દા.ત. વાંચનમાં ખૂબ સરસ / મહાવરો જરૂરી — ખાલી રાખો તો ખાનું ખાલી રહેશે" onchange="updSubjectNote(entryStudentIdx,\''+entryEsc(s.key)+'\',this.value)"></label></div>';
   });
   html+='<div class="entry-summary" id="entrySummary"></div>'
     +'<div class="entry-nav"><button class="btn" onclick="moveEntryStudent(-1)">◀ પાછળનો વિદ્યાર્થી</button>'
@@ -3576,12 +3587,15 @@ function renderEntrySubject(){
     +'<span class="entry-progress">'+entryProgressText()+'</span></div>';
   html+=swiftPanelHTML();
   if(!named.length){ body.innerHTML=html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p>'; return; }
-  html+='<div class="entry-list">';
+  const noteKey=isExtra?(entryPart==='patrakB'?'patrakB':''):entrySubjectKey;
+  html+='<div class="entry-list">'+subjectNoteOptions();
   named.forEach(({st,i})=>{
     const v=entryValue(st,entrySubjectKey,entryPart);
     html+='<div class="entry-row'+(v!==''&&v!==null?' done':'')+'"><div class="roll">'+(i+1)+'</div>'
       +'<div><div class="nm">'+entryEsc(displayStudentName(st))+'</div><div class="gr">'+(st.grNo?'વ.પ.નં. '+entryEsc(st.grNo):'')+'</div></div>'
-      +'<input type="number" min="0" max="'+entryPartMax(entryPart)+'" inputmode="numeric" value="'+entryEsc(v)+'" placeholder="/ '+entryPartMax(entryPart)+'" onkeydown="entryEnter(event)" onchange="updEntrySubjectValue('+i+',this)"></div>';
+      +'<input type="number" min="0" max="'+entryPartMax(entryPart)+'" inputmode="numeric" value="'+entryEsc(v)+'" placeholder="/ '+entryPartMax(entryPart)+'" onkeydown="entryEnter(event)" onchange="updEntrySubjectValue('+i+',this)">'
+      +(noteKey?'<input class="entry-row-note" list="subjectNoteOptions" value="'+entryEsc(subjectNoteText(st,noteKey))+'" placeholder="📝 વિશેષ નોંધ (માર્કશીટમાં છપાશે)" onchange="updSubjectNote('+i+',\''+entryEsc(noteKey)+'\',this.value)">':'')
+      +'</div>';
   });
   html+='</div>';
   body.innerHTML=html;
@@ -3622,32 +3636,44 @@ function swiftPartLabel(){
   if(swiftMarksType==='year') return 'વર્ષ કુલ';
   return p?p.label:entryPart;
 }
+function swiftSubjectMarks(st,subKey){
+  if(swiftMarksType==='part'){
+    var v=entryValue(st,subKey,entryPart);
+    var filled=(v!==''&&v!==null&&v!==undefined);
+    return {marks:filled?String(v):'',filled:filled};
+  }
+  var c=calcStudent(st).subCalc[subKey]||{};
+  var parts=swiftMarksType==='sem1'?['f1','t1','s1']:swiftMarksType==='sem2'?['f2','t2','s2']:['f1','t1','s1','f2','t2','s2'];
+  var filled2=parts.some(function(part){var vv=entryValue(st,subKey,part);return vv!==''&&vv!==null&&vv!==undefined;});
+  return {marks:filled2?String(swiftMarksType==='sem1'?c.sem1:swiftMarksType==='sem2'?c.sem2:c.subTotal):'',filled:filled2};
+}
 function swiftPayload(){
   if(['patrakB','d1','d2','presentDays'].includes(entryPart)) return null;
   var subjIdx=activeSubjects.findIndex(function(x){return x.key===entrySubjectKey;});
   if(subjIdx<0) return null;
-  var subj=activeSubjects[subjIdx];
-  var pos=Number(swiftPosOverride)||(subjIdx+1);
-  pos=Math.max(1,Math.min(12,pos));
+  var clean=function(t){return String(t||'').replace(/^વિષય\s*-\s*/,'');};
+  var subjects;
+  if(swiftMode==='student'){
+    subjects=activeSubjects.map(function(sub,i){
+      var p=Number(swiftSubjectPos[sub.key])||(i+1);
+      return {key:sub.key,label:clean(sub.label),pos:Math.max(1,Math.min(15,p))};
+    });
+  }else{
+    var pos=Number(swiftPosOverride)||(subjIdx+1);
+    subjects=[{key:entrySubjectKey,label:clean(activeSubjects[subjIdx].label),pos:Math.max(1,Math.min(15,pos))}];
+  }
   var list=entryNamed().map(function(x,seq0){
-    var st=x.st, marks='', filled=false;
-    if(swiftMarksType==='part'){
-      var v=entryValue(st,entrySubjectKey,entryPart);
-      filled=(v!==''&&v!==null&&v!==undefined);
-      marks=filled?String(v):'';
-    }else{
-      var c=calcStudent(st).subCalc[entrySubjectKey]||{};
-      var parts=swiftMarksType==='sem1'?['f1','t1','s1']:swiftMarksType==='sem2'?['f2','t2','s2']:['f1','t1','s1','f2','t2','s2'];
-      filled=parts.some(function(part){var vv=entryValue(st,entrySubjectKey,part);return vv!==''&&vv!==null&&vv!==undefined;});
-      marks=filled?String(swiftMarksType==='sem1'?c.sem1:swiftMarksType==='sem2'?c.sem2:c.subTotal):'';
-    }
+    var st=x.st;
+    var ms=subjects.map(function(sub){return swiftSubjectMarks(st,sub.key).marks;});
     var skip=!!st.leftAfterSem1&&(entryPart[1]==='2'||swiftMarksType==='sem2'||swiftMarksType==='year');
-    return {seq:seq0+1,n:englishStudentName(st),g:gujaratiStudentName(st),m:marks,skip:skip};
+    return {seq:seq0+1,n:englishStudentName(st),g:gujaratiStudentName(st),m:ms[0]||'',ms:ms,skip:skip};
   });
   return {
-    title:classLabel(currentStd,currentSection)+' • '+subj.label.replace(/^વિષય\s*-\s*/,'')+' • '+swiftPartLabel(),
-    subject:subj.label.replace(/^વિષય\s*-\s*/,''),
-    pos:pos,
+    title:classLabel(currentStd,currentSection)+' • '+(swiftMode==='student'?'બધા વિષય એકસાથે':subjects[0].label)+' • '+swiftPartLabel(),
+    subject:swiftMode==='student'?'બધા વિષય':subjects[0].label,
+    mode:swiftMode,
+    subjects:subjects,
+    pos:subjects[0].pos,
     start:Number(swiftStart)||1,
     count:Number(swiftCount)||0,
     list:list
@@ -3656,7 +3682,7 @@ function swiftPayload(){
 function swiftReadyList(payload){
   if(!payload) return [];
   return payload.list.filter(function(x){
-    return x.m!==''&&!x.skip&&x.seq>=payload.start&&(!payload.count||x.seq<payload.start+payload.count);
+    return (x.ms?x.ms.some(function(m){return m!=='';}):x.m!=='')&&!x.skip&&x.seq>=payload.start&&(!payload.count||x.seq<payload.start+payload.count);
   });
 }
 function swiftBookmarklet(){
@@ -3673,15 +3699,21 @@ function swiftPanelHTML(){
   var part=ENTRY_PARTS.find(function(x){return x.key===entryPart;});
   var sc=markScheme();
   function opt(v,label){return '<option value="'+v+'"'+(swiftMarksType===v?' selected':'')+'>'+label+'</option>';}
-  return '<div class="swift-panel"><h3>🚀 SwiftChat ઓટો એન્ટ્રી : પસંદ કરેલો વિષય</h3>'
+  return '<div class="swift-panel"><h3>🚀 SwiftChat ઓટો એન્ટ્રી : '+(swiftMode==='student'?'એક વિદ્યાર્થીના બધા વિષય એકસાથે':'પસંદ કરેલો વિષય')+'</h3>'
     +'<div class="swift-grid">'
+    +'<label>એન્ટ્રીની રીત<select onchange="swiftMode=this.value;renderEntry()">'
+    +'<option value="subject"'+(swiftMode==='subject'?' selected':'')+'>એક વિષયના બધા વિદ્યાર્થી</option>'
+    +'<option value="student"'+(swiftMode==='student'?' selected':'')+'>એક વિદ્યાર્થીના બધા વિષય એકસાથે (વાર્ષિક)</option>'
+    +'</select></label>'
     +'<label>કયા ગુણ મોકલવા?<select onchange="swiftMarksType=this.value;renderEntry()">'
     +opt('part','પસંદ કરેલ ભાગ : '+(part?part.label:entryPart)+' / '+entryPartMax(entryPart))
     +opt('sem1','પ્રથમ સત્ર કુલ / '+sc.sem)
     +opt('sem2','દ્વિતીય સત્ર કુલ / '+sc.sem)
     +opt('year','વર્ષ કુલ / '+sc.year)
     +'</select></label>'
-    +'<label>SwiftChat માં વિષયનું ખાનું કયા ક્રમે છે?<input type="number" min="1" max="12" value="'+(payload?payload.pos:1)+'" onchange="swiftPosOverride=this.value;refreshSwiftBookmark()"></label>'
+    +(swiftMode==='student'
+      ? payload.subjects.map(function(sub){return '<label>'+entryEsc(sub.label)+' : ખાનું ક્રમ<input type="number" min="1" max="15" value="'+sub.pos+'" onchange="swiftSubjectPos[\''+entryEsc(sub.key)+'\']=this.value;refreshSwiftBookmark()"></label>';}).join('')
+      : '<label>SwiftChat માં વિષયનું ખાનું કયા ક્રમે છે?<input type="number" min="1" max="15" value="'+(payload?payload.pos:1)+'" onchange="swiftPosOverride=this.value;refreshSwiftBookmark()"></label>')
     +'<label>શરૂઆતનો ક્રમ<input type="number" min="1" value="'+entryEsc(swiftStart)+'" onchange="swiftStart=this.value;refreshSwiftBookmark()"></label>'
     +'<label>કેટલા વિદ્યાર્થી? (ખાલી = બધા)<input type="number" min="1" value="'+entryEsc(swiftCount)+'" placeholder="બધા" onchange="swiftCount=this.value;refreshSwiftBookmark()"></label>'
     +'</div>'
@@ -3693,11 +3725,13 @@ function swiftPanelHTML(){
     +'</div>'
     +'<div id="swiftSummary" class="swift-summary"></div>'
     +'<ol class="swift-steps">'
-    +'<li>કમ્પ્યુટરના Chrome માં <b>Ctrl+Shift+B</b> દબાવી બુકમાર્ક પટ્ટી દેખાડો.</li>'
-    +'<li>ઉપરનું <b>જાંબલી બટન ખેંચીને</b> બુકમાર્ક પટ્ટીમાં મૂકો. (દરેક વિષય/વર્ગ માટે નવું બટન બનાવવું, જૂનું કાઢી નાખવું.)</li>'
+    +'<li>કમ્પ્યુટરના Chrome માં <b>Ctrl+Shift+B</b> એક વાર દબાવો, એટલે બુકમાર્ક પટ્ટી બધી વેબસાઇટ પર દેખાશે. (નહીંતર એ ફક્ત નવા ટેબ પર દેખાય છે અને SwiftChat ખોલતાં ગાયબ થઈ જાય છે. ફરી દબાવશો તો પાછી છુપાઈ જશે.)</li>'
+    +'<li>ઉપરનું <b>જાંબલી બટન માઉસથી ખેંચીને</b> બુકમાર્ક પટ્ટીમાં મૂકો, આ સૌથી સહેલી રીત છે. (દરેક વર્ગ/રીત માટે નવું બટન બનાવવું, જૂનું કાઢી નાખવું.)</li>'
+    +'<li>ખેંચાતું ન હોય તો <b>કોડ કોપી કરો</b> દબાવો, પછી <b>Ctrl+D</b> → <b>More / Edit</b> → Name માં <b>SwiftChat ઓટો એન્ટ્રી</b> લખો, Folder માં <b>Bookmarks bar</b> પસંદ કરો, URL નું જૂનું લખાણ કાઢીને ત્યાં કોડ પેસ્ટ કરી <b>Save</b> કરો. કોડ ઉપરના એડ્રેસ બારમાં પેસ્ટ ન કરવો.</li>'
+    +'<li>બુકમાર્ક ન દેખાય તો <b>Ctrl+Shift+O</b> દબાવી શોધમાં SwiftChat લખો. એ <b>Other bookmarks</b> માં હોય તો ખેંચીને <b>Bookmarks bar</b> માં મૂકો.</li>'
     +'<li>SwiftChat ખોલી લોગિન કરી <b>માર્ક્સ એન્ટ્રીનું ફોર્મ</b> ખોલો, જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
     +'<li>ત્યાં બુકમાર્ક પટ્ટીમાંથી <b>SwiftChat ઓટો એન્ટ્રી</b> દબાવો. પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો.</li>'
-    +'<li>SwiftChat માં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર <b>વિષયનું ખાનું કયા ક્રમે છે</b> એ બદલીને નવું બટન બનાવો.</li>'
+    +'<li>SwiftChat માં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર દરેક વિષયનો <b>ખાના ક્રમ</b> SwiftChat ના ફોર્મ પ્રમાણે બદલીને નવું બટન બનાવો. વાર્ષિકમાં <b>એક વિદ્યાર્થીના બધા વિષય</b> વાળી રીત પસંદ કરો, એટલે એક વિદ્યાર્થીના બધા વિષય ભરાઈને Save થશે, પછી બીજો વિદ્યાર્થી આવશે.</li>'
     +'</ol></div>';
 }
 function refreshSwiftBookmark(){
@@ -3712,13 +3746,15 @@ function refreshSwiftBookmark(){
   }
   if(sum){
     var ready=swiftReadyList(payload).length;
-    var blank=payload.list.filter(function(x){return x.m===''||x.skip;}).length;
-    sum.textContent='તૈયાર : '+ready+' વિદ્યાર્થીના ગુણ • ખાલી ગુણ / છોડવાના : '+blank+' • SwiftChat માં વિષયનું ખાનું ક્રમ : '+payload.pos;
+    var blank=payload.list.filter(function(x){return x.skip||!(x.ms?x.ms.some(function(m){return m!=='';}):x.m!=='');}).length;
+    sum.textContent='તૈયાર : '+ready+' વિદ્યાર્થીના ગુણ • ખાલી ગુણ / છોડવાના : '+blank+' • '+(payload.mode==='student'
+      ? 'વિષયો : '+payload.subjects.map(function(sub){return sub.pos+'. '+sub.label;}).join(', ')
+      : 'SwiftChat માં વિષયનું ખાનું ક્રમ : '+payload.pos);
   }
 }
 function copySwiftCode(){
   var code=swiftBookmarklet();
-  function done(){alert('કોડ કોપી થઈ ગયો.\n\nChrome માં Ctrl+D દબાવી બુકમાર્ક બનાવો, પછી Edit માં URL ની જગ્યાએ આ કોડ પેસ્ટ કરો.');}
+  function done(){alert('કોડ કોપી થઈ ગયો.\n\n1. Ctrl+Shift+B દબાવી બુકમાર્ક પટ્ટી દેખાડો.\n2. Ctrl+D દબાવો, પછી More / Edit ખોલો.\n3. Name માં SwiftChat ઓટો એન્ટ્રી લખો.\n4. Folder માં Bookmarks bar પસંદ કરો.\n5. URL નું જૂનું લખાણ કાઢીને ત્યાં કોડ પેસ્ટ કરો અને Save કરો.\n\nકોડ ઉપરના એડ્રેસ બારમાં પેસ્ટ ન કરવો. પેસ્ટ કર્યા પછી કોડની શરૂઆતમાં javascript: દેખાવું જોઈએ.');}
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(code).then(done).catch(function(){prompt('આ કોડ કોપી કરો:',code);});
   }else prompt('આ કોડ કોપી કરો:',code);
@@ -3727,20 +3763,24 @@ function exportSwiftExcel(){
   var payload=swiftPayload();
   if(!payload){alert('પહેલા વિષયના ગુણ પસંદ કરો.');return;}
   if(typeof XLSX==='undefined'){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
+  var maxPos=Math.max.apply(null,payload.subjects.map(function(sub){return sub.pos;}));
   var header=['Student Name'];
-  for(var j=1;j<payload.pos;j++) header.push('');
-  header.push(payload.subject);
+  for(var j=1;j<=maxPos;j++) header.push('');
+  payload.subjects.forEach(function(sub){header[sub.pos]=sub.label;});
   var rows=payload.list.map(function(x){
     var row=[x.g||x.n];
-    for(var j=1;j<payload.pos;j++) row.push('');
-    row.push((x.m!==''&&!x.skip)?Number(x.m):'');
+    for(var j=1;j<=maxPos;j++) row.push('');
+    payload.subjects.forEach(function(sub,si){
+      var m=x.ms?x.ms[si]:x.m;
+      row[sub.pos]=(m!==''&&!x.skip)?Number(m):'';
+    });
     return row;
   });
   var ws=XLSX.utils.aoa_to_sheet([header].concat(rows));
   var wb=XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
   XLSX.writeFile(wb,'SwiftChat_'+classLabel(currentStd,currentSection)+'_'+payload.subject+'_'+entryPart+'.xlsx');
-  alert('Excel ફાઇલ બની ગઈ.\n\nજૂની રીત વાપરવી હોય તો આ ફાઇલની માહિતી તમારી .xlsm ફાઇલના Sheet1 માં કોપી-પેસ્ટ કરી મેક્રો ચલાવો. પસંદ કરેલો વિષય SwiftChat ના ક્રમ પ્રમાણેના ખાનામાં જ ગોઠવાયો છે, વચ્ચેના ખાના ખાલી છે.');
+  alert('Excel ફાઇલ બની ગઈ.\n\nજૂની રીત વાપરવી હોય તો આ ફાઇલની માહિતી તમારી .xlsm ફાઇલના Sheet1 માં કોપી-પેસ્ટ કરી મેક્રો ચલાવો. '+(payload.mode==='student'?'દરેક વિદ્યાર્થીની હરોળમાં બધા વિષયના ગુણ SwiftChat ના ખાના ક્રમ પ્રમાણે ગોઠવાયા છે.':'પસંદ કરેલો વિષય SwiftChat ના ક્રમ પ્રમાણેના ખાનામાં જ ગોઠવાયો છે, વચ્ચેના ખાના ખાલી છે.'));
 }
 // આ ફંક્શન SwiftChat ના પેજ પર ચાલે છે, એટલે બહારની કોઈ વસ્તુ વાપરતું નથી.
 function swiftRuntime(D){
@@ -3841,19 +3881,22 @@ function swiftRuntime(D){
       if(!doc) throw new Error('SwiftChat નું માર્ક્સ એન્ટ્રી ફોર્મ મળ્યું નહીં.\n\nપહેલા લોગિન કરી માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલો, જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય, પછી આ બુકમાર્ક દબાવો.');
       var start=parseInt(prompt('કયા ક્રમથી શરૂ કરવું છે?',D.start),10);
       if(!start||start<1){finish('રદ કર્યું.');return;}
-      var remaining=D.list.filter(function(x){return x.seq>=start&&x.m!==''&&!x.skip;}).length;
+      function hasMarks(x){return x.ms?x.ms.some(function(m){return m!=='';}):x.m!=='';}
+      function marksSummary(x){var subs=D.subjects&&D.subjects.length?D.subjects:[{label:D.subject,pos:D.pos}];return subs.map(function(sub,si){var m=x.ms?x.ms[si]:x.m;return sub.label+' '+(m===''?'—':m);}).join(', ');}
+      var remaining=D.list.filter(function(x){return x.seq>=start&&hasMarks(x)&&!x.skip;}).length;
       var count=parseInt(prompt('કેટલા વિદ્યાર્થીની એન્ટ્રી કરવી છે?\n(ગુણ ભરેલા બાકી : '+remaining+')',D.count||remaining),10);
       if(!count||count<1){finish('રદ કર્યું.');return;}
-      var todo=D.list.filter(function(x){return x.seq>=start&&x.m!==''&&!x.skip;}).slice(0,count);
+      var todo=D.list.filter(function(x){return x.seq>=start&&hasMarks(x)&&!x.skip;}).slice(0,count);
       if(!todo.length) throw new Error('આ ક્રમમાં ગુણ ભરેલા વિદ્યાર્થી નથી.');
-      if(!confirm(D.title+'\n\n'+todo.length+' વિદ્યાર્થીની એન્ટ્રી થશે.\nપહેલો : '+todo[0].seq+'. '+(todo[0].g||todo[0].n)+' ('+todo[0].m+' ગુણ)\nછેલ્લો : '+todo[todo.length-1].seq+'. '+(todo[todo.length-1].g||todo[todo.length-1].n)+' ('+todo[todo.length-1].m+' ગુણ)\n\nશરૂ કરું?')){
+      var blankSubjects=todo.reduce(function(a,x){return a+(x.ms?x.ms.filter(function(m){return m==='';}).length:0);},0);
+      if(!confirm(D.title+'\n\n'+todo.length+' વિદ્યાર્થીની એન્ટ્રી થશે.\nપહેલો : '+todo[0].seq+'. '+(todo[0].g||todo[0].n)+' ('+marksSummary(todo[0])+')\nછેલ્લો : '+todo[todo.length-1].seq+'. '+(todo[todo.length-1].g||todo[todo.length-1].n)+' ('+marksSummary(todo[todo.length-1])+')'+(blankSubjects?'\n\n⚠️ '+blankSubjects+' વિષયના ગુણ ખાલી છે, એ ખાના ખાલી રહેશે.':'')+'\n\nશરૂ કરું?')){
         finish('રદ કર્યું.');return;
       }
       var done=0;
       for(var idx=0;idx<todo.length;idx++){
         if(window.__swiftAutoStop){finish('બંધ કર્યું. '+done+' વિદ્યાર્થીની એન્ટ્રી થઈ. ફરી શરૂ કરવું હોય તો ક્રમ '+(todo[idx].seq)+' થી શરૂ કરજો.');return;}
         var st=todo[idx];
-        msg('એન્ટ્રી ચાલુ છે : '+(idx+1)+' / '+todo.length+' • ક્રમ '+st.seq+' • '+(st.g||st.n)+' • '+st.m+' ગુણ');
+        msg('એન્ટ્રી ચાલુ છે : '+(idx+1)+' / '+todo.length+' • ક્રમ '+st.seq+' • '+(st.g||st.n)+' • '+marksSummary(st));
         doc=findDoc()||doc;
         var studentInput=listInputs(doc)[0];
         if(!studentInput) throw new Error('વિદ્યાર્થી પસંદ કરવાનું ખાનું મળ્યું નહીં.');
@@ -3879,24 +3922,33 @@ function swiftRuntime(D){
         }
         var present=doc.querySelector("input[value='Present']");
         if(present){clickEl(present);await wait(450);}
-        var ins=listInputs(doc);
-        var markInput=ins[D.pos];
-        if(!markInput) throw new Error('SwiftChat માં વિષયનું ખાનું ક્રમ '+D.pos+' મળ્યું નહીં. કુલ ખાના : '+(ins.length-1)+'\n\nવેબ એપમાં વિષયના ખાનાનો ક્રમ બદલી નવું બુકમાર્ક બનાવો.');
-        clickEl(markInput);
-        await wait(280);
-        setVal(markInput,String(st.m));
-        await wait(450);
-        var mopt=findMarksOption(doc,st.m);
-        if(mopt) clickEl(mopt); else key(markInput,'Enter');
-        await wait(400);
-        if(String(markInput.value||'').trim()!==String(st.m)&&String(markInput.value||'').indexOf(String(st.m))<0){
-          markInput.focus();
-          try{doc.execCommand('selectAll',false,null);doc.execCommand('insertText',false,String(st.m));}catch(e){}
-          await wait(350);
-          mopt=findMarksOption(doc,st.m);
+        var subjects=D.subjects&&D.subjects.length?D.subjects:[{label:D.subject,pos:D.pos}];
+        for(var si=0;si<subjects.length;si++){
+          if(window.__swiftAutoStop) break;
+          var sub=subjects[si];
+          var m=st.ms?st.ms[si]:(si===0?st.m:'');
+          if(m===''||m===null||m===undefined) continue;
+          msg('એન્ટ્રી ચાલુ છે : '+(idx+1)+' / '+todo.length+' • ક્રમ '+st.seq+' • '+(st.g||st.n)+' • '+sub.label+' '+m+' ગુણ');
+          var ins=listInputs(doc);
+          var markInput=ins[sub.pos];
+          if(!markInput) throw new Error('SwiftChat માં '+sub.label+' નું ખાનું ક્રમ '+sub.pos+' મળ્યું નહીં. કુલ વિષય ખાના : '+(ins.length-1)+'\n\nવેબ એપમાં એ વિષયના ખાનાનો ક્રમ બદલી નવું બુકમાર્ક બનાવો.');
+          clickEl(markInput);
+          await wait(280);
+          setVal(markInput,String(m));
+          await wait(450);
+          var mopt=findMarksOption(doc,m);
           if(mopt) clickEl(mopt); else key(markInput,'Enter');
           await wait(400);
+          if(String(markInput.value||'').trim()!==String(m)&&String(markInput.value||'').indexOf(String(m))<0){
+            markInput.focus();
+            try{doc.execCommand('selectAll',false,null);doc.execCommand('insertText',false,String(m));}catch(e){}
+            await wait(350);
+            mopt=findMarksOption(doc,m);
+            if(mopt) clickEl(mopt); else key(markInput,'Enter');
+            await wait(400);
+          }
         }
+        if(window.__swiftAutoStop){finish('બંધ કર્યું. '+done+' વિદ્યાર્થીની એન્ટ્રી થઈ. અધૂરો વિદ્યાર્થી ક્રમ '+st.seq+' ('+(st.g||st.n)+') છે, એના ગુણ SwiftChat માં ચકાસી લેજો.');return;}
         var save=findButton(doc,'save',false);
         if(!save) throw new Error('Save બટન મળ્યું નહીં. ક્રમ '+st.seq+' ('+(st.g||st.n)+') પર અટક્યું.');
         clickEl(save);
@@ -6938,8 +6990,8 @@ reportHTML=function(st,idx){
  var c=calcStudent(st),pbMax=Number(valSafe('patrakBMax'))||400,semMax=c.scheme.sem;
  var pb=(st.patrakBDetail&&typeof pbTotal==='function'&&pbTotal(st,1).filled)?pbTotal(st,1).total:c.pbScore;
  var rows=activeSubjects.map(function(s,i){var sc=c.subCalc[s.key];
-  return '<tr><td>'+(i+1)+'</td><td class="left">'+s.label.replace(/^વિષય\s*-\s*/,'')+'</td><td>'+semMax+'</td><td><b>'+Math.round(sc.sem1*100)/100+'</b></td><td>'+gradeBadge(gradeLetter(calcGrade(sc.sem1,semMax)))+'</td><td></td></tr>';}).join('');
- rows+='<tr><td>'+(activeSubjects.length+1)+'</td><td class="left">વ્યક્તિત્વ વિકાસ (પત્રક-B)</td><td>'+pbMax+'</td><td><b>'+pb+'</b></td><td>'+gradeBadge(gradeLetter(calcGrade(pb,pbMax)))+'</td><td></td></tr>';
+  return '<tr><td>'+(i+1)+'</td><td class="left">'+s.label.replace(/^વિષય\s*-\s*/,'')+'</td><td>'+semMax+'</td><td><b>'+Math.round(sc.sem1*100)/100+'</b></td><td>'+gradeBadge(gradeLetter(calcGrade(sc.sem1,semMax)))+'</td>'+subjectNoteCell(st,s.key)+'</tr>';}).join('');
+ rows+='<tr><td>'+(activeSubjects.length+1)+'</td><td class="left">વ્યક્તિત્વ વિકાસ (પત્રક-B)</td><td>'+pbMax+'</td><td><b>'+pb+'</b></td><td>'+gradeBadge(gradeLetter(calcGrade(pb,pbMax)))+'</td>'+subjectNoteCell(st,'patrakB')+'</tr>';
  var maxG=activeSubjects.length*semMax+pbMax;
  var tot=activeSubjects.reduce(function(a,s){return a+c.subCalc[s.key].sem1;},0)+pb;
  var pct=(tot/maxG*100).toFixed(2),gr=gradeLetter(calcGrade(tot,maxG));
