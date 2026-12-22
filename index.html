@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>પરિણામ પત્રક | RESULT SHEET | નવું 21-12-2026</title>
-<meta name="app-version" content="2026-12-22-swift-tab7-only">
+<meta name="app-version" content="2026-12-22-nipun-level">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -835,7 +835,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 SwiftChat બધું ૭ નંબરના ટેબમાં</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 નિપુણમાં ગુણ નહીં, લેવલ જશે</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -8436,8 +8436,6 @@ input[type="number"]{
 // ધો.૩-૫ માં ત્રણેય અલગ-અલગ જશે. ધો.૬-૮ માં ત્રિમાસિક + પરિણામ જશે.
 // ત્રિમાસિક માર્ક્સ વિદ્યાર્થી સાથે st.trimonthly માં સેવ થાય છે (પરિણામથી અલગ).
 var hubSource=localStorage.getItem('swift_hub_source')||'nipun';
-var hubNipunSend=localStorage.getItem('swift_hub_nipun_send')||'survey';
-var hubNipunCustomTotal=Number(localStorage.getItem('swift_hub_nipun_total'))||20;
 var hubTriTest=localStorage.getItem('swift_hub_tri_test')||'t1';
 var hubTriSubject=localStorage.getItem('swift_hub_tri_subject')||'guj';
 var hubTriMode=localStorage.getItem('swift_hub_tri_mode')||'subject';
@@ -8498,33 +8496,30 @@ swiftBookmarklet=function(payload){
   return 'javascript:'+encodeURIComponent('('+hubRuntimeSource()+')('+JSON.stringify(payload)+');void(0)');
 };
 
-function hubNipunTarget(){
-  if(hubNipunSend==='custom')return Math.max(1,Number(hubNipunCustomTotal)||20);
-  return NIPUN_SURVEY_TOTALS[hubStd()]||20;
-}
-function hubNipunConverted(entry){
-  if(!entry||entry.absent||entry.score===''||entry.score===null||entry.score===undefined)return '';
-  var score=Number(entry.score),total=Math.max(1,Number(entry.total)||1);
-  if(hubNipunSend==='raw')return String(score);
-  return String(Math.round(score/total*hubNipunTarget()));
+// SwiftChat નિપુણમાં ગુણનું ખાનું નથી, દરેક વિષયનું લેવલ પસંદ કરવાનું છે.
+// લેવલ ટકાવારી પરથી નક્કી થાય છે : 0-30% ઉદયમાન, 31-79% પ્રગતિશીલ, 80%+ નિપુણ.
+function hubNipunLevel(entry){
+  var c=nipunSubjectCalc(entry);
+  if(c.pct===null)return null;
+  return {key:c.status,label:NIPUN_CATS[c.status].short,pct:c.pct};
 }
 function hubPayload(source){
   var subjects,list,title,subjectLabel;
   if(source==='nipun'){
     if(!hubCanNipun())return null;
-    subjects=[
-      {key:'guj',label:'ગુજરાતી',pos:hubClampPos(hubPos.nipunGuj,1)},
-      {key:'maths',label:'ગણિત',pos:hubClampPos(hubPos.nipunMaths,2)}];
+    subjects=[{key:'guj',label:'ગુજરાતી',pos:1},{key:'maths',label:'ગણિત',pos:2}];
     list=entryNamed().map(function(x,seq0){
       var e=nipunEntry(x.st);
-      var ms=[hubNipunConverted(e.guj),hubNipunConverted(e.maths)];
-      return {seq:seq0+1,n:englishStudentName(x.st),g:gujaratiStudentName(x.st),m:ms[0],ms:ms,
+      var lg=hubNipunLevel(e.guj), lm=hubNipunLevel(e.maths);
+      var levels=[lg?lg.key:'',lm?lm.key:''];
+      var labels=[lg?lg.label:'',lm?lm.label:''];
+      return {seq:seq0+1,n:englishStudentName(x.st),g:gujaratiStudentName(x.st),
+        m:labels[0],ms:labels,levels:levels,levelLabels:labels,
         absent:!!(e.guj.absent&&e.maths.absent),
         skip:!!x.st.leftAfterSem1&&nipunRound==='endline'};
     });
     subjectLabel='નિપુણ ગુજરાત';
-    title=classLabel(currentStd,currentSection)+' • નિપુણ ગુજરાત • '+nipunRoundInfo().label+
-      (hubNipunSend==='raw'?' • ભરેલા કુલ પ્રમાણે':' • SwiftChat કુલ '+hubNipunTarget()+' પ્રમાણે');
+    title=classLabel(currentStd,currentSection)+' • નિપુણ ગુજરાત લેવલ • '+nipunRoundInfo().label;
   }else if(source==='tri'){
     if(!hubCanTri())return null;
     if(hubTriMode==='all'){
@@ -8560,11 +8555,336 @@ function hubPayload(source){
 function hubReady(payload){
   if(!payload)return [];
   return payload.list.filter(function(x){
-    return !x.skip&&(x.absent||x.ms.some(function(m){return m!=='';}))&&
+    var has=x.ms.some(function(m){return m!=='';});
+    return !x.skip&&(payload.mode==='nipun'?has:(x.absent||has))&&
       x.seq>=payload.start&&(!payload.count||x.seq<payload.start+payload.count);
   });
 }
-function hubBookmarklet(source){return swiftBookmarklet(hubPayload(source));}
+// આ ફંક્શન SwiftChat ના નિપુણ પેજ પર ચાલે છે, એટલે બહારની કોઈ વસ્તુ વાપરતું નથી.
+// ત્યાં ગુણનું ખાનું નથી : વિદ્યાર્થી ખોલી, ગુજરાતી અને ગણિતનું લેવલ પસંદ કરી Submit કરવાનું છે.
+// સપોર્ટ પ્લાનને આ અડતું નથી.
+function hubNipunRuntime(D){
+  if(window.__swiftAutoRunning){alert('SwiftChat ઓટો એન્ટ્રી પહેલેથી ચાલુ છે.');return;}
+  window.__swiftAutoRunning=true;
+  window.__swiftAutoStop=false;
+  function wait(ms){return new Promise(function(r){setTimeout(r,ms);});}
+  function norm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9\u0A80-\u0AFF]/g,'');}
+  function visible(el){
+    if(!el)return false;
+    var r=el.getBoundingClientRect();
+    var st=el.ownerDocument.defaultView.getComputedStyle(el);
+    return r.width>0&&r.height>0&&st.display!=='none'&&st.visibility!=='hidden';
+  }
+  function allDocs(){
+    var a=[document];
+    document.querySelectorAll('iframe').forEach(function(f){
+      try{if(f.contentDocument&&f.contentDocument.body)a.push(f.contentDocument);}catch(e){}
+    });
+    return a;
+  }
+  function clickEl(el){
+    try{el.scrollIntoView({block:'center'});}catch(e){}
+    var win=el.ownerDocument.defaultView;
+    ['mousedown','mouseup'].forEach(function(type){
+      el.dispatchEvent(new win.MouseEvent(type,{bubbles:true,cancelable:true,view:win}));
+    });
+    el.click();
+  }
+  function txt(el){return String((el&&el.textContent)||'').replace(/\s+/g,' ').trim();}
+  var LEVEL_WORDS={
+    emerging:['ઉદયમાન','emerging','beginning','beginner'],
+    progressive:['પ્રગતિશીલ','progressive','developing','intermediate'],
+    nipun:['નિપુણ','nipun','proficient','advanced']};
+  function levelOfText(t){
+    var raw=String(t||'').replace(/\s+/g,' ').trim().toLowerCase()
+      .replace(/^[^a-z\u0A80-\u0AFF]+/,'');
+    if(!raw||raw.length>42)return '';
+    var keys=Object.keys(LEVEL_WORDS);
+    for(var i=0;i<keys.length;i++){
+      var words=LEVEL_WORDS[keys[i]];
+      for(var j=0;j<words.length;j++){
+        if(raw===words[j])return keys[i];
+        if(raw.indexOf(words[j])===0&&raw.length<=words[j].length+16)return keys[i];
+      }
+    }
+    return '';
+  }
+  function findStudent(doc,st){
+    var names=[norm(st.n),norm(st.g)].filter(Boolean);
+    if(!names.length)return null;
+    var els=Array.prototype.slice.call(doc.querySelectorAll("a,button,li,[role='button'],[role='option'],div,span,p"));
+    var cands=[];
+    els.forEach(function(el){
+      if(!visible(el))return;
+      var t=txt(el);
+      if(t.length<2||t.length>140)return;
+      var nt=norm(t);
+      for(var i=0;i<names.length;i++){
+        if(nt===names[i]||nt.indexOf(names[i])>-1){
+          cands.push({el:el,len:t.length,exact:nt===names[i]});
+          break;
+        }
+      }
+    });
+    if(!cands.length)return null;
+    cands.sort(function(a,b){
+      if(a.exact!==b.exact)return a.exact?-1:1;
+      return a.len-b.len;
+    });
+    var best=cands[0];
+    var same=cands.filter(function(c){
+      return c.exact===best.exact&&c.len===best.len&&c.el!==best.el&&
+        !c.el.contains(best.el)&&!best.el.contains(c.el);
+    });
+    if(same.length)return {dup:true};
+    return best;
+  }
+  function findStudentAny(st){
+    var ds=allDocs();
+    for(var i=0;i<ds.length;i++){
+      var r=findStudent(ds[i],st);
+      if(r)return {doc:ds[i],found:r};
+    }
+    return null;
+  }
+  function levelGroups(doc){
+    var selects=Array.prototype.slice.call(doc.querySelectorAll('select')).filter(function(sel){
+      return visible(sel)&&Array.prototype.slice.call(sel.options).some(function(o){return levelOfText(o.textContent);});
+    });
+    if(selects.length){
+      return selects.map(function(sel){
+        return Array.prototype.slice.call(sel.options)
+          .filter(function(o){return levelOfText(o.textContent);})
+          .map(function(o){return {level:levelOfText(o.textContent),el:sel,option:o,kind:'select'};});
+      });
+    }
+    var radios=Array.prototype.slice.call(doc.querySelectorAll("input[type='radio']"));
+    var radioOpts=[];
+    radios.forEach(function(r){
+      var label=null;
+      if(r.id)label=doc.querySelector("label[for='"+r.id+"']");
+      if(!label&&r.closest)label=r.closest('label');
+      var t=label?txt(label):txt(r.parentElement);
+      var lv=levelOfText(t)||levelOfText(r.value);
+      if(lv)radioOpts.push({level:lv,el:label||r,input:r,kind:'radio',name:r.name||''});
+    });
+    if(radioOpts.length>=3){
+      var groups=[],byName={};
+      radioOpts.forEach(function(o){
+        var k=o.name||('g'+groups.length);
+        if(!byName[k]){byName[k]=[];groups.push(byName[k]);}
+        byName[k].push(o);
+      });
+      return groups;
+    }
+    var els=Array.prototype.slice.call(doc.querySelectorAll("button,a,label,[role='button'],[role='radio'],[role='option'],div,span"));
+    var cands=[];
+    els.forEach(function(el){
+      if(!visible(el))return;
+      var t=txt(el);
+      var lv=levelOfText(t);
+      if(lv)cands.push({level:lv,el:el,kind:'click',len:t.length});
+    });
+    cands.sort(function(a,b){return a.len-b.len;});
+    var opts=[];
+    cands.forEach(function(c){
+      var overlap=opts.some(function(o){return o.el.contains(c.el)||c.el.contains(o.el);});
+      if(!overlap)opts.push(c);
+    });
+    opts.sort(function(a,b){
+      var p=a.el.compareDocumentPosition(b.el);
+      if(p&4)return -1;
+      if(p&2)return 1;
+      return 0;
+    });
+    if(opts.length<2)return opts.length?[opts]:[];
+    function heading(words){
+      var hs=Array.prototype.slice.call(doc.querySelectorAll('div,span,p,h1,h2,h3,h4,label,b,strong'));
+      for(var i=0;i<hs.length;i++){
+        if(!visible(hs[i]))continue;
+        var t=txt(hs[i]).toLowerCase();
+        if(t.length<=24&&words.indexOf(t)>-1)return hs[i];
+      }
+      return null;
+    }
+    var hg=heading(['ગુજરાતી','gujarati']), hm=heading(['ગણિત','maths','mathematics','math']);
+    if(hg&&hm){
+      var g=[],m=[];
+      opts.forEach(function(o){
+        var afterG=!!(hg.compareDocumentPosition(o.el)&4);
+        var afterM=!!(hm.compareDocumentPosition(o.el)&4);
+        if(afterM)m.push(o);
+        else if(afterG)g.push(o);
+      });
+      if(g.length&&m.length)return [g,m];
+    }
+    if(opts.length>=6){
+      var half=Math.floor(opts.length/2);
+      return [opts.slice(0,half),opts.slice(half)];
+    }
+    return [opts];
+  }
+  function findSubmit(doc,includeDisabled){
+    var els=Array.prototype.slice.call(doc.querySelectorAll("button,input[type='button'],input[type='submit'],[role='button']"));
+    var best=null;
+    els.forEach(function(el){
+      if(!visible(el))return;
+      var t=String(txt(el)||el.value||'').trim().toLowerCase();
+      if(!/^(submit|save|સબમિટ|મોકલો|સાચવો)/.test(t))return;
+      var dis=el.disabled||el.getAttribute('aria-disabled')==='true'||
+        (el.className&&String(el.className).indexOf('disabled')>-1);
+      if(dis&&!includeDisabled)return;
+      if(t==='submit'||!best)best=el;
+    });
+    return best;
+  }
+  function pickLevel(group,key){
+    if(!group||!key)return false;
+    for(var i=0;i<group.length;i++){
+      var o=group[i];
+      if(o.level!==key)continue;
+      if(o.kind==='select'){
+        o.el.value=o.option.value;
+        var win=o.el.ownerDocument.defaultView;
+        o.el.dispatchEvent(new win.Event('input',{bubbles:true}));
+        o.el.dispatchEvent(new win.Event('change',{bubbles:true}));
+      }else if(o.kind==='radio'){
+        clickEl(o.el);
+        if(!o.input.checked)clickEl(o.input);
+      }else clickEl(o.el);
+      return true;
+    }
+    return false;
+  }
+  var box=document.createElement('div');
+  box.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483647;background:#4c1d95;color:#fff;font-family:sans-serif;font-weight:700;padding:12px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);max-width:94vw;text-align:center';
+  box.innerHTML='<div id="swiftAutoMsg">નિપુણ લેવલ એન્ટ્રી તૈયાર થાય છે…</div>'
+    +'<button id="swiftAutoStop" style="margin-top:8px;background:#dc2626;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-weight:900;cursor:pointer">■ બંધ કરો</button>';
+  document.body.appendChild(box);
+  function msg(t){var el=document.getElementById('swiftAutoMsg');if(el)el.textContent=t;}
+  document.getElementById('swiftAutoStop').onclick=function(){window.__swiftAutoStop=true;msg('બંધ કરું છું…');};
+  function finish(text){
+    window.__swiftAutoRunning=false;
+    msg(text);
+    var b=document.getElementById('swiftAutoStop');
+    if(b){b.textContent='બંધ કરો (પટ્ટી કાઢો)';b.onclick=function(){box.remove();};}
+  }
+  function summary(x){
+    return 'ગુજરાતી '+(x.levelLabels[0]||'—')+', ગણિત '+(x.levelLabels[1]||'—');
+  }
+  (async function(){
+    var done=0;
+    try{
+      var start=parseInt(prompt('કયા ક્રમથી શરૂ કરવું છે?',D.start),10);
+      if(!start||start<1){finish('રદ કર્યું.');return;}
+      var readyList=D.list.filter(function(x){
+        return x.seq>=start&&!x.skip&&!x.absent&&x.levels.some(function(l){return l;});
+      });
+      var count=parseInt(prompt('કેટલા વિદ્યાર્થીના લેવલ નાખવા છે?\n(લેવલ તૈયાર બાકી : '+readyList.length+')',D.count||readyList.length),10);
+      if(!count||count<1){finish('રદ કર્યું.');return;}
+      var todo=readyList.slice(0,count);
+      if(!todo.length)throw new Error('આ ક્રમમાં લેવલ તૈયાર વિદ્યાર્થી નથી.');
+      if(!confirm(D.title+'\n\n'+todo.length+' વિદ્યાર્થીના લેવલ નખાશે. સપોર્ટ પ્લાનને અડવામાં નહીં આવે.\n'
+        +'પહેલો : '+todo[0].seq+'. '+(todo[0].g||todo[0].n)+' ('+summary(todo[0])+')\n'
+        +'છેલ્લો : '+todo[todo.length-1].seq+'. '+(todo[todo.length-1].g||todo[todo.length-1].n)+' ('+summary(todo[todo.length-1])+')\n\n'
+        +'SwiftChat માં વિદ્યાર્થીઓની યાદી ખુલ્લી હોવી જોઈએ. શરૂ કરું?')){
+        finish('રદ કર્યું.');return;
+      }
+      for(var idx=0;idx<todo.length;idx++){
+        if(window.__swiftAutoStop){finish('બંધ કર્યું. '+done+' વિદ્યાર્થીના લેવલ નખાયા. ફરી શરૂ કરવું હોય તો ક્રમ '+todo[idx].seq+' થી શરૂ કરજો.');return;}
+        var st=todo[idx];
+        msg('લેવલ એન્ટ્રી ચાલુ છે : '+(idx+1)+' / '+todo.length+' • ક્રમ '+st.seq+' • '+(st.g||st.n)+' • '+summary(st));
+        var found=null;
+        for(var tries=0;tries<18&&!found;tries++){
+          found=findStudentAny(st);
+          if(!found)await wait(350);
+        }
+        if(!found)throw new Error('યાદીમાં વિદ્યાર્થી મળ્યો નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)
+          +'\n\n'+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે. આ વિદ્યાર્થીનું નામ SwiftChat ની યાદીમાં જુદું લખાયું હોય, એની એન્ટ્રી થઈ ગઈ હોય, કે યાદી બીજા વર્ગની હોય એવું બની શકે. ચકાસીને આ ક્રમથી ફરી શરૂ કરજો.');
+        if(found.found.dup)throw new Error('એક જ નામના બે વિદ્યાર્થી યાદીમાં છે : '+(st.g||st.n)
+          +'\n\nખોટા વિદ્યાર્થી પર લેવલ ન જાય એટલે અહીં અટક્યું છે. '+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે. આ વિદ્યાર્થીનું લેવલ હાથે નાખી, પછીના ક્રમથી ફરી શરૂ કરજો.');
+        var doc=found.doc;
+        clickEl(found.found.el);
+        var groups=[];
+        for(var t2=0;t2<20;t2++){
+          await wait(350);
+          var docs=allDocs();
+          for(var di=0;di<docs.length;di++){
+            if(levelGroups(docs[di]).length>=2){doc=docs[di];break;}
+          }
+          groups=levelGroups(doc);
+          if(groups.length>=2&&findSubmit(doc,true))break;
+          if(groups.length>=2&&t2>8)break;
+        }
+        if(groups.length<2)throw new Error('વિદ્યાર્થી ખુલ્યા પછી બંને વિષયના લેવલ મળ્યા નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)
+          +'\n\n'+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે. આ સ્ક્રીનનો સ્ક્રીનશોટ મોકલજો, એ પ્રમાણે સુધારી આપીશ. ત્યાં સુધી આ વિદ્યાર્થીનું લેવલ હાથે નાખજો.');
+        if(st.levels[0]&&!pickLevel(groups[0],st.levels[0]))
+          throw new Error('ગુજરાતીનું લેવલ "'+st.levelLabels[0]+'" પસંદ થયું નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)+'\n\nસ્ક્રીનશોટ મોકલજો.');
+        await wait(450);
+        groups=levelGroups(doc);
+        if(st.levels[1]&&!pickLevel(groups[1],st.levels[1]))
+          throw new Error('ગણિતનું લેવલ "'+st.levelLabels[1]+'" પસંદ થયું નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)+'\n\nસ્ક્રીનશોટ મોકલજો.');
+        await wait(550);
+        var submit=null;
+        for(var t3=0;t3<14&&!submit;t3++){
+          submit=findSubmit(doc);
+          if(!submit)await wait(350);
+        }
+        if(!submit)throw new Error('લેવલ પસંદ કર્યા પછી Submit બટન ચાલુ થયું નહીં : ક્રમ '+st.seq+' '+(st.g||st.n)
+          +'\n\nસ્ક્રીન પર લેવલ પસંદ થયેલા દેખાય છે કે નહીં એ જોઈને સ્ક્રીનશોટ મોકલજો.');
+        if(window.__swiftAutoStop){finish('બંધ કર્યું. '+done+' વિદ્યાર્થીના લેવલ નખાયા. આ વિદ્યાર્થીનું Submit થયું નથી, ચકાસી લેજો.');return;}
+        clickEl(submit);
+        await wait(1300);
+        var okBtn=null;
+        Array.prototype.slice.call(doc.querySelectorAll("button,[role='button']")).forEach(function(el){
+          var t=txt(el).toLowerCase();
+          if(visible(el)&&(t==='ok'||t==='yes'||t==='હા'))okBtn=el;
+        });
+        if(okBtn){clickEl(okBtn);await wait(900);}
+        done++;
+        if(idx===todo.length-1)break;
+        var back=false;
+        for(var t4=0;t4<18;t4++){
+          if(findStudentAny(todo[idx+1])){back=true;break;}
+          await wait(350);
+        }
+        if(!back){
+          var backBtn=null;
+          Array.prototype.slice.call(doc.querySelectorAll("button,a,[role='button']")).forEach(function(el){
+            var t=txt(el).toLowerCase();
+            if(visible(el)&&(t==='←'||t==='‹'||t.indexOf('back')>-1||t.indexOf('પાછા')>-1))backBtn=el;
+          });
+          if(backBtn){
+            clickEl(backBtn);
+            for(var t5=0;t5<14;t5++){
+              if(findStudentAny(todo[idx+1])){back=true;break;}
+              await wait(350);
+            }
+          }
+        }
+        if(!back){
+          finish('⚠️ '+done+' વિદ્યાર્થીના લેવલ નખાયા, પછી યાદી પાછી મળી નહીં એટલે અટક્યું. SwiftChat માં યાદી ખોલી ક્રમ '+todo[idx+1].seq+' થી ફરી શરૂ કરજો.');
+          alert(done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા છે.\n\nSubmit પછી વિદ્યાર્થીઓની યાદી આપોઆપ પાછી આવી નહીં, એટલે આગળ વધ્યું નથી. યાદી ખોલીને ક્રમ '+todo[idx+1].seq+' થી ફરી બુકમાર્ક દબાવજો.\n\nઆ સ્ક્રીનનો સ્ક્રીનશોટ મોકલશો તો એ પ્રમાણે સુધારી આપીશ.');
+          return;
+        }
+        await wait(300);
+      }
+      finish('✅ પૂરું થયું. '+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા : '+D.title);
+      alert('✅ નિપુણ લેવલ એન્ટ્રી પૂરી થઈ.\n\n'+done+' વિદ્યાર્થીના લેવલ નખાઈ ગયા : '+D.title+'\n\nછેલ્લા થોડા વિદ્યાર્થીના લેવલ SwiftChat માં ચકાસી લેજો.');
+    }catch(err){
+      finish('⚠️ અટક્યું : '+(err&&err.message?err.message:err));
+      alert('⚠️ નિપુણ લેવલ એન્ટ્રી અટકી.\n\n'+(err&&err.message?err.message:err));
+    }
+  })();
+}
+
+function hubBookmarklet(source){
+  var payload=hubPayload(source);
+  if(!payload)return '#';
+  if(source==='nipun')
+    return 'javascript:'+encodeURIComponent('('+hubNipunRuntime.toString()+')('+JSON.stringify(payload)+');void(0)');
+  return swiftBookmarklet(payload);
+}
 function copyHubCode(source){
   var code=hubBookmarklet(source);
   function done(){alert('કોડ કોપી થઈ ગયો.\n\n1. Ctrl+Shift+B દબાવી બુકમાર્ક પટ્ટી દેખાડો.\n2. Ctrl+D દબાવો, પછી More / Edit ખોલો.\n3. Name માં SwiftChat ઓટો એન્ટ્રી લખો.\n4. Folder માં Bookmarks bar પસંદ કરો.\n5. URL નું જૂનું લખાણ કાઢીને ત્યાં કોડ પેસ્ટ કરો અને Save કરો.\n\nકોડ ઉપરના એડ્રેસ બારમાં પેસ્ટ ન કરવો. પેસ્ટ કર્યા પછી કોડની શરૂઆતમાં javascript: દેખાવું જોઈએ.');}
@@ -8576,6 +8896,20 @@ function exportHubExcel(source){
   var payload=hubPayload(source);
   if(!payload){alert('આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.');return;}
   if(typeof XLSX==='undefined'){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
+  if(source==='nipun'){
+    var rows2=payload.list.map(function(x){
+      return [x.seq,x.g||x.n,
+        x.absent?'ગેરહાજર':(x.levelLabels[0]||'બાકી'),
+        x.absent?'ગેરહાજર':(x.levelLabels[1]||'બાકી'),
+        x.skip?'શાળા છોડી ગયેલ':''];
+    });
+    var ws2=XLSX.utils.aoa_to_sheet([['ક્રમ','Student Name','ગુજરાતી લેવલ','ગણિત લેવલ','નોંધ']].concat(rows2));
+    var wb2=XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb2,ws2,'Sheet1');
+    XLSX.writeFile(wb2,('SwiftChat_'+classLabel(currentStd,currentSection)+'_નિપુણ_લેવલ.xlsx').replace(/[\\\/:*?"<>|]/g,'_'));
+    alert('Excel ફાઇલ બની ગઈ: '+payload.title+'\n\nએમાં ગુણ નહીં, દરેક વિદ્યાર્થીના ગુજરાતી અને ગણિતના લેવલ છે.');
+    return;
+  }
   var maxPos=Math.max.apply(null,payload.subjects.map(function(sub){return sub.pos;}));
   var header=['Student Name'];
   for(var j=1;j<=maxPos;j++)header.push('');
@@ -8597,26 +8931,43 @@ function exportHubExcel(source){
 }
 function hubActionsHTML(source,payload){
   if(!payload)return '<div class="hub-note">આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.</div>';
+  var isNipun=source==='nipun';
   var ready=hubReady(payload);
-  var absent=ready.filter(function(x){return x.absent;}).length;
+  var absent=payload.list.filter(function(x){return x.absent&&!x.skip;}).length;
   var blank=payload.list.filter(function(x){return !x.skip&&!x.absent&&x.ms.every(function(m){return m==='';});}).length;
   var partial=ready.filter(function(x){return !x.absent&&x.ms.some(function(m){return m==='';});}).length;
   var skip=payload.list.filter(function(x){return x.skip;}).length;
-  return '<div class="swift-actions">'
-    +'<a class="swift-bookmark" href="'+entryEsc(hubBookmarklet(source))+'" onclick="alert(\'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં આ જ પ્રકારનું માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી : '+entryEsc(payload.title)+'</a>'
+  var dragMsg=isNipun
+    ? 'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં નિપુણ ગુજરાતમાં વિદ્યાર્થીઓની યાદી ખોલીને ત્યાં આ બુકમાર્ક દબાવો.'
+    : 'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં આ જ પ્રકારનું માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.';
+  var html='<div class="swift-actions">'
+    +'<a class="swift-bookmark" href="'+entryEsc(hubBookmarklet(source))+'" onclick="alert(\''+dragMsg+'\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી : '+entryEsc(payload.title)+'</a>'
     +'<button class="btn" onclick="copyHubCode(\''+source+'\')">📋 કોડ કોપી કરો</button>'
-    +'<button class="btn" onclick="exportHubExcel(\''+source+'\')">⬇️ Excel ફાઇલ (જૂના મેક્રો માટે)</button>'
+    +'<button class="btn" onclick="exportHubExcel(\''+source+'\')">⬇️ Excel ફાઇલ'+(isNipun?' (લેવલ યાદી)':' (જૂના મેક્રો માટે)')+'</button>'
     +'<button class="btn btn-primary" onclick="window.open(\'https://web.convegenius.ai/chat/webview\',\'_blank\')">🌐 SwiftChat ખોલો</button>'
     +'</div>'
-    +'<div class="swift-summary">તૈયાર : '+ready.length+' વિદ્યાર્થી'+(absent?' (એમાં ગેરહાજર '+absent+')':'')
+    +'<div class="swift-summary">તૈયાર : '+ready.length+' વિદ્યાર્થી'
+    +(absent?' • ગેરહાજર : '+absent+(isNipun?' (છોડી દેવાશે)':''):'')
     +' • બાકી : '+blank+(partial?' • અધૂરા વિષયવાળા : '+partial:'')+(skip?' • છોડવાના : '+skip:'')
-    +' • ખાના ક્રમ : '+payload.subjects.map(function(sub){return sub.pos+'. '+entryEsc(sub.label);}).join(', ')+'</div>'
-    +'<ol class="swift-steps">'
-    +'<li>દરેક વર્ગ અને દરેક પ્રકાર (નિપુણ / ત્રિમાસિક / પરિણામ) માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને પ્રકાર દેખાશે.</li>'
-    +'<li>SwiftChat માં <b>આ જ પ્રકારનું</b> ફોર્મ ખોલો (નિપુણનું હોય તો નિપુણનું, ત્રિમાસિકનું હોય તો ત્રિમાસિકનું), જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
-    +'<li>ફોર્મમાં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર <b>ખાના ક્રમ</b> બદલીને નવું બુકમાર્ક બનાવો.</li>'
-    +'<li>પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો. બંને વિષયમાં ગેરહાજર હોય તો <b>Absent</b> પસંદ થશે, એક વિષય ગેરહાજર હોય તો બીજા વિષયના ગુણ જશે અને ગેરહાજર ખાનું ખાલી રહેશે.</li>'
-    +'</ol>';
+    +(isNipun?'':' • ખાના ક્રમ : '+payload.subjects.map(function(sub){return sub.pos+'. '+entryEsc(sub.label);}).join(', '))
+    +'</div>';
+  if(isNipun){
+    html+='<ol class="swift-steps">'
+      +'<li>દરેક વર્ગ માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને "નિપુણ ગુજરાત લેવલ" દેખાશે.</li>'
+      +'<li>SwiftChat માં <b>નિપુણ ગુજરાત</b>માં ધોરણ પસંદ કરી <b>વિદ્યાર્થીઓની યાદી</b> ખોલો. વર્ગ અ અને બ ના વિદ્યાર્થી ભેગા દેખાશે, બુકમાર્ક <b>નામથી</b> વિદ્યાર્થી શોધશે.</li>'
+      +'<li>બુકમાર્ક દબાવતાં ક્રમ અને સંખ્યા પૂછશે. પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો.</li>'
+      +'<li>દરેક વિદ્યાર્થીમાં <b>સપોર્ટ પ્લાનને અડ્યા વગર</b> ગુજરાતી અને ગણિતનું લેવલ પસંદ કરી <b>Submit</b> થશે. એક જ વિષયનું લેવલ હોય તો એટલું જ જશે, બંને વિષયમાં ગેરહાજર હોય તો એ વિદ્યાર્થી છોડી દેવાશે.</li>'
+      +'<li>ક્યાંક અટકે તો સંદેશમાં કારણ આવશે. એ સ્ક્રીનનો <b>સ્ક્રીનશોટ</b> મોકલજો, એ પ્રમાણે સુધારી આપીશ.</li>'
+      +'</ol>';
+  }else{
+    html+='<ol class="swift-steps">'
+      +'<li>દરેક વર્ગ અને દરેક પ્રકાર (ત્રિમાસિક / પરિણામ) માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને પ્રકાર દેખાશે.</li>'
+      +'<li>SwiftChat માં <b>આ જ પ્રકારનું</b> ફોર્મ ખોલો, જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
+      +'<li>ફોર્મમાં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર <b>ખાના ક્રમ</b> બદલીને નવું બુકમાર્ક બનાવો.</li>'
+      +'<li>પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો. બંને વિષયમાં ગેરહાજર હોય તો <b>Absent</b> પસંદ થશે, એક વિષય ગેરહાજર હોય તો બીજા વિષયના ગુણ જશે અને ગેરહાજર ખાનું ખાલી રહેશે.</li>'
+      +'</ol>';
+  }
+  return html;
 }
 function hubStartCountHTML(){
   return '<label>શરૂઆતનો ક્રમ<input type="number" min="1" value="'+entryEsc(swiftStart)+'" onchange="swiftStart=this.value;renderSwiftHub()"></label>'
@@ -8638,9 +8989,6 @@ function hubSetNipunRound(v){
   nipunMode=nipunRoundInfo(v).mode;localStorage.setItem('nipun_mode',nipunMode);
   nipunDraftTotals=null;renderSwiftHub();
 }
-function hubSetNipunSend(v){hubNipunSend=v;localStorage.setItem('swift_hub_nipun_send',v);renderSwiftHub();}
-function hubSetNipunCustom(v){hubNipunCustomTotal=Math.max(1,Number(v)||20);localStorage.setItem('swift_hub_nipun_total',hubNipunCustomTotal);renderSwiftHub();}
-function hubSetNipunPos(which,v){hubPos[which]=hubClampPos(v,which==='nipunGuj'?1:2);hubSavePos();renderSwiftHub();}
 function hubUpdNipun(idx,subject,field,v){
   var st=students[idx];if(!st)return;
   var e=nipunEntry(st)[subject];
@@ -8660,41 +9008,33 @@ function hubUpdNipun(idx,subject,field,v){
 }
 function hubNipunHTML(){
   var payload=hubPayload('nipun');
-  var target=NIPUN_SURVEY_TOTALS[hubStd()]||20;
-  var html='<div class="swift-panel"><h3>🎯 નિપુણ ગુજરાત : SwiftChat એન્ટ્રી</h3>'
+  function lvlBadge(c){
+    return '<span class="nipun-badge '+c.status+'">'+NIPUN_CATS[c.status].label+'</span>';
+  }
+  var html='<div class="swift-panel"><h3>🎯 નિપુણ ગુજરાત : SwiftChat માં લેવલ જશે</h3>'
+    +'<div class="hub-ok">SwiftChat ના નિપુણ ગુજરાતમાં <b>ગુણ ભરવાનું ખાનું નથી</b>. ત્યાં દરેક વિદ્યાર્થીને ખોલીને ગુજરાતી અને ગણિતનું <b>લેવલ</b> પસંદ કરી Submit કરવાનું છે, એટલે અહીંથી ગુણ નહીં, લેવલ જશે.<br>'
+    +'લેવલ ટકાવારી પરથી નક્કી થાય છે : <b>🔴 ઉદયમાન 0-30%</b> • <b>🟠 પ્રગતિશીલ 31-79%</b> • <b>🟢 નિપુણ 80% કે વધુ</b>. નીચેના કોષ્ટકમાં <b>SwiftChat માં લેવલ જશે</b> એ ખાનામાં બંને વિષયના લેવલ પહેલેથી દેખાશે.</div>'
     +'<div class="hub-tools">'
     +'<label>સર્વે / સ્થિતિ<select onchange="hubSetNipunRound(this.value)">'
     +NIPUN_ROUNDS.map(function(r){return '<option value="'+r.key+'"'+(nipunRound===r.key?' selected':'')+'>'+r.label+'</option>';}).join('')
     +'</select></label>'
     +'<label>તારીખ<input type="date" value="'+entryEsc(nipunDates[nipunRound]||'')+'" onchange="setNipunDate(this.value);renderSwiftHub()"></label>'
-    +'<label>SwiftChat માં કયા ગુણ મોકલવા?<select onchange="hubSetNipunSend(this.value)">'
-    +'<option value="survey"'+(hubNipunSend==='survey'?' selected':'')+'>SwiftChat કુલ '+target+' પ્રમાણે ફેરવીને</option>'
-    +'<option value="raw"'+(hubNipunSend==='raw'?' selected':'')+'>ભરેલા કુલ પ્રમાણે જ (ફેરવ્યા વગર)</option>'
-    +'<option value="custom"'+(hubNipunSend==='custom'?' selected':'')+'>બીજા કુલ પ્રમાણે ફેરવીને</option>'
-    +'</select></label>'
-    +(hubNipunSend==='custom'?'<label>SwiftChat નું કુલ<input type="number" min="1" value="'+hubNipunCustomTotal+'" onchange="hubSetNipunCustom(this.value)"></label>':'')
-    +'<label>ગુજરાતીનું ખાનું ક્રમ<input type="number" min="1" max="15" value="'+hubClampPos(hubPos.nipunGuj,1)+'" onchange="hubSetNipunPos(\'nipunGuj\',this.value)"></label>'
-    +'<label>ગણિતનું ખાનું ક્રમ<input type="number" min="1" max="15" value="'+hubClampPos(hubPos.nipunMaths,2)+'" onchange="hubSetNipunPos(\'nipunMaths\',this.value)"></label>'
     +hubStartCountHTML()
     +'</div>';
-  if(hubNipunSend!=='raw'){
-    html+='<div class="hub-note">અહીં ટ્રેકરના કુલ પ્રમાણે સિદ્ધ ભર્યા હોય તો SwiftChat માં <b>'+hubNipunTarget()+' માંથી</b> ફેરવાઈને જશે. દા.ત. 55 માંથી 44 હોય તો 20 માંથી 16 જશે. SwiftChat ના ફોર્મમાં કુલ જુદું દેખાય તો ઉપરથી બદલી લેજો. નીચેના કોષ્ટકમાં <b>SwiftChat માં જશે</b> એ ખાનામાં ફેરવાયેલા ગુણ પહેલેથી દેખાશે.</div>';
-  }else{
-    html+='<div class="hub-note">ગુણ ફેરવ્યા વગર, અહીં ભરેલા કુલ પ્રમાણે જ જશે. SwiftChat ના ફોર્મમાં એટલું જ કુલ હોય તો જ આ વિકલ્પ રાખજો.</div>';
-  }
   html+=hubActionsHTML('nipun',payload);
   html+='<div style="margin:10px 0"><button class="btn" onclick="switchTab(\'nipun\')">🎯 નિપુણ ટેબમાં વિગતવાર જુઓ</button></div>';
   var named=entryNamed();
   if(!named.length)return html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p></div>';
   html+='<div class="hub-table-wrap"><table class="hub-table"><thead><tr>'
     +'<th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>ગુજરાતી સિદ્ધ / કુલ</th><th>ગેરહાજર</th>'
-    +'<th>ગણિત સિદ્ધ / કુલ</th><th>ગેરહાજર</th><th>SwiftChat માં જશે</th><th>સ્થિતિ</th>'
+    +'<th>ગણિત સિદ્ધ / કુલ</th><th>ગેરહાજર</th><th>SwiftChat માં લેવલ જશે<br>ગુજરાતી / ગણિત</th><th>સ્થિતિ</th>'
     +'</tr></thead><tbody>';
   named.forEach(function(x,seq0){
     var st=x.st,i=x.i,e=nipunEntry(st),c=nipunCalc(st);
     var bothAbsent=e.guj.absent&&e.maths.absent;
-    var conv=bothAbsent?'ગેરહાજર':((hubNipunConverted(e.guj)||'—')+' / '+(hubNipunConverted(e.maths)||'—'));
-    var done=bothAbsent||(e.guj.score!==''&&e.maths.score!=='');
+    var levels=bothAbsent?'<span class="nipun-badge absent">ગેરહાજર</span>'
+      :lvlBadge(c.guj)+' / '+lvlBadge(c.maths);
+    var done=bothAbsent||(c.guj.pct!==null&&c.maths.pct!==null);
     html+='<tr class="'+(done?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
       +'<td><b>'+entryEsc(displayStudentName(st))+'</b>'+(st.grNo?'<div style="font-size:.8rem;color:#64748b">વ.પ.નં. '+entryEsc(st.grNo)+'</div>':'')
       +(st.leftAfterSem1?'<div style="font-size:.8rem;font-weight:800;color:#92400e">🚪 શાળા છોડી ગયેલ</div>':'')+'</td>'
@@ -8704,7 +9044,7 @@ function hubNipunHTML(){
       +'<td style="text-align:center"><input type="number" min="0" value="'+entryEsc(e.maths.score)+'" '+(e.maths.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'maths\',\'score\',this.value)"> / '
       +'<input type="number" class="total-inp" min="1" value="'+e.maths.total+'" onchange="hubUpdNipun('+i+',\'maths\',\'total\',this.value)"></td>'
       +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.maths.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'maths\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
-      +'<td style="text-align:center;font-weight:900;color:#5b21b6">'+entryEsc(conv)+'</td>'
+      +'<td style="text-align:center;white-space:nowrap">'+levels+'</td>'
       +'<td style="text-align:center">'+nipunBadge(c.overall)+'</td></tr>';
   });
   html+='</tbody></table></div></div>';
@@ -8919,8 +9259,8 @@ function renderSwiftHub(){
       hubTriSubject=activeSubjects.length?activeSubjects[0].key:'guj';
     var y=window.scrollY;
     var applyText;
-    if(!hubCanResult())applyText='આ વર્ગમાં પરિણામ પત્રકના માર્ક્સ ભરવાના નથી. SwiftChat માં ફક્ત <b>નિપુણ ગુજરાત</b>ની એન્ટ્રી જશે.';
-    else if(hubCanNipun())applyText='આ વર્ગમાં SwiftChat માં <b>ત્રણેય</b> એન્ટ્રી જશે : નિપુણ ગુજરાત, ત્રિમાસિક કસોટી અને પરિણામ પત્રકના માર્ક્સ. ત્રણેયના બુકમાર્ક અલગ બનશે.';
+    if(!hubCanResult())applyText='આ વર્ગમાં પરિણામ પત્રકના માર્ક્સ ભરવાના નથી. SwiftChat માં ફક્ત <b>નિપુણ ગુજરાતના લેવલ</b> જશે, ગુણ નહીં.';
+    else if(hubCanNipun())applyText='આ વર્ગમાં SwiftChat માં <b>ત્રણેય</b> એન્ટ્રી જશે : નિપુણ ગુજરાતના <b>લેવલ</b>, ત્રિમાસિક કસોટીના માર્ક્સ અને પરિણામ પત્રકના માર્ક્સ. ત્રણેયના બુકમાર્ક અલગ બનશે.';
     else applyText='આ વર્ગમાં SwiftChat માં <b>ત્રિમાસિક કસોટી</b> અને <b>પરિણામ પત્રકના માર્ક્સ</b> જશે. નિપુણ ગુજરાત આ ધોરણમાં નથી.';
     var nipunReady=hubCanNipun()?hubReady(hubPayload('nipun')).length:0;
     var triReady=hubCanTri()?hubReady(hubPayload('tri')).length:0;
