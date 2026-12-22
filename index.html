@@ -794,7 +794,40 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 @media print{
  .report.tarij{page-break-after:avoid !important;break-inside:avoid}
 }
-</style></head>
+</style><style>
+/* ===== SwiftChat કેન્દ્ર : નિપુણ + ત્રિમાસિક + પરિણામ ===== */
+.hub-banner{border:2px solid #7c3aed;background:linear-gradient(135deg,#f5f3ff,#ecfdf5);border-radius:13px;padding:12px 14px;margin-bottom:12px;line-height:1.65}
+.hub-banner h2{margin:0 0 4px;color:#5b21b6}
+.hub-sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:12px}
+.hub-source{border:2px solid #c4b5fd;background:#fff;border-radius:13px;padding:12px;text-align:left;cursor:pointer;font-family:inherit}
+.hub-source b{display:block;font-size:1.02rem;color:#4c1d95;margin-bottom:3px}
+.hub-source span{display:block;font-size:.84rem;font-weight:700;color:#475569;line-height:1.5}
+.hub-source.active{border-color:#7c3aed;background:#ede9fe;box-shadow:0 3px 10px rgba(124,58,237,.25)}
+.hub-source:disabled{opacity:.45;cursor:not-allowed}
+.hub-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:10px}
+.hub-tools label{font-size:.82rem;font-weight:800;color:#475569}
+.hub-tools select,.hub-tools input{display:block;margin-top:4px;padding:9px;border:1.5px solid #c4b5fd;border-radius:9px;font-weight:700;font-family:inherit;font-size:1rem;background:#fff;max-width:100%}
+.hub-tools input[type=number]{width:110px}
+.hub-note{background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:9px 12px;font-weight:700;line-height:1.65;margin:10px 0}
+.hub-ok{background:#ecfdf5;border:1.5px solid #10b981;border-radius:10px;padding:9px 12px;font-weight:700;line-height:1.65;margin:10px 0}
+.hub-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hub-table{width:100%;border-collapse:collapse;min-width:720px}
+.hub-table th{background:#ede9fe;color:#4c1d95;padding:8px;border:1px solid #ddd6fe;text-align:center}
+.hub-table td{padding:7px;border:1px solid #e2e8f0;vertical-align:middle}
+.hub-table tr.done td{background:#f0fdf4}
+.hub-table input[type=number]{width:76px;padding:8px;border:1.5px solid #cbd5e1;border-radius:8px;font-weight:800;font-family:inherit;font-size:1rem;text-align:center}
+.hub-table input.total-inp{width:60px}
+.hub-absent{font-weight:800;white-space:nowrap}
+.hub-absent input{width:19px;height:19px;vertical-align:middle}
+.hub-chips{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+.hub-chip{border:2px solid #16a34a;background:#fff;color:#14532d;border-radius:20px;padding:7px 12px;font-weight:800;cursor:pointer;font-family:inherit}
+.hub-chip.active{background:#16a34a;color:#fff}
+.hub-pos-grid{display:flex;flex-wrap:wrap;gap:10px;align-items:end;background:#fff;border:1.5px dashed #a78bfa;border-radius:11px;padding:10px;margin:10px 0}
+.hub-pos-grid label{font-size:.82rem;font-weight:800;color:#475569}
+.hub-pos-grid input[type=number]{display:block;margin-top:4px;width:82px;padding:8px;border:1.5px solid #c4b5fd;border-radius:8px;font-weight:800;font-family:inherit}
+@media(max-width:700px){.hub-tools label{flex:1 1 42%}.hub-tools select,.hub-tools input{width:100%;box-sizing:border-box}.hub-tools input[type=number]{width:100%}}
+</style>
+</head>
 <body>
 
 <header>
@@ -802,7 +835,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 21-12-2026 ફક્ત વર્ષ બદલાય ત્યારે ઓટો પ્રમોશન</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 SwiftChat: નિપુણ + ત્રિમાસિક + પરિણામ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -810,6 +843,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <div class="tab" id="tab-hpc" onclick="switchTab('hpc')">🌈 ૪. HPC કાર્ડ (બાલવાટિકા/ધો.૧-૨)</div>
     <div class="tab" id="tab-nipun" onclick="switchTab('nipun')">🎯 ૫. નિપુણ ગુજરાત (બાલવાટિકા/ધો.૧-૫)</div>
     <div class="tab" id="tab-patrakb" onclick="switchTab('patrakb')">🌟 ૬. પત્રક-B (ધો.૩-૮)</div>
+    <div class="tab" id="tab-swift" onclick="switchTab('swift')">🚀 ૭. SwiftChat એન્ટ્રી</div>
   </div>
 </header>
 
@@ -1734,7 +1768,8 @@ window.addEventListener('load',()=>setTimeout(()=>{ // migrate old single-class 
   if(selectedAcadYear()===BASE_ACAD_YEAR&&!localStorage.getItem(classKey(currentClass))){const old=localStorage.getItem('parinam_patrak_patrakB_v5'); if(old)localStorage.setItem(classKey(currentClass),old);}
   switchClass(currentClass);},50));
 </script>
-<div class="card hidden" id="view-patrakb"><div id="patrakBBody"></div></div><div id="individualPrint"></div><script>
+<div class="card hidden" id="view-patrakb"><div id="patrakBBody"></div></div>
+<div class="card hidden" id="view-swift"><input type="hidden" id="trimonthlyMeta" value="{}"><div id="swiftHubBody"></div></div><div id="individualPrint"></div><script>
 // ===== સુધારા: વર્ગ અ/બ, બાલવાટિકા, CTS કોલમ, તારીજ, માર્કશીટ =====
 let currentStd = Number(localStorage.getItem('parinam_current_std') || localStorage.getItem('parinam_current_class') || 6);
 if(![103,1,2,3,4,5,6,7,8].includes(currentStd)) currentStd = 6;
@@ -8488,6 +8523,507 @@ input[type="number"]{
   switchTab=function(t){ prevSwitchTab(t); applyTabUI(t,true); };
 })();
 </script>
+<script>
+// ===== SwiftChat કેન્દ્ર : નિપુણ (બાલવાટિકા-૫) + ત્રિમાસિક (૩-૮) + પરિણામ (૩-૮) =====
+// બાલવાટિકા-૨ માં પરિણામના માર્ક્સ નથી, એટલે ત્યાં ફક્ત નિપુણ જશે.
+// ધો.૩-૫ માં ત્રણેય અલગ-અલગ જશે. ધો.૬-૮ માં ત્રિમાસિક + પરિણામ જશે.
+// ત્રિમાસિક માર્ક્સ વિદ્યાર્થી સાથે st.trimonthly માં સેવ થાય છે (પરિણામથી અલગ).
+var hubSource=localStorage.getItem('swift_hub_source')||'nipun';
+var hubNipunSend=localStorage.getItem('swift_hub_nipun_send')||'survey';
+var hubNipunCustomTotal=Number(localStorage.getItem('swift_hub_nipun_total'))||20;
+var hubTriTest=localStorage.getItem('swift_hub_tri_test')||'t1';
+var hubTriSubject=localStorage.getItem('swift_hub_tri_subject')||'guj';
+var hubTriMode=localStorage.getItem('swift_hub_tri_mode')||'subject';
+var hubPos={}; try{hubPos=JSON.parse(localStorage.getItem('swift_hub_pos')||'{}')||{};}catch(e){hubPos={};}
+var TRI_TESTS=[
+  {key:'t1',label:'પ્રથમ ત્રિમાસિક કસોટી'},
+  {key:'t2',label:'દ્વિતીય ત્રિમાસિક કસોટી'},
+  {key:'t3',label:'તૃતીય ત્રિમાસિક કસોટી'},
+  {key:'t4',label:'ચતુર્થ ત્રિમાસિક કસોટી'}];
+function hubSavePos(){try{localStorage.setItem('swift_hub_pos',JSON.stringify(hubPos));}catch(e){}}
+function hubStd(){return Number(currentStd);}
+function hubCanNipun(){return [103,1,2,3,4,5].indexOf(hubStd())>-1;}
+function hubCanTri(){return hubStd()>=3&&hubStd()<=8;}
+function hubCanResult(){return hubStd()>=3&&hubStd()<=8;}
+function hubClean(t){return String(t||'').replace(/^વિષય\s*-\s*/,'');}
+function hubClampPos(v,def){var n=Number(v)||def||1;return Math.max(1,Math.min(15,n));}
+
+// ત્રિમાસિકની વર્ગ-માહિતી (નામ/તારીખ/કુલ) snapshot meta માં જાય છે, એટલે Firebase માં પણ સેવ થાય.
+var _snapshotHub=snapshot;
+snapshot=function(){var s=_snapshotHub();s.meta=s.meta||{};s.meta.trimonthlyMeta=valSafe('trimonthlyMeta')||'{}';return s;};
+function triMetaAll(){try{return JSON.parse(valSafe('trimonthlyMeta')||'{}')||{};}catch(e){return {};}}
+function triMeta(test){var m=triMetaAll()[test]||{};if(m.max===undefined)m.max=25;if(!m.maxBySub)m.maxBySub={};return m;}
+function triMetaSet(test,patch){
+  var all=triMetaAll();all[test]=Object.assign({},all[test]||{},patch);
+  var el=document.getElementById('trimonthlyMeta');if(el)el.value=JSON.stringify(all);
+  saveClass();
+}
+function triTestLabel(test){var m=triMeta(test);var d=TRI_TESTS.find(function(x){return x.key===test;});return m.name||(d?d.label:test);}
+function triMax(test,subKey){var m=triMeta(test);return Number(m.maxBySub&&m.maxBySub[subKey])||Number(m.max)||25;}
+function triEntry(st,test,subKey){
+  if(!st.trimonthly||typeof st.trimonthly!=='object')st.trimonthly={};
+  if(!st.trimonthly[test]||typeof st.trimonthly[test]!=='object')st.trimonthly[test]={};
+  if(!st.trimonthly[test][subKey]||typeof st.trimonthly[test][subKey]!=='object')st.trimonthly[test][subKey]={score:'',absent:false};
+  var e=st.trimonthly[test][subKey];
+  if(e.score===undefined)e.score='';e.absent=!!e.absent;return e;
+}
+function triSkip(st,test){return !!st.leftAfterSem1&&(test==='t3'||test==='t4');}
+
+// ગેરહાજર વિદ્યાર્થી માટે Absent પસંદ થાય એ રીતે જૂના runtime માં નાનો સુધારો.
+function hubRuntimeSource(){
+  var src=swiftRuntime.toString();
+  src=src.replace("function hasMarks(x){return x.ms?x.ms.some(function(m){return m!=='';}):x.m!=='';}",
+    "function hasMarks(x){return !!x.absent||(x.ms?x.ms.some(function(m){return m!=='';}):x.m!=='');}");
+  src=src.replace("function marksSummary(x){var subs=",
+    "function marksSummary(x){if(x.absent)return 'ગેરહાજર';var subs=");
+  src=src.replace("var present=doc.querySelector(\"input[value='Present']\");\n        if(present){clickEl(present);await wait(450);}",
+    "var att=doc.querySelector(\"input[value='\"+(st.absent?'Absent':'Present')+\"']\")||doc.querySelector(\"input[value='Present']\");\n        if(att){clickEl(att);await wait(450);}");
+  src=src.replace("var blankSubjects=todo.reduce(function(a,x){return a+(x.ms?x.ms.filter(function(m){return m==='';}).length:0);},0);",
+    "var blankSubjects=todo.reduce(function(a,x){return a+((!x.absent&&x.ms)?x.ms.filter(function(m){return m==='';}).length:0);},0);");
+  return src;
+}
+var _swiftBookmarkletHub=swiftBookmarklet;
+swiftBookmarklet=function(payload){
+  payload=payload||swiftPayload();
+  if(!payload)return '#';
+  return 'javascript:'+encodeURIComponent('('+hubRuntimeSource()+')('+JSON.stringify(payload)+');void(0)');
+};
+
+function hubNipunTarget(){
+  if(hubNipunSend==='custom')return Math.max(1,Number(hubNipunCustomTotal)||20);
+  return NIPUN_SURVEY_TOTALS[hubStd()]||20;
+}
+function hubNipunConverted(entry){
+  if(!entry||entry.absent||entry.score===''||entry.score===null||entry.score===undefined)return '';
+  var score=Number(entry.score),total=Math.max(1,Number(entry.total)||1);
+  if(hubNipunSend==='raw')return String(score);
+  return String(Math.round(score/total*hubNipunTarget()));
+}
+function hubPayload(source){
+  var subjects,list,title,subjectLabel;
+  if(source==='nipun'){
+    if(!hubCanNipun())return null;
+    subjects=[
+      {key:'guj',label:'ગુજરાતી',pos:hubClampPos(hubPos.nipunGuj,1)},
+      {key:'maths',label:'ગણિત',pos:hubClampPos(hubPos.nipunMaths,2)}];
+    list=entryNamed().map(function(x,seq0){
+      var e=nipunEntry(x.st);
+      var ms=[hubNipunConverted(e.guj),hubNipunConverted(e.maths)];
+      return {seq:seq0+1,n:englishStudentName(x.st),g:gujaratiStudentName(x.st),m:ms[0],ms:ms,
+        absent:!!(e.guj.absent&&e.maths.absent),
+        skip:!!x.st.leftAfterSem1&&nipunRound==='endline'};
+    });
+    subjectLabel='નિપુણ ગુજરાત';
+    title=classLabel(currentStd,currentSection)+' • નિપુણ ગુજરાત • '+nipunRoundInfo().label+
+      (hubNipunSend==='raw'?' • ભરેલા કુલ પ્રમાણે':' • SwiftChat કુલ '+hubNipunTarget()+' પ્રમાણે');
+  }else if(source==='tri'){
+    if(!hubCanTri())return null;
+    if(hubTriMode==='all'){
+      subjects=activeSubjects.filter(function(sub){return hubPos['triInc_'+sub.key]!==false;})
+        .map(function(sub){return {key:sub.key,label:hubClean(sub.label),
+          pos:hubClampPos(hubPos['triPos_'+sub.key],activeSubjects.indexOf(sub)+1)};});
+    }else{
+      var idx=activeSubjects.findIndex(function(x){return x.key===hubTriSubject;});
+      if(idx<0)return null;
+      subjects=[{key:hubTriSubject,label:hubClean(activeSubjects[idx].label),
+        pos:hubClampPos(hubPos['triPos_'+hubTriSubject],idx+1)}];
+    }
+    if(!subjects.length)return null;
+    list=entryNamed().map(function(x,seq0){
+      var ms=subjects.map(function(sub){
+        var e=triEntry(x.st,hubTriTest,sub.key);
+        return (e.absent||e.score===''||e.score===null||e.score===undefined)?'':String(e.score);
+      });
+      var absent=subjects.every(function(sub){return triEntry(x.st,hubTriTest,sub.key).absent;});
+      return {seq:seq0+1,n:englishStudentName(x.st),g:gujaratiStudentName(x.st),m:ms[0]||'',ms:ms,
+        absent:absent,skip:triSkip(x.st,hubTriTest)};
+    });
+    subjectLabel=triTestLabel(hubTriTest);
+    title=classLabel(currentStd,currentSection)+' • '+subjectLabel+' • '+
+      (hubTriMode==='all'?'બધા વિષય એકસાથે':subjects[0].label);
+  }else return null;
+  return {title:title,subject:subjectLabel,mode:source,subjects:subjects,pos:subjects[0].pos,
+    start:Number(swiftStart)||1,count:Number(swiftCount)||0,list:list};
+}
+function hubReady(payload){
+  if(!payload)return [];
+  return payload.list.filter(function(x){
+    return !x.skip&&(x.absent||x.ms.some(function(m){return m!=='';}))&&
+      x.seq>=payload.start&&(!payload.count||x.seq<payload.start+payload.count);
+  });
+}
+function hubBookmarklet(source){return swiftBookmarklet(hubPayload(source));}
+function copyHubCode(source){
+  var code=hubBookmarklet(source);
+  function done(){alert('કોડ કોપી થઈ ગયો.\n\n1. Ctrl+Shift+B દબાવી બુકમાર્ક પટ્ટી દેખાડો.\n2. Ctrl+D દબાવો, પછી More / Edit ખોલો.\n3. Name માં SwiftChat ઓટો એન્ટ્રી લખો.\n4. Folder માં Bookmarks bar પસંદ કરો.\n5. URL નું જૂનું લખાણ કાઢીને ત્યાં કોડ પેસ્ટ કરો અને Save કરો.\n\nકોડ ઉપરના એડ્રેસ બારમાં પેસ્ટ ન કરવો. પેસ્ટ કર્યા પછી કોડની શરૂઆતમાં javascript: દેખાવું જોઈએ.');}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(code).then(done).catch(function(){prompt('આ કોડ કોપી કરો:',code);});
+  }else prompt('આ કોડ કોપી કરો:',code);
+}
+function exportHubExcel(source){
+  var payload=hubPayload(source);
+  if(!payload){alert('આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.');return;}
+  if(typeof XLSX==='undefined'){alert('Excel લાઇબ્રેરી લોડ થઈ નથી. ઇન્ટરનેટ ચાલુ કરીને ફરી પ્રયત્ન કરો.');return;}
+  var maxPos=Math.max.apply(null,payload.subjects.map(function(sub){return sub.pos;}));
+  var header=['Student Name'];
+  for(var j=1;j<=maxPos;j++)header.push('');
+  payload.subjects.forEach(function(sub){header[sub.pos]=sub.label;});
+  header.push('નોંધ');
+  var rows=payload.list.map(function(x){
+    var row=[x.g||x.n];
+    for(var j=1;j<=maxPos;j++)row.push('');
+    payload.subjects.forEach(function(sub,si){var m=x.ms[si];row[sub.pos]=(m!==''&&!x.skip)?Number(m):'';});
+    row.push(x.skip?'શાળા છોડી ગયેલ':(x.absent?'ગેરહાજર':''));
+    return row;
+  });
+  var ws=XLSX.utils.aoa_to_sheet([header].concat(rows));
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Sheet1');
+  var fname='SwiftChat_'+classLabel(currentStd,currentSection)+'_'+payload.subject+'.xlsx';
+  XLSX.writeFile(wb,fname.replace(/[\\\/:*?"<>|]/g,'_'));
+  alert('Excel ફાઇલ બની ગઈ: '+payload.title+'\n\nજૂની રીત વાપરવી હોય તો આ ફાઇલની માહિતી તમારી .xlsm ફાઇલના Sheet1 માં કોપી-પેસ્ટ કરી મેક્રો ચલાવો. ગુણ SwiftChat ના ખાના ક્રમ પ્રમાણે ગોઠવાયા છે.');
+}
+function hubActionsHTML(source,payload){
+  if(!payload)return '<div class="hub-note">આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.</div>';
+  var ready=hubReady(payload);
+  var absent=ready.filter(function(x){return x.absent;}).length;
+  var blank=payload.list.filter(function(x){return !x.skip&&!x.absent&&x.ms.every(function(m){return m==='';});}).length;
+  var partial=ready.filter(function(x){return !x.absent&&x.ms.some(function(m){return m==='';});}).length;
+  var skip=payload.list.filter(function(x){return x.skip;}).length;
+  return '<div class="swift-actions">'
+    +'<a class="swift-bookmark" href="'+entryEsc(hubBookmarklet(source))+'" onclick="alert(\'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં આ જ પ્રકારનું માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી : '+entryEsc(payload.title)+'</a>'
+    +'<button class="btn" onclick="copyHubCode(\''+source+'\')">📋 કોડ કોપી કરો</button>'
+    +'<button class="btn" onclick="exportHubExcel(\''+source+'\')">⬇️ Excel ફાઇલ (જૂના મેક્રો માટે)</button>'
+    +'<button class="btn btn-primary" onclick="window.open(\'https://web.convegenius.ai/chat/webview\',\'_blank\')">🌐 SwiftChat ખોલો</button>'
+    +'</div>'
+    +'<div class="swift-summary">તૈયાર : '+ready.length+' વિદ્યાર્થી'+(absent?' (એમાં ગેરહાજર '+absent+')':'')
+    +' • બાકી : '+blank+(partial?' • અધૂરા વિષયવાળા : '+partial:'')+(skip?' • છોડવાના : '+skip:'')
+    +' • ખાના ક્રમ : '+payload.subjects.map(function(sub){return sub.pos+'. '+entryEsc(sub.label);}).join(', ')+'</div>'
+    +'<ol class="swift-steps">'
+    +'<li>દરેક વર્ગ અને દરેક પ્રકાર (નિપુણ / ત્રિમાસિક / પરિણામ) માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને પ્રકાર દેખાશે.</li>'
+    +'<li>SwiftChat માં <b>આ જ પ્રકારનું</b> ફોર્મ ખોલો (નિપુણનું હોય તો નિપુણનું, ત્રિમાસિકનું હોય તો ત્રિમાસિકનું), જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
+    +'<li>ફોર્મમાં વિષયોનો ક્રમ અહીંના ક્રમથી જુદો હોય તો ઉપર <b>ખાના ક્રમ</b> બદલીને નવું બુકમાર્ક બનાવો.</li>'
+    +'<li>પહેલી વખત ફક્ત <b>1 વિદ્યાર્થી</b> ચકાસો. બંને વિષયમાં ગેરહાજર હોય તો <b>Absent</b> પસંદ થશે, એક વિષય ગેરહાજર હોય તો બીજા વિષયના ગુણ જશે અને ગેરહાજર ખાનું ખાલી રહેશે.</li>'
+    +'</ol>';
+}
+function hubStartCountHTML(){
+  return '<label>શરૂઆતનો ક્રમ<input type="number" min="1" value="'+entryEsc(swiftStart)+'" onchange="swiftStart=this.value;renderSwiftHub()"></label>'
+    +'<label>કેટલા વિદ્યાર્થી? (ખાલી = બધા)<input type="number" min="1" value="'+entryEsc(swiftCount)+'" placeholder="બધા" onchange="swiftCount=this.value;renderSwiftHub()"></label>';
+}
+function hubEnter(e){
+  if(e.key!=='Enter')return;
+  e.preventDefault();
+  var inputs=Array.prototype.slice.call(document.querySelectorAll('#view-swift input[type=number]'))
+    .filter(function(x){return x.offsetParent!==null&&!x.disabled;});
+  var i=inputs.indexOf(e.target);
+  if(inputs[i+1]){inputs[i+1].focus();inputs[i+1].select();}
+  else e.target.blur();
+}
+
+// ===== નિપુણ ભાગ =====
+function hubSetNipunRound(v){
+  nipunRound=v;localStorage.setItem('nipun_round',v);
+  nipunMode=nipunRoundInfo(v).mode;localStorage.setItem('nipun_mode',nipunMode);
+  nipunDraftTotals=null;renderSwiftHub();
+}
+function hubSetNipunSend(v){hubNipunSend=v;localStorage.setItem('swift_hub_nipun_send',v);renderSwiftHub();}
+function hubSetNipunCustom(v){hubNipunCustomTotal=Math.max(1,Number(v)||20);localStorage.setItem('swift_hub_nipun_total',hubNipunCustomTotal);renderSwiftHub();}
+function hubSetNipunPos(which,v){hubPos[which]=hubClampPos(v,which==='nipunGuj'?1:2);hubSavePos();renderSwiftHub();}
+function hubUpdNipun(idx,subject,field,v){
+  var st=students[idx];if(!st)return;
+  var e=nipunEntry(st)[subject];
+  if(field==='score'){
+    var score=v===''?'':Number(v),total=Number(e.total)||1;
+    if(score!==''&&(isNaN(score)||score<0))score=0;
+    if(score!==''&&score>total){alert('આ વિષયમાં વધુમાં વધુ '+total+' સિદ્ધ ભરી શકાય.');score=total;}
+    e.score=score;e.absent=false;
+  }else if(field==='total'){
+    e.total=Math.max(1,Number(v)||1);
+    if(Number(e.score)>e.total)e.score=e.total;
+    nipunDraftTotals=null;
+  }else if(field==='absent'){
+    e.absent=!!v;if(v)e.score='';
+  }
+  saveClass();renderSwiftHub();
+}
+function hubNipunHTML(){
+  var payload=hubPayload('nipun');
+  var target=NIPUN_SURVEY_TOTALS[hubStd()]||20;
+  var html='<div class="swift-panel"><h3>🎯 નિપુણ ગુજરાત : SwiftChat એન્ટ્રી</h3>'
+    +'<div class="hub-tools">'
+    +'<label>સર્વે / સ્થિતિ<select onchange="hubSetNipunRound(this.value)">'
+    +NIPUN_ROUNDS.map(function(r){return '<option value="'+r.key+'"'+(nipunRound===r.key?' selected':'')+'>'+r.label+'</option>';}).join('')
+    +'</select></label>'
+    +'<label>તારીખ<input type="date" value="'+entryEsc(nipunDates[nipunRound]||'')+'" onchange="setNipunDate(this.value);renderSwiftHub()"></label>'
+    +'<label>SwiftChat માં કયા ગુણ મોકલવા?<select onchange="hubSetNipunSend(this.value)">'
+    +'<option value="survey"'+(hubNipunSend==='survey'?' selected':'')+'>SwiftChat કુલ '+target+' પ્રમાણે ફેરવીને</option>'
+    +'<option value="raw"'+(hubNipunSend==='raw'?' selected':'')+'>ભરેલા કુલ પ્રમાણે જ (ફેરવ્યા વગર)</option>'
+    +'<option value="custom"'+(hubNipunSend==='custom'?' selected':'')+'>બીજા કુલ પ્રમાણે ફેરવીને</option>'
+    +'</select></label>'
+    +(hubNipunSend==='custom'?'<label>SwiftChat નું કુલ<input type="number" min="1" value="'+hubNipunCustomTotal+'" onchange="hubSetNipunCustom(this.value)"></label>':'')
+    +'<label>ગુજરાતીનું ખાનું ક્રમ<input type="number" min="1" max="15" value="'+hubClampPos(hubPos.nipunGuj,1)+'" onchange="hubSetNipunPos(\'nipunGuj\',this.value)"></label>'
+    +'<label>ગણિતનું ખાનું ક્રમ<input type="number" min="1" max="15" value="'+hubClampPos(hubPos.nipunMaths,2)+'" onchange="hubSetNipunPos(\'nipunMaths\',this.value)"></label>'
+    +hubStartCountHTML()
+    +'</div>';
+  if(hubNipunSend!=='raw'){
+    html+='<div class="hub-note">અહીં ટ્રેકરના કુલ પ્રમાણે સિદ્ધ ભર્યા હોય તો SwiftChat માં <b>'+hubNipunTarget()+' માંથી</b> ફેરવાઈને જશે. દા.ત. 55 માંથી 44 હોય તો 20 માંથી 16 જશે. SwiftChat ના ફોર્મમાં કુલ જુદું દેખાય તો ઉપરથી બદલી લેજો. નીચેના કોષ્ટકમાં <b>SwiftChat માં જશે</b> એ ખાનામાં ફેરવાયેલા ગુણ પહેલેથી દેખાશે.</div>';
+  }else{
+    html+='<div class="hub-note">ગુણ ફેરવ્યા વગર, અહીં ભરેલા કુલ પ્રમાણે જ જશે. SwiftChat ના ફોર્મમાં એટલું જ કુલ હોય તો જ આ વિકલ્પ રાખજો.</div>';
+  }
+  html+=hubActionsHTML('nipun',payload);
+  html+='<div style="margin:10px 0"><button class="btn" onclick="switchTab(\'nipun\')">🎯 નિપુણ ટેબમાં વિગતવાર જુઓ</button></div>';
+  var named=entryNamed();
+  if(!named.length)return html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p></div>';
+  html+='<div class="hub-table-wrap"><table class="hub-table"><thead><tr>'
+    +'<th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>ગુજરાતી સિદ્ધ / કુલ</th><th>ગેરહાજર</th>'
+    +'<th>ગણિત સિદ્ધ / કુલ</th><th>ગેરહાજર</th><th>SwiftChat માં જશે</th><th>સ્થિતિ</th>'
+    +'</tr></thead><tbody>';
+  named.forEach(function(x,seq0){
+    var st=x.st,i=x.i,e=nipunEntry(st),c=nipunCalc(st);
+    var bothAbsent=e.guj.absent&&e.maths.absent;
+    var conv=bothAbsent?'ગેરહાજર':((hubNipunConverted(e.guj)||'—')+' / '+(hubNipunConverted(e.maths)||'—'));
+    var done=bothAbsent||(e.guj.score!==''&&e.maths.score!=='');
+    html+='<tr class="'+(done?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
+      +'<td><b>'+entryEsc(displayStudentName(st))+'</b>'+(st.grNo?'<div style="font-size:.8rem;color:#64748b">વ.પ.નં. '+entryEsc(st.grNo)+'</div>':'')
+      +(st.leftAfterSem1?'<div style="font-size:.8rem;font-weight:800;color:#92400e">🚪 શાળા છોડી ગયેલ</div>':'')+'</td>'
+      +'<td style="text-align:center"><input type="number" min="0" value="'+entryEsc(e.guj.score)+'" '+(e.guj.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'guj\',\'score\',this.value)"> / '
+      +'<input type="number" class="total-inp" min="1" value="'+e.guj.total+'" onchange="hubUpdNipun('+i+',\'guj\',\'total\',this.value)"></td>'
+      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.guj.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'guj\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
+      +'<td style="text-align:center"><input type="number" min="0" value="'+entryEsc(e.maths.score)+'" '+(e.maths.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'maths\',\'score\',this.value)"> / '
+      +'<input type="number" class="total-inp" min="1" value="'+e.maths.total+'" onchange="hubUpdNipun('+i+',\'maths\',\'total\',this.value)"></td>'
+      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.maths.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'maths\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
+      +'<td style="text-align:center;font-weight:900;color:#5b21b6">'+entryEsc(conv)+'</td>'
+      +'<td style="text-align:center">'+nipunBadge(c.overall)+'</td></tr>';
+  });
+  html+='</tbody></table></div></div>';
+  return html;
+}
+
+// ===== ત્રિમાસિક ભાગ =====
+function hubSetTriTest(v){hubTriTest=v;localStorage.setItem('swift_hub_tri_test',v);renderSwiftHub();}
+function hubSetTriSubject(v){hubTriSubject=v;localStorage.setItem('swift_hub_tri_subject',v);renderSwiftHub();}
+function hubSetTriMode(v){hubTriMode=v;localStorage.setItem('swift_hub_tri_mode',v);renderSwiftHub();}
+function hubSetTriMeta(field,v){var p={};p[field]=v;triMetaSet(hubTriTest,p);renderSwiftHub();}
+function hubSetTriPos(subKey,v){hubPos['triPos_'+subKey]=hubClampPos(v,1);hubSavePos();renderSwiftHub();}
+function hubSetTriInclude(subKey,checked){hubPos['triInc_'+subKey]=!!checked;hubSavePos();renderSwiftHub();}
+function hubSetTriMax(v,all){
+  var mx=Math.max(1,Number(v)||25);
+  var over=[];
+  entryNamed().forEach(function(x){
+    activeSubjects.forEach(function(sub){
+      if(!all&&sub.key!==hubTriSubject)return;
+      var e=triEntry(x.st,hubTriTest,sub.key);
+      if(e.score!==''&&Number(e.score)>mx)over.push({st:x.st,sub:sub.key,e:e});
+    });
+  });
+  if(over.length&&!confirm(over.length+' ગુણ નવા કુલ '+mx+' કરતા વધુ છે. એમને '+mx+' જેટલા કરી દઉં?')){renderSwiftHub();return;}
+  over.forEach(function(o){o.e.score=mx;});
+  if(all)triMetaSet(hubTriTest,{max:mx,maxBySub:{}});
+  else{
+    var m=triMeta(hubTriTest),by=Object.assign({},m.maxBySub||{});
+    by[hubTriSubject]=mx;triMetaSet(hubTriTest,{maxBySub:by});
+  }
+  saveClass();renderSwiftHub();
+}
+function hubUpdTri(idx,v){
+  var st=students[idx];if(!st)return;
+  var e=triEntry(st,hubTriTest,hubTriSubject),mx=triMax(hubTriTest,hubTriSubject);
+  var score=v===''?'':Number(v);
+  if(score!==''&&(isNaN(score)||score<0))score=0;
+  if(score!==''&&score>mx){alert('આ વિષયમાં વધુમાં વધુ '+mx+' ગુણ ભરી શકાય.');score=mx;}
+  e.score=score;e.absent=false;
+  saveClass();renderSwiftHub();
+}
+function hubUpdTriAbsent(idx,checked){
+  var st=students[idx];if(!st)return;
+  var e=triEntry(st,hubTriTest,hubTriSubject);
+  e.absent=!!checked;if(checked)e.score='';
+  saveClass();renderSwiftHub();
+}
+function hubTriHTML(){
+  var payload=hubPayload('tri');
+  var meta=triMeta(hubTriTest);
+  var subIdx=activeSubjects.findIndex(function(x){return x.key===hubTriSubject;});
+  var subLabel=subIdx>-1?hubClean(activeSubjects[subIdx].label):hubTriSubject;
+  var mx=triMax(hubTriTest,hubTriSubject);
+  var html='<div class="swift-panel"><h3>📝 ત્રિમાસિક કસોટી : માર્ક્સ એન્ટ્રી + SwiftChat</h3>'
+    +'<div class="hub-tools">'
+    +'<label>કસોટી<select onchange="hubSetTriTest(this.value)">'
+    +TRI_TESTS.map(function(t){return '<option value="'+t.key+'"'+(hubTriTest===t.key?' selected':'')+'>'+entryEsc(triTestLabel(t.key))+'</option>';}).join('')
+    +'</select></label>'
+    +'<label>કસોટીનું નામ (બદલી શકાય)<input value="'+entryEsc(triTestLabel(hubTriTest))+'" onchange="hubSetTriMeta(\'name\',this.value)"></label>'
+    +'<label>તારીખ<input type="date" value="'+entryEsc(meta.date||'')+'" onchange="hubSetTriMeta(\'date\',this.value)"></label>'
+    +'<label>ગુણ ભરવા માટે વિષય<select onchange="hubSetTriSubject(this.value)">'
+    +activeSubjects.map(function(sub){return '<option value="'+entryEsc(sub.key)+'"'+(hubTriSubject===sub.key?' selected':'')+'>'+entryEsc(hubClean(sub.label))+'</option>';}).join('')
+    +'</select></label>'
+    +'<label>'+entryEsc(subLabel)+' નું કુલ<input type="number" id="hubTriMax" min="1" value="'+mx+'" onchange="hubSetTriMax(this.value,false)"></label>'
+    +'<button class="btn" onclick="hubSetTriMax(document.getElementById(\'hubTriMax\').value,true)">બધા વિષયમાં આ કુલ લાગુ કરો</button>'
+    +'<label>SwiftChat એન્ટ્રીની રીત<select onchange="hubSetTriMode(this.value)">'
+    +'<option value="subject"'+(hubTriMode==='subject'?' selected':'')+'>એક વિષયના બધા વિદ્યાર્થી</option>'
+    +'<option value="all"'+(hubTriMode==='all'?' selected':'')+'>એક વિદ્યાર્થીના બધા વિષય એકસાથે</option>'
+    +'</select></label>'
+    +hubStartCountHTML()
+    +'</div>';
+  if(hubTriMode==='all'){
+    html+='<div class="hub-pos-grid"><b style="flex:1 1 100%">SwiftChat ના ફોર્મમાં વિષયોનો ક્રમ (જે વિષય ફોર્મમાં ન હોય એનું ખાનું કાઢી નાખો):</b>'
+      +activeSubjects.map(function(sub,i){
+        var inc=hubPos['triInc_'+sub.key]!==false;
+        return '<label><input type="checkbox" '+(inc?'checked':'')+' onchange="hubSetTriInclude(\''+entryEsc(sub.key)+'\',this.checked)"> '+entryEsc(hubClean(sub.label))+' : ખાનું ક્રમ'
+          +'<input type="number" min="1" max="15" value="'+hubClampPos(hubPos['triPos_'+sub.key],i+1)+'" onchange="hubSetTriPos(\''+entryEsc(sub.key)+'\',this.value)"></label>';
+      }).join('')
+      +'</div><div class="hub-note">ગુણ ભરવા માટે ઉપરથી <b>વિષય બદલી બદલીને</b> દરેક વિષયના ગુણ ભરો. પછી SwiftChat માં એક વિદ્યાર્થીના બધા વિષય એકસાથે ભરાઈને Save થશે, પછી બીજો વિદ્યાર્થી આવશે.</div>';
+  }else{
+    html+='<div class="hub-pos-grid"><label>'+entryEsc(subLabel)+' નું SwiftChat માં ખાનું ક્રમ'
+      +'<input type="number" min="1" max="15" value="'+hubClampPos(hubPos['triPos_'+hubTriSubject],subIdx+1)+'" onchange="hubSetTriPos(\''+entryEsc(hubTriSubject)+'\',this.value)"></label>'
+      +'<span style="font-weight:700;color:#475569">ફોર્મમાં આ વિષય જેટલામા ક્રમે દેખાય એટલો ક્રમ અહીં રાખો.</span></div>';
+  }
+  html+=hubActionsHTML('tri',payload);
+  var named=entryNamed();
+  if(!named.length)return html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p></div>';
+  html+='<div class="hub-chips">'+activeSubjects.map(function(sub){
+    var done=named.filter(function(x){var e=triEntry(x.st,hubTriTest,sub.key);return e.absent||e.score!=='';}).length;
+    return '<button class="hub-chip'+(hubTriSubject===sub.key?' active':'')+'" onclick="hubSetTriSubject(\''+entryEsc(sub.key)+'\')">'+entryEsc(hubClean(sub.label))+' : '+done+' / '+named.length+'</button>';
+  }).join('')+'</div>';
+  html+='<div class="hub-table-wrap"><table class="hub-table" style="min-width:560px"><thead><tr>'
+    +'<th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>'+entryEsc(subLabel)+' ગુણ / '+mx+'</th><th>ગેરહાજર</th><th>સ્થિતિ</th>'
+    +'</tr></thead><tbody>';
+  named.forEach(function(x,seq0){
+    var st=x.st,i=x.i,e=triEntry(st,hubTriTest,hubTriSubject);
+    var skip=triSkip(st,hubTriTest);
+    var status=skip?'🚪 છોડવાના':(e.absent?'ગેરહાજર':(e.score!==''?'✓ ભરાયું':'બાકી'));
+    html+='<tr class="'+((e.absent||e.score!=='')&&!skip?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
+      +'<td><b>'+entryEsc(displayStudentName(st))+'</b>'+(st.grNo?'<div style="font-size:.8rem;color:#64748b">વ.પ.નં. '+entryEsc(st.grNo)+'</div>':'')
+      +(st.leftAfterSem1?'<div style="font-size:.8rem;font-weight:800;color:#92400e">🚪 શાળા છોડી ગયેલ</div>':'')+'</td>'
+      +'<td style="text-align:center"><input type="number" min="0" max="'+mx+'" value="'+entryEsc(e.score)+'" placeholder="/ '+mx+'" '+((e.absent||skip)?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdTri('+i+',this.value)"></td>'
+      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.absent?'checked':'')+' '+(skip?'disabled':'')+' onchange="hubUpdTriAbsent('+i+',this.checked)"> ગેરહાજર</label></td>'
+      +'<td style="text-align:center;font-weight:800">'+status+'</td></tr>';
+  });
+  html+='</tbody></table></div>'
+    +'<div class="hub-note">ત્રિમાસિકના ગુણ પરિણામ પત્રકના ગુણથી <b>અલગ</b> સેવ થાય છે, એટલે પરિણામમાં ભળી નહીં જાય. ત્રીજી-ચોથી કસોટીમાં પ્રથમ સત્ર પછી શાળા છોડી ગયેલા વિદ્યાર્થી આપોઆપ છોડી દેવાશે.</div>'
+    +'</div>';
+  return html;
+}
+
+// ===== પરિણામ ભાગ =====
+function hubOpenResultEntry(mode){entryMode=mode;switchTab('entry');}
+function hubResultHTML(){
+  var named=entryNamed();
+  var done=named.filter(function(x){return entryStudentComplete(x.st);}).length;
+  return '<div class="swift-panel"><h3>📋 પરિણામ પત્રકના માર્ક્સ : SwiftChat એન્ટ્રી</h3>'
+    +'<div class="hub-ok">પરિણામના ગુણ <b>એક જ વાર</b> માર્ક્સ એન્ટ્રી ફોર્મમાં ભરવાના છે. એ જ ગુણ પરિણામ પત્રકમાં પણ વપરાય છે અને ત્યાંથી SwiftChat માં પણ જાય છે, એટલે બે વાર ભરવા નહીં પડે.<br>'
+    +'પૂરા ભરાયા : <b>'+done+' / '+named.length+'</b> વિદ્યાર્થી</div>'
+    +(hubStd()<=5?'<div class="hub-note">ધો.૩-૫ માં <b>નિપુણ ગુજરાતના ગુણ અલગ</b> છે અને પરિણામના ગુજરાતી-ગણિતના ગુણ અલગ છે. બંનેની SwiftChat એન્ટ્રી પણ અલગ-અલગ બુકમાર્કથી થશે.</div>':'')
+    +'<div class="swift-actions">'
+    +'<button class="btn btn-primary" onclick="hubOpenResultEntry(\'subject\')">📚 વિષયવાર માર્ક્સ એન્ટ્રી ખોલો (SwiftChat પેનલ ત્યાં છે)</button>'
+    +'<button class="btn" onclick="hubOpenResultEntry(\'student\')">👤 વિદ્યાર્થીવાર માર્ક્સ એન્ટ્રી ખોલો</button>'
+    +'</div>'
+    +'<ol class="swift-steps">'
+    +'<li>વિષયવાર એન્ટ્રીમાં વિષય અને ભાગ (રચનાત્મક / સત્રાંત / સ્વ-અધ્યયન) પસંદ કરો.</li>'
+    +'<li>ત્યાં SwiftChat પેનલમાં <b>પસંદ કરેલ ભાગ, પ્રથમ સત્ર કુલ, દ્વિતીય સત્ર કુલ કે વર્ષ કુલ</b> માંથી જે SwiftChat માં જોઈએ એ પસંદ કરો.</li>'
+    +'<li>એક વિષયના બધા વિદ્યાર્થી કે એક વિદ્યાર્થીના બધા વિષય, એ રીત પણ ત્યાં પસંદ થાય છે.</li>'
+    +'</ol></div>';
+}
+
+// ===== મુખ્ય રેન્ડર અને ટેબ જોડાણ =====
+function setHubSource(s){hubSource=s;localStorage.setItem('swift_hub_source',s);renderSwiftHub();}
+function hubSourceBtn(source,label,sub,enabled){
+  return '<button class="hub-source'+(hubSource===source?' active':'')+'" '+(enabled?'onclick="setHubSource(\''+source+'\')"':'disabled')+'>'
+    +'<b>'+label+'</b><span>'+sub+'</span></button>';
+}
+function renderSwiftHub(){
+  var body=document.getElementById('swiftHubBody');
+  if(!body||window.__hubRendering)return;
+  window.__hubRendering=true;
+  try{
+    if(hubSource==='nipun'&&!hubCanNipun())hubSource='tri';
+    if(hubSource==='tri'&&!hubCanTri())hubSource='nipun';
+    if(hubSource==='result'&&!hubCanResult())hubSource='nipun';
+    if(['nipun','tri','result'].indexOf(hubSource)<0)hubSource=hubCanNipun()?'nipun':'tri';
+    if(!activeSubjects.some(function(s){return s.key===hubTriSubject;}))
+      hubTriSubject=activeSubjects.length?activeSubjects[0].key:'guj';
+    var y=window.scrollY;
+    var applyText;
+    if(!hubCanResult())applyText='આ વર્ગમાં પરિણામ પત્રકના માર્ક્સ ભરવાના નથી. SwiftChat માં ફક્ત <b>નિપુણ ગુજરાત</b>ની એન્ટ્રી જશે.';
+    else if(hubCanNipun())applyText='આ વર્ગમાં SwiftChat માં <b>ત્રણેય</b> એન્ટ્રી જશે : નિપુણ ગુજરાત, ત્રિમાસિક કસોટી અને પરિણામ પત્રકના માર્ક્સ. ત્રણેયના બુકમાર્ક અલગ બનશે.';
+    else applyText='આ વર્ગમાં SwiftChat માં <b>ત્રિમાસિક કસોટી</b> અને <b>પરિણામ પત્રકના માર્ક્સ</b> જશે. નિપુણ ગુજરાત આ ધોરણમાં નથી.';
+    var nipunReady=hubCanNipun()?hubReady(hubPayload('nipun')).length:0;
+    var triReady=hubCanTri()?hubReady(hubPayload('tri')).length:0;
+    var named=entryNamed().length;
+    var resultDone=hubCanResult()?entryNamed().filter(function(x){return entryStudentComplete(x.st);}).length:0;
+    var html='<div class="hub-banner"><h2>🚀 SwiftChat એન્ટ્રી : '+entryEsc(classLabel(currentStd,currentSection))+'</h2>'
+      +'<div>'+applyText+'</div></div>'
+      +'<div class="hub-sources">'
+      +hubSourceBtn('nipun','🎯 નિપુણ ગુજરાત',hubCanNipun()?('બાલવાટિકા થી ધો.૫ • તૈયાર '+nipunReady+' / '+named):'ફક્ત બાલવાટિકા થી ધો.૫ માટે',hubCanNipun())
+      +hubSourceBtn('tri','📝 ત્રિમાસિક કસોટી',hubCanTri()?('ધો.૩ થી ૮ • '+entryEsc(triTestLabel(hubTriTest))+' • તૈયાર '+triReady+' / '+named):'ફક્ત ધો.૩ થી ૮ માટે',hubCanTri())
+      +hubSourceBtn('result','📋 પરિણામ પત્રકના માર્ક્સ',hubCanResult()?('ધો.૩ થી ૮ • પૂરા ભરાયા '+resultDone+' / '+named):'બાલવાટિકા થી ધો.૨ માં માર્ક્સ નથી',hubCanResult())
+      +'</div>';
+    if(hubSource==='nipun')html+=hubNipunHTML();
+    else if(hubSource==='tri')html+=hubTriHTML();
+    else html+=hubResultHTML();
+    body.innerHTML=html;
+    window.scrollTo(0,y);
+  }finally{window.__hubRendering=false;}
+}
+var _switchTabHub=switchTab;
+switchTab=function(t){
+  if(t==='swift'){
+    _switchTabHub('swift');
+    ['sheet','entry','summary','hpc','nipun','patrakb'].forEach(function(x){
+      var v=document.getElementById('view-'+x);if(v)v.classList.add('hidden');
+    });
+    var view=document.getElementById('view-swift');if(view)view.classList.remove('hidden');
+    document.querySelectorAll('.tab').forEach(function(el){el.classList.toggle('active',el.id==='tab-swift');});
+    var tt=document.getElementById('toolTitleText'),th=document.getElementById('toolTitleHint');
+    if(tt)tt.textContent='🚀 SwiftChat એન્ટ્રી';
+    if(th)th.textContent='અહીં નિપુણ, ત્રિમાસિક અને પરિણામની SwiftChat એન્ટ્રીના કામ દેખાશે.';
+    document.body.dataset.tab='swift';window.__currentTab='swift';
+    document.querySelectorAll('[data-tabs]').forEach(function(e){
+      var tabs=e.dataset.tabs.split(' ');
+      if(tabs.indexOf('nipun')>-1&&tabs.indexOf('swift')<0){e.dataset.tabs+=' swift';tabs.push('swift');}
+      e.classList.toggle('tab-hide',tabs.indexOf('swift')<0);
+    });
+    var panel=document.querySelector('.teacher-info-box');
+    if(panel)panel.classList.add('tab-hide');
+    renderSwiftHub();
+    window.scrollTo({top:0,behavior:'smooth'});
+    return;
+  }
+  var v=document.getElementById('view-swift');if(v)v.classList.add('hidden');
+  var tb=document.getElementById('tab-swift');if(tb)tb.classList.remove('active');
+  _switchTabHub(t);
+};
+var _switchClassHub=switchClass;
+switchClass=function(c){
+  var wasSwift=document.getElementById('view-swift')&&!document.getElementById('view-swift').classList.contains('hidden');
+  var targetKey;
+  if(typeof c==='number')targetKey=c+'-'+currentSection;
+  else if(typeof c==='string'&&c.indexOf('-')>-1)targetKey=c;
+  else targetKey=currentClass;
+  var targetMeta='{}';
+  try{
+    var saved=localStorage.getItem(classKey(targetKey));
+    var d=saved?JSON.parse(saved):null;
+    if(d&&d.meta&&d.meta.trimonthlyMeta)targetMeta=d.meta.trimonthlyMeta;
+  }catch(e){}
+  _switchClassHub(c);
+  var el=document.getElementById('trimonthlyMeta');
+  if(el&&el.value!==targetMeta){el.value=targetMeta;saveClass();}
+  if(wasSwift)switchTab('swift');
+};
+var _renderTableHub=renderTable;
+renderTable=function(){
+  _renderTableHub();
+  var v=document.getElementById('view-swift');
+  if(v&&!v.classList.contains('hidden'))renderSwiftHub();
+};
+var _addStudentHub=addStudent;
+addStudent=function(){
+  _addStudentHub();
+  var v=document.getElementById('view-swift');
+  if(v&&!v.classList.contains('hidden'))renderSwiftHub();
+};
+</script>
+
 </body>
 
 </html>
