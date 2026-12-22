@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | RESULT SHEET | નવું 21-12-2026</title>
+<title>પરિણામ પત્રક | RESULT SHEET | નવું 22-12-2026</title>
 <meta name="app-version" content="2026-12-22-swift-tab7-only">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
@@ -835,7 +835,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 SwiftChat + સ્પીડ સુધારો (સલામત)</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 22-12-2026 SwiftChat + સ્પીડ સુધારો-2 (કાળજીપૂર્વક)</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1305,35 +1305,35 @@ function renderTable() {
     const c = calcStudent(st, calcCtx);
 
     let subCells = '';
-    activeSubjects.forEach(s => {
+    activeSubjects.forEach((s, si) => {
       const sc = c.subCalc[s.key];
       subCells += `
-        <td class="c-sem1"><input type="number" class="score-inp" min="0" max="${scheme.f}" value="${sc.f1}" onchange="updScore(${idx},'${s.key}','f1',this.value)"></td>
-        <td class="c-sem1"><input type="number" class="score-inp" min="0" max="${scheme.t}" value="${sc.t1}" onchange="updScore(${idx},'${s.key}','t1',this.value)"></td>
-        <td class="c-sem1"><input type="number" class="score-inp" min="0" max="${scheme.s}" value="${sc.s1}" onchange="updScore(${idx},'${s.key}','s1',this.value)"></td>
-        <td class="c-sem2"><input type="number" class="score-inp" min="0" max="${scheme.f}" value="${sc.f2}" onchange="updScore(${idx},'${s.key}','f2',this.value)"></td>
-        <td class="c-sem2"><input type="number" class="score-inp" min="0" max="${scheme.t}" value="${sc.t2}" onchange="updScore(${idx},'${s.key}','t2',this.value)"></td>
-        <td class="c-sem2"><input type="number" class="score-inp" min="0" max="${scheme.s}" value="${sc.s2}" onchange="updScore(${idx},'${s.key}','s2',this.value)"></td>
-        <td class="c-tot">${sc.subTotal}</td>
-        <td class="c-grd">${sc.grade}</td>
+        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="f1" min="0" max="${scheme.f}" value="${sc.f1}" onchange="updScore(${idx},'${s.key}','f1',this.value)"></td>
+        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="t1" min="0" max="${scheme.t}" value="${sc.t1}" onchange="updScore(${idx},'${s.key}','t1',this.value)"></td>
+        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="s1" min="0" max="${scheme.s}" value="${sc.s1}" onchange="updScore(${idx},'${s.key}','s1',this.value)"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="f2" min="0" max="${scheme.f}" value="${sc.f2}" onchange="updScore(${idx},'${s.key}','f2',this.value)"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="t2" min="0" max="${scheme.t}" value="${sc.t2}" onchange="updScore(${idx},'${s.key}','t2',this.value)"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="s2" min="0" max="${scheme.s}" value="${sc.s2}" onchange="updScore(${idx},'${s.key}','s2',this.value)"></td>
+        <td class="c-tot" data-sub-total="${si}">${sc.subTotal}</td>
+        <td class="c-grd" data-sub-grade="${si}">${sc.grade}</td>
       `;
     });
 
-    rows.push(`<tr${st.leftAfterSem1?' class="left-student"':''}>
+    rows.push(`<tr data-student-row="${idx}"${st.leftAfterSem1?' class="left-student"':''}>
       <td class="num">${idx + 1}</td>
-      <td><input type="text" class="name-inp" value="${displayStudentName(st).replace(/"/g,'&quot;')}" placeholder="વિદ્યાર્થીનું નામ" onchange="updStudentName(${idx},this.value)">${st.leftAfterSem1?'<div class="left-badge">🚪 શાળા છોડી ગયેલ (સત્ર-1 પછી)</div>':(st.leftSchoolAfterStd8?'<div class="left-badge">🚪 ધોરણ 8 પછી શાળા છોડી ગયેલ</div>':'')}</td>
-      <td><input type="text" class="num" style="width:45px;" value="${st.grNo || ''}" placeholder="GR" onchange="updField(${idx},'grNo',this.value)"></td>
-      <td><select onchange="updField(${idx},'gender',this.value)"><option value="" ${!st.gender?'selected':''}>-</option><option value="Male" ${st.gender==='Male'?'selected':''}>Male</option><option value="Female" ${st.gender==='Female'?'selected':''}>Female</option></select></td>
-      <td><select onchange="updField(${idx},'socialCat',this.value)"><option value="" ${!st.socialCat?'selected':''}>-</option>${['SC','ST','OBC','General'].map(c=>`<option value="${c}" ${st.socialCat===c?'selected':''}>${c}</option>`).join('')}</select></td>
-      <td><input type="text" class="num" style="width:78px;" value="${st.dob || ''}" placeholder="dd/mm/yyyy" onchange="updField(${idx},'dob',this.value)"></td>
-      <td><input type="number" class="score-inp" style="width:42px;" value="${c.presentDays}" onchange="updField(${idx},'presentDays',this.value)"></td>
-      <td class="num"><b>${c.attPct}</b></td>
+      <td><input type="text" class="name-inp" data-field="name" value="${displayStudentName(st).replace(/"/g,'&quot;')}" placeholder="વિદ્યાર્થીનું નામ" onchange="updStudentName(${idx},this.value)">${st.leftAfterSem1?'<div class="left-badge">🚪 શાળા છોડી ગયેલ (સત્ર-1 પછી)</div>':(st.leftSchoolAfterStd8?'<div class="left-badge">🚪 ધોરણ 8 પછી શાળા છોડી ગયેલ</div>':'')}</td>
+      <td><input type="text" class="num" data-field="grNo" style="width:45px;" value="${st.grNo || ''}" placeholder="GR" onchange="updField(${idx},'grNo',this.value)"></td>
+      <td><select data-field="gender" onchange="updField(${idx},'gender',this.value)"><option value="" ${!st.gender?'selected':''}>-</option><option value="Male" ${st.gender==='Male'?'selected':''}>Male</option><option value="Female" ${st.gender==='Female'?'selected':''}>Female</option></select></td>
+      <td><select data-field="socialCat" onchange="updField(${idx},'socialCat',this.value)"><option value="" ${!st.socialCat?'selected':''}>-</option>${['SC','ST','OBC','General'].map(c=>`<option value="${c}" ${st.socialCat===c?'selected':''}>${c}</option>`).join('')}</select></td>
+      <td><input type="text" class="num" data-field="dob" style="width:78px;" value="${st.dob || ''}" placeholder="dd/mm/yyyy" onchange="updField(${idx},'dob',this.value)"></td>
+      <td><input type="number" class="score-inp" data-field="presentDays" style="width:42px;" value="${c.presentDays}" onchange="updField(${idx},'presentDays',this.value)"></td>
+      <td class="num"><b data-calc="attPct">${c.attPct}</b></td>
       ${subCells}
-      <td class="c-pb"><input type="number" class="score-inp" style="width:36px;" min="0" max="400" value="${c.pbRaw}" placeholder="0" onchange="updPatrakB(${idx}, this.value)"></td>
-      <td class="c-grd">${c.pbGrade}</td>
-      <td class="c-grand">${c.grandTotal}</td>
-      <td class="c-grd">${c.avgGrade}</td>
-      <td class="c-grand">${c.pct}</td>
+      <td class="c-pb"><input type="number" class="score-inp" data-field="patrakB" style="width:36px;" min="0" max="400" value="${c.pbRaw}" placeholder="0" onchange="updPatrakB(${idx}, this.value)"></td>
+      <td class="c-grd" data-calc="pbGrade">${c.pbGrade}</td>
+      <td class="c-grand" data-calc="grandTotal">${c.grandTotal}</td>
+      <td class="c-grd" data-calc="avgGrade">${c.avgGrade}</td>
+      <td class="c-grand" data-calc="pct">${c.pct}</td>
       <td class="no-print"><button class="btn btn-sm btn-success" title="આ વિદ્યાર્થીની માર્કશીટ પ્રિન્ટ" onclick="printStudent(${idx})">🖨️ માર્કશીટ</button></td>
       <td class="no-print"><button class="btn btn-sm ${st.leftAfterSem1?'btn-success':'btn-dark'}" title="${st.leftAfterSem1?'વિદ્યાર્થી પાછો આવ્યો હોય તો ફરી ચાલુ કરો':'પ્રથમ સત્ર પછી શાળા છોડી ગયો હોય તો આ દબાવો. નામ અને પ્રથમ સત્રના માર્ક્સ રહેશે, બીજા સત્રની એન્ટ્રીમાં નહીં આવે'}" onclick="toggleLeftStudent(${idx})">${st.leftAfterSem1?'↩ પાછા આવ્યા':'🚪 છોડી ગયા'}</button></td>
       <td class="no-print"><button class="btn btn-danger btn-sm" title="વિદ્યાર્થીની બધી વિગત કાયમ માટે કાઢી નાખો" onclick="delStudent(${idx})">✕ ડિલીટ</button></td>
@@ -1360,17 +1360,70 @@ function updateBanner() {
   `;
 }
 
+// એક જ વિદ્યાર્થીની હરોળના ગણતરીવાળા ખાના અપડેટ કરો; આખું પત્રક ફરી બનાવશો નહીં.
+// હરોળ ન મળે/મેળ ન ખાય તો false, જેથી બોલાવનાર જૂની રીતે આખું renderTable કરે.
+function updateStudentRowCalc(idx, skipSave) {
+  const st = students[idx];
+  const tbody = document.getElementById('tbodyPatrak');
+  if (!st || !tbody || tbody.rows.length !== students.length) return false;
+  const row = tbody.rows[idx];
+  if (!row || row.dataset.studentRow !== String(idx)) return false;
+  const c = calcStudent(st);
+  const setCalc = (name, val) => {
+    const el = row.querySelector('[data-calc="' + name + '"]');
+    if (el) el.textContent = val;
+  };
+  setCalc('attPct', c.attPct);
+  setCalc('pbGrade', c.pbGrade);
+  setCalc('grandTotal', c.grandTotal);
+  setCalc('avgGrade', c.avgGrade);
+  setCalc('pct', c.pct);
+  activeSubjects.forEach((s, si) => {
+    const sc = c.subCalc[s.key];
+    if (!sc) return;
+    const tot = row.querySelector('[data-sub-total="' + si + '"]');
+    if (tot) tot.textContent = sc.subTotal;
+    const grd = row.querySelector('[data-sub-grade="' + si + '"]');
+    if (grd) grd.textContent = sc.grade;
+  });
+  row.querySelectorAll('[data-field]').forEach(el => {
+    if (document.activeElement === el) return;
+    const f = el.dataset.field;
+    let v = '';
+    if (f === 'name') v = displayStudentName(st);
+    else if (f === 'presentDays') v = c.presentDays;
+    else if (f === 'patrakB') v = c.pbRaw;
+    else v = st[f] || '';
+    if (String(el.value) !== String(v)) el.value = v;
+  });
+  row.querySelectorAll('[data-score-part]').forEach(el => {
+    if (document.activeElement === el) return;
+    const s = activeSubjects[Number(el.dataset.subIdx)];
+    if (!s) return;
+    const sc = c.subCalc[s.key];
+    if (!sc) return;
+    const v = sc[el.dataset.scorePart];
+    if (String(el.value) !== String(v)) el.value = v;
+  });
+  if (!skipSave) saveState();
+  if (typeof updateClassCount === 'function') updateClassCount();
+  return true;
+}
+
 function updField(idx, field, val) {
+  if (!students[idx]) return;
   students[idx][field] = val;
-  renderTable();
+  if (!updateStudentRowCalc(idx)) renderTable();
 }
 
 function updPatrakB(idx, val) {
+  if (!students[idx]) return;
   students[idx].patrakB = val === '' ? '' : Number(val);
-  renderTable();
+  if (!updateStudentRowCalc(idx)) renderTable();
 }
 
 function updScore(idx, subKey, part, val) {
+  if (!students[idx]) return;
   if (!students[idx].scores) students[idx].scores = {};
   if (!students[idx].scores[subKey]) students[idx].scores[subKey] = {};
   const sc = markScheme();
@@ -1379,7 +1432,7 @@ function updScore(idx, subKey, part, val) {
   if (v !== '' && v > mx) { alert('આ ખાનામાં વધુમાં વધુ ' + mx + ' ગુણ ભરી શકાય.'); v = mx; }
   if (v !== '' && v < 0) v = 0;
   students[idx].scores[subKey][part] = v;
-  renderTable();
+  if (!updateStudentRowCalc(idx)) renderTable();
 }
 
 function addStudent() {
@@ -2568,13 +2621,33 @@ function fatherDisplayName(st){
 }
 function motherDisplayName(st){ return displayPersonName(st,'motherName','motherNameEn'); }
 function guardianDisplayName(st){ return displayPersonName(st,'guardianName','guardianNameEn'); }
-function refreshNameLangViews(){
-  try{ renderTable(); }catch(e){}
-  ['renderSummary','renderHpc','renderNipun','renderPatrakB'].forEach(function(fn){
-    try{ if(typeof window[fn]==='function') window[fn](); }catch(e){}
+function refreshNameLangViews(changedIdx){
+  // એક વિદ્યાર્થીનું નામ બદલાયું હોય તો ફક્ત એની હરોળ અપડેટ કરો.
+  // ભાષા બદલાય (changedIdx ન હોય) ત્યારે દેખાતું પત્રક આખું બનાવો,
+  // છુપાયેલું પત્રક ખોલતી વખતે બનાવવા માટે dirty નિશાની મૂકો.
+  // બીજા ટેબ છુપાયેલા હોય તો એ ખોલતી વખતે જાતે render થાય છે.
+  const sheet=document.getElementById('view-sheet');
+  const sheetVisible=!!(sheet&&!sheet.classList.contains('hidden'));
+  let handled=false;
+  if(typeof changedIdx==='number'&&typeof updateStudentRowCalc==='function'){
+    try{ handled=updateStudentRowCalc(changedIdx,true); }catch(e){}
+    if(handled){ try{ saveClass(); }catch(e){} }
+  }
+  if(!handled){
+    if(sheetVisible){ try{ renderTable(); }catch(e){} }
+    else{
+      window.__sheetDirty=true;
+      if(typeof changedIdx==='number'){ try{ saveClass(); }catch(e){} }
+    }
+  }
+  [['view-summary','renderSummary'],['view-hpc','renderHpc'],['view-nipun','renderNipun'],
+   ['view-patrakb','renderPatrakB'],['view-entry','renderEntry'],['view-swift','renderSwiftHub']
+  ].forEach(function(pair){
+    const v=document.getElementById(pair[0]);
+    if(v&&!v.classList.contains('hidden')&&typeof window[pair[1]]==='function'){
+      try{ window[pair[1]](); }catch(e){}
+    }
   });
-  const ev=document.getElementById('view-entry');
-  if(ev&&!ev.classList.contains('hidden')&&typeof renderEntry==='function'){ try{ renderEntry(); }catch(e){} }
   if(window.__renderOrderList){ try{ window.__renderOrderList(); }catch(e){} }
   if(window.__renderParentMobile){ try{ window.__renderParentMobile(); }catch(e){} }
   if(window.__gsPreviewRefresh){ try{ window.__gsPreviewRefresh(); }catch(e){} }
@@ -3565,7 +3638,7 @@ function renderEntryStudent(){
     +'<label>નામ / વ.પ.નં. શોધો<input type="search" placeholder="શોધો..." onchange="entrySearch(this.value)"></label>'
     +'<button class="btn" onclick="moveEntryStudent(-1)">◀ પાછળ</button>'
     +'<button class="btn btn-primary" onclick="moveEntryStudent(1)">આગળ ▶</button>'
-    +'<span class="entry-progress">'+entryProgressText()+'</span>'
+    +'<span class="entry-progress" id="entryProgressCount">'+entryProgressText()+'</span>'
     +'<button class="btn '+(st.leftAfterSem1?'btn-success':'btn-dark')+'" onclick="toggleLeftStudent(entryStudentIdx);renderEntry()">'+(st.leftAfterSem1?'↩ પાછા આવ્યા':'🚪 શાળા છોડી ગયા')+'</button></div>';
   if(st.leftAfterSem1) html+='<div class="hpc-banner">🚪 <b>'+entryEsc(displayStudentName(st))+'</b> પ્રથમ સત્ર પછી શાળા છોડી ગયેલ છે. પ્રથમ સત્રના માર્ક્સ અને વિગત રહેશે અને પ્રથમ સત્રની માર્કશીટ બની શકશે. બીજા સત્રની એન્ટ્રીના ક્રમમાં એ નહીં આવે.</div>';
   const enMode=(typeof nameLang==='function'&&nameLang()==='en');
@@ -3630,7 +3703,10 @@ function updEntryField(field,val,rerender){
     if(v!==''&&v<0) v=0;
     st[field]=v;
   }else st[field]=val;
+  window.__sheetDirty=true;
   saveClass(); updateEntrySummary();
+  const progEl=document.getElementById('entryProgressCount');
+  if(progEl) progEl.textContent=entryProgressText();
   if(rerender) renderEntry();
 }
 function updEntryScore(subjectIdx,subKey,part,el){
@@ -3642,11 +3718,14 @@ function updEntryScore(subjectIdx,subKey,part,el){
   if(v!==''&&v>mx){ alert('આ ખાનામાં વધુમાં વધુ '+mx+' ગુણ ભરી શકાય.'); v=mx; el.value=mx; }
   if(v!==''&&v<0){ v=0; el.value=0; }
   st.scores[subKey][part]=v;
+  window.__sheetDirty=true;
   saveClass();
   const c=calcStudent(st), sub=c.subCalc[subKey];
   const totalEl=document.getElementById('entryTotal'+subjectIdx);
   if(totalEl&&sub) totalEl.textContent='કુલ '+sub.subTotal+' / '+markScheme().year+' • '+sub.grade;
   updateEntrySummary();
+  const progEl=document.getElementById('entryProgressCount');
+  if(progEl) progEl.textContent=entryProgressText();
 }
 function renderEntrySubject(){
   const body=document.getElementById('entryBody');
@@ -3661,8 +3740,8 @@ function renderEntrySubject(){
     +activeSubjects.map(s=>'<option value="'+entryEsc(s.key)+'"'+(s.key===entrySubjectKey?' selected':'')+'>'+entryEsc(s.label)+'</option>').join('')+'</select></label>'
     +'<div style="flex:1 1 100%"><div style="font-size:.82rem;font-weight:800;color:#334155;margin-bottom:6px">કયા ગુણ ભરવા છે? (બટન પસંદ કરો)</div><div class="entry-part-btns">'
     +ENTRY_PARTS.map(p=>'<button class="entry-part-btn'+(p.key===entryPart?' active':'')+'" onclick="entryPart=\''+p.key+'\';renderEntry()">'+p.label+' / '+entryPartMax(p.key)+'</button>').join('')+'</div></div>'
-    +'<span class="entry-progress">ભરાયા: '+filled+' / '+named.length+(leftSkipped?' • 🚪 શાળા છોડી ગયેલા '+leftSkipped+' આ યાદીમાં નથી':'')+'</span>'
-    +'<span class="entry-progress">'+entryProgressText()+'</span></div>';
+    +'<span class="entry-progress" id="entryFilledCount">ભરાયા: '+filled+' / '+named.length+(leftSkipped?' • 🚪 શાળા છોડી ગયેલા '+leftSkipped+' આ યાદીમાં નથી':'')+'</span>'
+    +'<span class="entry-progress" id="entryProgressCount">'+entryProgressText()+'</span></div>';
   if(!named.length){ body.innerHTML=html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p>'; return; }
   const noteKey=isExtra?(entryPart==='patrakB'?'patrakB':''):entrySubjectKey;
   html+='<div class="entry-list">'+subjectNoteOptions();
@@ -3689,8 +3768,21 @@ function updEntrySubjectValue(idx,el){
     if(!st.scores[entrySubjectKey]) st.scores[entrySubjectKey]={};
     st.scores[entrySubjectKey][entryPart]=v;
   }
+  window.__sheetDirty=true;
   saveClass();
-  el.closest('.entry-row').classList.toggle('done',v!=='');
+  const rowEl=el.closest('.entry-row');
+  if(rowEl) rowEl.classList.toggle('done',v!=='');
+  const filledEl=document.getElementById('entryFilledCount');
+  if(filledEl){
+    const allNamed=entryNamed();
+    const skipLeft=['f2','t2','s2','d2','presentDays'].includes(entryPart);
+    const namedNow=skipLeft?allNamed.filter(x=>!x.st.leftAfterSem1):allNamed;
+    const leftSkipped=allNamed.length-namedNow.length;
+    const filledNow=namedNow.filter(x=>entryValue(x.st,entrySubjectKey,entryPart)!==''&&entryValue(x.st,entrySubjectKey,entryPart)!==null).length;
+    filledEl.textContent='ભરાયા: '+filledNow+' / '+namedNow.length+(leftSkipped?' • 🚪 શાળા છોડી ગયેલા '+leftSkipped+' આ યાદીમાં નથી':'');
+  }
+  const progEl=document.getElementById('entryProgressCount');
+  if(progEl) progEl.textContent=entryProgressText();
 }
 function entryEnter(e){
   if(e.key!=='Enter') return;
@@ -4155,7 +4247,7 @@ function setStudentNameFromText(st,val){
 function updStudentName(idx,val){
   const st=students[idx]; if(!st) return;
   setStudentNameFromText(st,val);
-  if(typeof refreshNameLangViews==='function') refreshNameLangViews(); else renderTable();
+  if(typeof refreshNameLangViews==='function') refreshNameLangViews(idx); else renderTable();
 }
 function gujToLatin(text){
   const cons={'ક':'k','ખ':'kh','ગ':'g','ઘ':'gh','ઙ':'ng','ચ':'ch','છ':'chh','જ':'j','ઝ':'jh','ઞ':'ny',
@@ -4294,9 +4386,9 @@ switchClass=function(c){
 const _updFieldNames=updField;
 updField=function(idx,field,val){
   const st=students[idx]; if(!st) return;
-  if(field==='name'){ setStudentNameFromText(st,val); refreshNameLangViews(); return; }
+  if(field==='name'){ setStudentNameFromText(st,val); refreshNameLangViews(idx); return; }
   if(field==='fatherName'||field==='motherName'||field==='guardianName'){
-    setPersonNameFields(st,field,val); refreshNameLangViews(); return;
+    setPersonNameFields(st,field,val); refreshNameLangViews(idx); return;
   }
   _updFieldNames(idx,field,val);
 };
@@ -6799,27 +6891,57 @@ function renderPatrakB(){
  if(pbIdx>=students.length)pbIdx=0;
  var over=list.filter(function(x){return Number(x[0].patrakB)>mx;}).length;
  var h='<div class="hpc-banner">🌟 <b>પત્રક-B : વ્યક્તિત્વ વિકાસ</b> — '+classLabel(currentStd,currentSection)+' માટે '+(Number(currentStd)>=6?'ધોરણ 6 થી 8':'ધોરણ 3 થી 5')+' ના 40 વિધાનો. દરેક વિધાનના <b>'+per+' ગુણ</b>, સત્રના કુલ <b>'+mx+'</b>. બંને સત્રની <b>સરેરાશ ('+mx+' માંથી)</b> પરિણામ પત્રક અને માર્કશીટમાં ઓટોમેટિક જશે.</div>';
- if(over)h+='<div class="hpc-banner" style="background:#fef2f2;border-color:#fecaca">⚠️ '+over+' વિદ્યાર્થીના પત્રક-B ગુણ '+mx+' કરતા વધારે ભરેલા છે (જૂની 400 વાળી એન્ટ્રી). એ વિદ્યાર્થીના 40 વિધાન અહીં ભરશો એટલે સાચા થઈ જશે.</div>';
+ if(over)h+='<div class="hpc-banner" id="pbOverWarning" style="background:#fef2f2;border-color:#fecaca">⚠️ '+over+' વિદ્યાર્થીના પત્રક-B ગુણ '+mx+' કરતા વધારે ભરેલા છે (જૂની 400 વાળી એન્ટ્રી). એ વિદ્યાર્થીના 40 વિધાન અહીં ભરશો એટલે સાચા થઈ જશે.</div>';
  h+='<div class="hpc-tools no-print"><button class="btn '+(pbSem===1?'btn-success':'btn-dark')+'" onclick="setPbSem(1)">સત્ર-1</button><button class="btn '+(pbSem===2?'btn-success':'btn-dark')+'" onclick="setPbSem(2)">સત્ર-2</button>';
  h+='<label><b>બધા વિદ્યાર્થીને બધા વિધાનમાં:</b> <input type="number" id="pbFillAll" min="0" max="'+per+'" style="width:60px;padding:7px"> ગુણ</label><button class="btn btn-dark" onclick="pbFillAllNow()">ભરી દો</button>';
  h+='<button class="btn btn-success" onclick="printPatrakBClass()">🖨️ આખા વર્ગનું પત્રક-B પ્રિન્ટ</button></div>';
  if(!list.length){el.innerHTML=h+'<p>આ વર્ગમાં વિદ્યાર્થી નથી.</p>';return;}
  h+='<table class="patrak-table patrakb-table"><thead><tr><th>હાજરી નં.</th><th>વિદ્યાર્થીનું નામ</th>'+set.areas.map(function(a){return '<th>'+pbEsc(a[0])+'<br>('+(a[2]-a[1])*per+')</th>';}).join('')+'<th>સત્ર-'+pbSem+' કુલ<br>(' +mx+')</th><th>સરેરાશ<br>(' +mx+')</th><th class="no-print"></th></tr></thead><tbody>';
  list.forEach(function(x){var st=x[0],i=x[1],d=pbData(st)['s'+pbSem]||{};
-  h+='<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:600">'+pbEsc(displayStudentName(st))+'</td>';
-  set.areas.forEach(function(a){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;h+='<td>'+t+'</td>';});
-  h+='<td><b>'+pbTotal(st,pbSem).total+'</b></td><td><b>'+(st.patrakB===''||st.patrakB==null?'-':st.patrakB)+'</b></td><td class="no-print"><button class="btn btn-sm btn-dark" onclick="setPbStudent('+i+')">40 વિધાન ભરો</button></td></tr>';});
+  h+='<tr data-pb-row="'+i+'"><td>'+(i+1)+'</td><td style="text-align:left;font-weight:600">'+pbEsc(displayStudentName(st))+'</td>';
+  set.areas.forEach(function(a,ai){var t=0;for(var k=a[1];k<a[2];k++)t+=Number(d[k])||0;h+='<td data-pb-area="'+ai+'">'+t+'</td>';});
+  h+='<td><b data-pb-total>'+pbTotal(st,pbSem).total+'</b></td><td><b data-pb-avg>'+(st.patrakB===''||st.patrakB==null?'-':st.patrakB)+'</b></td><td class="no-print"><button class="btn btn-sm btn-dark" onclick="setPbStudent('+i+')">40 વિધાન ભરો</button></td></tr>';});
  h+='</tbody></table>';
  var st=students[pbIdx];
  if(st&&st.leftAfterSem1&&pbSem===2){h+='<div class="hpc-banner">🚪 <b>'+pbEsc(displayStudentName(st))+'</b> શાળા છોડી ગયેલ છે, એટલે સત્ર-2 ના પત્રક-B વિધાન ભરવાના નથી. સત્ર-1 ના ગુણ રહેશે.</div>';}
  else if(st&&st.name){var d2=pbData(st)['s'+pbSem];
   h+='<div id="pbDetail" style="margin-top:14px"><h3>'+pbEsc(displayStudentName(st))+' — સત્ર-'+pbSem+' ના 40 વિધાનો (દરેક '+per+' ગુણ)</h3>';
   set.areas.forEach(function(a){h+='<h4 style="color:#1e3a8a;margin:10px 0 4px">'+pbEsc(a[0])+'</h4>';
-   for(var k=a[1];k<a[2];k++){h+='<div class="pb-stmt-row" style="display:flex;gap:8px;align-items:center;padding:3px 4px;border-bottom:1px solid #e2e8f0"><span style="flex:1">'+(k+1)+'. '+pbEsc(set.items[k])+'</span><input type="number" min="0" max="'+per+'" style="width:64px;padding:6px;text-align:center" value="'+(d2[k]==null?'':d2[k])+'" onchange="pbUpd('+pbIdx+','+k+',this.value)"></div>';}});
-  h+='<p><b>સત્ર-'+pbSem+' કુલ: '+pbTotal(st,pbSem).total+' / '+mx+'</b> &nbsp;•&nbsp; <b>બંને સત્રની સરેરાશ: '+(st.patrakB==null?'-':st.patrakB)+' / '+mx+'</b></p></div>';}
+   for(var k=a[1];k<a[2];k++){h+='<div class="pb-stmt-row" style="display:flex;gap:8px;align-items:center;padding:3px 4px;border-bottom:1px solid #e2e8f0"><span style="flex:1">'+(k+1)+'. '+pbEsc(set.items[k])+'</span><input type="number" data-pb-input="'+k+'" min="0" max="'+per+'" style="width:64px;padding:6px;text-align:center" value="'+(d2[k]==null?'':d2[k])+'" onchange="pbUpd('+pbIdx+','+k+',this.value)"></div>';}});
+  h+='<p><b>સત્ર-'+pbSem+' કુલ: <span data-pb-detail-total>'+pbTotal(st,pbSem).total+'</span> / '+mx+'</b> &nbsp;•&nbsp; <b>બંને સત્રની સરેરાશ: <span data-pb-detail-avg>'+(st.patrakB==null?'-':st.patrakB)+'</span> / '+mx+'</b></p></div>';}
  el.innerHTML=h;
 }
-function pbUpd(i,k,v){var st=students[i];if(!st)return;var d=pbData(st)['s'+pbSem];if(v==='')delete d[k];else d[k]=Math.max(0,Math.min(pbPer(),Number(v)||0));pbSync(st);saveClass();renderPatrakB();renderTable();}
+function pbUpdateRow(i){
+ var st=students[i];if(!st)return false;
+ if(document.getElementById('pbOverWarning'))return false;
+ var row=document.querySelector('[data-pb-row="'+i+'"]');if(!row)return false;
+ var set=pbSet(),d=pbData(st)['s'+pbSem]||{},ok=true;
+ set.areas.forEach(function(a,ai){
+   var cell=row.querySelector('[data-pb-area="'+ai+'"]');
+   if(!cell){ok=false;return;}
+   var tt=0;for(var k=a[1];k<a[2];k++)tt+=Number(d[k])||0;
+   cell.textContent=tt;
+ });
+ if(!ok)return false;
+ var tot=row.querySelector('[data-pb-total]'),avg=row.querySelector('[data-pb-avg]');
+ if(!tot||!avg)return false;
+ tot.textContent=pbTotal(st,pbSem).total;
+ avg.textContent=(st.patrakB===''||st.patrakB==null?'-':st.patrakB);
+ if(pbIdx===i){
+   var dt=document.querySelector('[data-pb-detail-total]'),da=document.querySelector('[data-pb-detail-avg]');
+   if(dt)dt.textContent=pbTotal(st,pbSem).total;
+   if(da)da.textContent=(st.patrakB==null?'-':st.patrakB);
+   document.querySelectorAll('[data-pb-input]').forEach(function(inp){
+     var kk=inp.dataset.pbInput;
+     if(document.activeElement!==inp)inp.value=(d[kk]==null?'':d[kk]);
+   });
+ }
+ var sheetOk=false;
+ if(typeof updateStudentRowCalc==='function'){try{sheetOk=updateStudentRowCalc(i,true);}catch(e){}}
+ if(!sheetOk)window.__sheetDirty=true;
+ return true;
+}
+function pbUpd(i,k,v){var st=students[i];if(!st)return;var d=pbData(st)['s'+pbSem];if(v==='')delete d[k];else d[k]=Math.max(0,Math.min(pbPer(),Number(v)||0));pbSync(st);saveClass();if(!pbUpdateRow(i)){renderPatrakB();renderTable();}}
 function pbFillAllNow(){var v=document.getElementById('pbFillAll').value;if(v===''){alert('પહેલા ગુણ લખો.');return;}v=Math.max(0,Math.min(pbPer(),Number(v)||0));if(!confirm('સત્ર-'+pbSem+' માં બધા વિદ્યાર્થીના બધા 40 વિધાનમાં '+v+' ગુણ ભરી દઉં? પહેલા ભરેલા ગુણ બદલાઈ જશે.'))return;students.forEach(function(st){if(!st.name||!st.name.trim())return;if(pbSem===2&&st.leftAfterSem1)return;var d=pbData(st)['s'+pbSem];for(var k=0;k<40;k++)d[k]=v;pbSync(st);});saveClass();renderPatrakB();renderTable();}
 function printPatrakBClass(){
  var set=pbSet(),per=pbPer(),mx=pbMax();
@@ -8683,22 +8805,25 @@ function exportHubExcel(source){
   XLSX.writeFile(wb,fname.replace(/[\\\/:*?"<>|]/g,'_'));
   alert('Excel ફાઇલ બની ગઈ: '+payload.title+'\n\nજૂની રીત વાપરવી હોય તો આ ફાઇલની માહિતી તમારી .xlsm ફાઇલના Sheet1 માં કોપી-પેસ્ટ કરી મેક્રો ચલાવો. ગુણ SwiftChat ના ખાના ક્રમ પ્રમાણે ગોઠવાયા છે.');
 }
-function hubActionsHTML(source,payload){
-  if(!payload)return '<div class="hub-note">આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.</div>';
+function hubSummaryHTML(source,payload){
   var ready=hubReady(payload);
   var absent=ready.filter(function(x){return x.absent;}).length;
   var blank=payload.list.filter(function(x){return !x.skip&&!x.absent&&x.ms.every(function(m){return m==='';});}).length;
   var partial=ready.filter(function(x){return !x.absent&&x.ms.some(function(m){return m==='';});}).length;
   var skip=payload.list.filter(function(x){return x.skip;}).length;
+  return 'તૈયાર : '+ready.length+' વિદ્યાર્થી'+(absent?' (એમાં ગેરહાજર '+absent+')':'')
+    +' • બાકી : '+blank+(partial?' • અધૂરા વિષયવાળા : '+partial:'')+(skip?' • છોડવાના : '+skip:'')
+    +' • ખાના ક્રમ : '+payload.subjects.map(function(sub){return sub.pos+'. '+entryEsc(sub.label);}).join(', ');
+}
+function hubActionsHTML(source,payload){
+  if(!payload)return '<div class="hub-note">આ વર્ગ માટે આ એન્ટ્રી લાગુ નથી.</div>';
   return '<div class="swift-actions">'
-    +'<a class="swift-bookmark" href="'+entryEsc(hubBookmarklet(source))+'" onclick="alert(\'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં આ જ પ્રકારનું માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી : '+entryEsc(payload.title)+'</a>'
+    +'<a class="swift-bookmark" data-hub-bookmark="'+source+'" href="'+entryEsc(hubBookmarklet(source))+'" onclick="alert(\'આ બટન અહીં દબાવવાનું નથી.\\n\\nએને ખેંચીને ઉપર બુકમાર્ક પટ્ટીમાં મૂકો. પછી SwiftChat માં આ જ પ્રકારનું માર્ક્સ એન્ટ્રીનું ફોર્મ ખોલીને ત્યાં આ બુકમાર્ક દબાવો.\');return false;" title="ખેંચીને બુકમાર્ક પટ્ટીમાં મૂકો">⭐ SwiftChat ઓટો એન્ટ્રી : '+entryEsc(payload.title)+'</a>'
     +'<button class="btn" onclick="copyHubCode(\''+source+'\')">📋 કોડ કોપી કરો</button>'
     +'<button class="btn" onclick="exportHubExcel(\''+source+'\')">⬇️ Excel ફાઇલ (જૂના મેક્રો માટે)</button>'
     +'<button class="btn btn-primary" onclick="window.open(\'https://web.convegenius.ai/chat/webview\',\'_blank\')">🌐 SwiftChat ખોલો</button>'
     +'</div>'
-    +'<div class="swift-summary">તૈયાર : '+ready.length+' વિદ્યાર્થી'+(absent?' (એમાં ગેરહાજર '+absent+')':'')
-    +' • બાકી : '+blank+(partial?' • અધૂરા વિષયવાળા : '+partial:'')+(skip?' • છોડવાના : '+skip:'')
-    +' • ખાના ક્રમ : '+payload.subjects.map(function(sub){return sub.pos+'. '+entryEsc(sub.label);}).join(', ')+'</div>'
+    +'<div class="swift-summary" data-hub-summary="'+source+'">'+hubSummaryHTML(source,payload)+'</div>'
     +'<ol class="swift-steps">'
     +'<li>દરેક વર્ગ અને દરેક પ્રકાર (નિપુણ / ત્રિમાસિક / પરિણામ) માટે <b>નવું બુકમાર્ક</b> બનાવવું, જૂનું કાઢી નાખવું. બુકમાર્કના નામમાં વર્ગ અને પ્રકાર દેખાશે.</li>'
     +'<li>SwiftChat માં <b>આ જ પ્રકારનું</b> ફોર્મ ખોલો (નિપુણનું હોય તો નિપુણનું, ત્રિમાસિકનું હોય તો ત્રિમાસિકનું), જ્યાં વિદ્યાર્થી પસંદ કરવાનું ખાનું દેખાય.</li>'
@@ -8729,6 +8854,65 @@ function hubSetNipunRound(v){
 function hubSetNipunSend(v){hubNipunSend=v;localStorage.setItem('swift_hub_nipun_send',v);renderSwiftHub();}
 function hubSetNipunCustom(v){hubNipunCustomTotal=Math.max(1,Number(v)||20);localStorage.setItem('swift_hub_nipun_total',hubNipunCustomTotal);renderSwiftHub();}
 function hubSetNipunPos(which,v){hubPos[which]=hubClampPos(v,which==='nipunGuj'?1:2);hubSavePos();renderSwiftHub();}
+function hubUpdateAfterEdit(source,idx){
+  try{
+    var body=document.getElementById('swiftHubBody');
+    var st=students[idx];
+    if(!body||!st)return false;
+    if(source==='nipun'){
+      var row=body.querySelector('[data-hub-nipun-row="'+idx+'"]');
+      if(!row)return false;
+      var e=nipunEntry(st),c=nipunCalc(st);
+      var bothAbsent=e.guj.absent&&e.maths.absent;
+      var conv=bothAbsent?'ગેરહાજર':((hubNipunConverted(e.guj)||'—')+' / '+(hubNipunConverted(e.maths)||'—'));
+      row.classList.toggle('done',!!(bothAbsent||(e.guj.score!==''&&e.maths.score!=='')));
+      var convEl=row.querySelector('[data-hub-converted]');
+      if(convEl)convEl.textContent=conv;
+      var statusEl=row.querySelector('[data-hub-status]');
+      if(statusEl)statusEl.innerHTML=nipunBadge(c.overall);
+      ['guj','maths'].forEach(function(subject){
+        var sc=row.querySelector('[data-hub-nipun-score="'+subject+'"]');
+        if(sc){sc.value=e[subject].score;sc.disabled=!!e[subject].absent;}
+        var tot=row.querySelector('[data-hub-nipun-total="'+subject+'"]');
+        if(tot)tot.value=e[subject].total;
+        var ab=row.querySelector('[data-hub-nipun-absent="'+subject+'"]');
+        if(ab)ab.checked=!!e[subject].absent;
+      });
+    }else if(source==='tri'){
+      var trow=body.querySelector('[data-hub-tri-row="'+idx+'"]');
+      if(!trow)return false;
+      var te=triEntry(st,hubTriTest,hubTriSubject),skip=triSkip(st,hubTriTest);
+      trow.classList.toggle('done',!!((te.absent||te.score!=='')&&!skip));
+      var tStatus=trow.querySelector('[data-hub-tri-status]');
+      if(tStatus)tStatus.textContent=skip?'🚪 છોડવાના':(te.absent?'ગેરહાજર':(te.score!==''?'✓ ભરાયું':'બાકી'));
+      var tScore=trow.querySelector('[data-hub-tri-score]');
+      if(tScore){tScore.value=te.score;tScore.disabled=!!(te.absent||skip);}
+      var tAbs=trow.querySelector('[data-hub-tri-absent]');
+      if(tAbs){tAbs.checked=!!te.absent;tAbs.disabled=!!skip;}
+      var chip=body.querySelector('[data-hub-tri-chip="'+hubTriSubject+'"]');
+      if(chip){
+        var namedAll=entryNamed();
+        var doneCount=namedAll.filter(function(x){var ee=triEntry(x.st,hubTriTest,hubTriSubject);return ee.absent||ee.score!=='';}).length;
+        var sub=activeSubjects.find(function(x){return x.key===hubTriSubject;});
+        chip.textContent=hubClean(sub?sub.label:hubTriSubject)+' : '+doneCount+' / '+namedAll.length;
+      }
+    }else return false;
+    var payload=hubPayload(source);
+    if(!payload)return false;
+    var link=body.querySelector('[data-hub-bookmark="'+source+'"]');
+    var summary=body.querySelector('[data-hub-summary="'+source+'"]');
+    if(!link||!summary)return false;
+    link.href=swiftBookmarklet(payload);
+    summary.innerHTML=hubSummaryHTML(source,payload);
+    var btnSub=body.querySelector('[data-hub-source="'+source+'"] [data-hub-source-sub]');
+    if(btnSub){
+      var ready=hubReady(payload).length,named=entryNamed().length;
+      if(source==='nipun')btnSub.textContent='બાલવાટિકા થી ધો.૫ • તૈયાર '+ready+' / '+named;
+      else btnSub.textContent='ધો.૩ થી ૮ • '+triTestLabel(hubTriTest)+' • તૈયાર '+ready+' / '+named;
+    }
+    return true;
+  }catch(err){return false;}
+}
 function hubUpdNipun(idx,subject,field,v){
   var st=students[idx];if(!st)return;
   var e=nipunEntry(st)[subject];
@@ -8744,7 +8928,7 @@ function hubUpdNipun(idx,subject,field,v){
   }else if(field==='absent'){
     e.absent=!!v;if(v)e.score='';
   }
-  saveClass();renderSwiftHub();
+  saveClass();if(!hubUpdateAfterEdit('nipun',idx))renderSwiftHub();
 }
 function hubNipunHTML(){
   var payload=hubPayload('nipun');
@@ -8783,17 +8967,17 @@ function hubNipunHTML(){
     var bothAbsent=e.guj.absent&&e.maths.absent;
     var conv=bothAbsent?'ગેરહાજર':((hubNipunConverted(e.guj)||'—')+' / '+(hubNipunConverted(e.maths)||'—'));
     var done=bothAbsent||(e.guj.score!==''&&e.maths.score!=='');
-    html+='<tr class="'+(done?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
+    html+='<tr data-hub-nipun-row="'+i+'" class="'+(done?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
       +'<td><b>'+entryEsc(displayStudentName(st))+'</b>'+(st.grNo?'<div style="font-size:.8rem;color:#64748b">વ.પ.નં. '+entryEsc(st.grNo)+'</div>':'')
       +(st.leftAfterSem1?'<div style="font-size:.8rem;font-weight:800;color:#92400e">🚪 શાળા છોડી ગયેલ</div>':'')+'</td>'
-      +'<td style="text-align:center"><input type="number" min="0" value="'+entryEsc(e.guj.score)+'" '+(e.guj.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'guj\',\'score\',this.value)"> / '
-      +'<input type="number" class="total-inp" min="1" value="'+e.guj.total+'" onchange="hubUpdNipun('+i+',\'guj\',\'total\',this.value)"></td>'
-      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.guj.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'guj\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
-      +'<td style="text-align:center"><input type="number" min="0" value="'+entryEsc(e.maths.score)+'" '+(e.maths.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'maths\',\'score\',this.value)"> / '
-      +'<input type="number" class="total-inp" min="1" value="'+e.maths.total+'" onchange="hubUpdNipun('+i+',\'maths\',\'total\',this.value)"></td>'
-      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.maths.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'maths\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
-      +'<td style="text-align:center;font-weight:900;color:#5b21b6">'+entryEsc(conv)+'</td>'
-      +'<td style="text-align:center">'+nipunBadge(c.overall)+'</td></tr>';
+      +'<td style="text-align:center"><input type="number" data-hub-nipun-score="guj" min="0" value="'+entryEsc(e.guj.score)+'" '+(e.guj.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'guj\',\'score\',this.value)"> / '
+      +'<input type="number" data-hub-nipun-total="guj" class="total-inp" min="1" value="'+e.guj.total+'" onchange="hubUpdNipun('+i+',\'guj\',\'total\',this.value)"></td>'
+      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" data-hub-nipun-absent="guj" '+(e.guj.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'guj\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
+      +'<td style="text-align:center"><input type="number" data-hub-nipun-score="maths" min="0" value="'+entryEsc(e.maths.score)+'" '+(e.maths.absent?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdNipun('+i+',\'maths\',\'score\',this.value)"> / '
+      +'<input type="number" data-hub-nipun-total="maths" class="total-inp" min="1" value="'+e.maths.total+'" onchange="hubUpdNipun('+i+',\'maths\',\'total\',this.value)"></td>'
+      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" data-hub-nipun-absent="maths" '+(e.maths.absent?'checked':'')+' onchange="hubUpdNipun('+i+',\'maths\',\'absent\',this.checked)"> ગેરહાજર</label></td>'
+      +'<td data-hub-converted style="text-align:center;font-weight:900;color:#5b21b6">'+entryEsc(conv)+'</td>'
+      +'<td data-hub-status style="text-align:center">'+nipunBadge(c.overall)+'</td></tr>';
   });
   html+='</tbody></table></div></div>';
   return html;
@@ -8832,13 +9016,13 @@ function hubUpdTri(idx,v){
   if(score!==''&&(isNaN(score)||score<0))score=0;
   if(score!==''&&score>mx){alert('આ વિષયમાં વધુમાં વધુ '+mx+' ગુણ ભરી શકાય.');score=mx;}
   e.score=score;e.absent=false;
-  saveClass();renderSwiftHub();
+  saveClass();if(!hubUpdateAfterEdit('tri',idx))renderSwiftHub();
 }
 function hubUpdTriAbsent(idx,checked){
   var st=students[idx];if(!st)return;
   var e=triEntry(st,hubTriTest,hubTriSubject);
   e.absent=!!checked;if(checked)e.score='';
-  saveClass();renderSwiftHub();
+  saveClass();if(!hubUpdateAfterEdit('tri',idx))renderSwiftHub();
 }
 function hubTriHTML(){
   var payload=hubPayload('tri');
@@ -8882,7 +9066,7 @@ function hubTriHTML(){
   if(!named.length)return html+'<p>પહેલા વિદ્યાર્થીઓના નામ ભરો અથવા CTS Excel અપલોડ કરો.</p></div>';
   html+='<div class="hub-chips">'+activeSubjects.map(function(sub){
     var done=named.filter(function(x){var e=triEntry(x.st,hubTriTest,sub.key);return e.absent||e.score!=='';}).length;
-    return '<button class="hub-chip'+(hubTriSubject===sub.key?' active':'')+'" onclick="hubSetTriSubject(\''+entryEsc(sub.key)+'\')">'+entryEsc(hubClean(sub.label))+' : '+done+' / '+named.length+'</button>';
+    return '<button class="hub-chip'+(hubTriSubject===sub.key?' active':'')+'" data-hub-tri-chip="'+entryEsc(sub.key)+'" onclick="hubSetTriSubject(\''+entryEsc(sub.key)+'\')">'+entryEsc(hubClean(sub.label))+' : '+done+' / '+named.length+'</button>';
   }).join('')+'</div>';
   html+='<div class="hub-table-wrap"><table class="hub-table" style="min-width:560px"><thead><tr>'
     +'<th>ક્રમ</th><th>વિદ્યાર્થીનું નામ</th><th>'+entryEsc(subLabel)+' ગુણ / '+mx+'</th><th>ગેરહાજર</th><th>સ્થિતિ</th>'
@@ -8891,12 +9075,12 @@ function hubTriHTML(){
     var st=x.st,i=x.i,e=triEntry(st,hubTriTest,hubTriSubject);
     var skip=triSkip(st,hubTriTest);
     var status=skip?'🚪 છોડવાના':(e.absent?'ગેરહાજર':(e.score!==''?'✓ ભરાયું':'બાકી'));
-    html+='<tr class="'+((e.absent||e.score!=='')&&!skip?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
+    html+='<tr data-hub-tri-row="'+i+'" class="'+((e.absent||e.score!=='')&&!skip?'done':'')+'"><td style="text-align:center;font-weight:800">'+(seq0+1)+'</td>'
       +'<td><b>'+entryEsc(displayStudentName(st))+'</b>'+(st.grNo?'<div style="font-size:.8rem;color:#64748b">વ.પ.નં. '+entryEsc(st.grNo)+'</div>':'')
       +(st.leftAfterSem1?'<div style="font-size:.8rem;font-weight:800;color:#92400e">🚪 શાળા છોડી ગયેલ</div>':'')+'</td>'
-      +'<td style="text-align:center"><input type="number" min="0" max="'+mx+'" value="'+entryEsc(e.score)+'" placeholder="/ '+mx+'" '+((e.absent||skip)?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdTri('+i+',this.value)"></td>'
-      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" '+(e.absent?'checked':'')+' '+(skip?'disabled':'')+' onchange="hubUpdTriAbsent('+i+',this.checked)"> ગેરહાજર</label></td>'
-      +'<td style="text-align:center;font-weight:800">'+status+'</td></tr>';
+      +'<td style="text-align:center"><input type="number" data-hub-tri-score min="0" max="'+mx+'" value="'+entryEsc(e.score)+'" placeholder="/ '+mx+'" '+((e.absent||skip)?'disabled':'')+' onkeydown="hubEnter(event)" onchange="hubUpdTri('+i+',this.value)"></td>'
+      +'<td style="text-align:center"><label class="hub-absent"><input type="checkbox" data-hub-tri-absent '+(e.absent?'checked':'')+' '+(skip?'disabled':'')+' onchange="hubUpdTriAbsent('+i+',this.checked)"> ગેરહાજર</label></td>'
+      +'<td data-hub-tri-status style="text-align:center;font-weight:800">'+status+'</td></tr>';
   });
   html+='</tbody></table></div>'
     +'<div class="hub-note">ત્રિમાસિકના ગુણ પરિણામ પત્રકના ગુણથી <b>અલગ</b> સેવ થાય છે, એટલે પરિણામમાં ભળી નહીં જાય. ત્રીજી-ચોથી કસોટીમાં પ્રથમ સત્ર પછી શાળા છોડી ગયેલા વિદ્યાર્થી આપોઆપ છોડી દેવાશે.</div>'
@@ -8991,8 +9175,8 @@ function hubResultHTML(){
 // ===== મુખ્ય રેન્ડર અને ટેબ જોડાણ =====
 function setHubSource(s){hubSource=s;localStorage.setItem('swift_hub_source',s);renderSwiftHub();}
 function hubSourceBtn(source,label,sub,enabled){
-  return '<button class="hub-source'+(hubSource===source?' active':'')+'" '+(enabled?'onclick="setHubSource(\''+source+'\')"':'disabled')+'>'
-    +'<b>'+label+'</b><span>'+sub+'</span></button>';
+  return '<button class="hub-source'+(hubSource===source?' active':'')+'" data-hub-source="'+source+'" '+(enabled?'onclick="setHubSource(\''+source+'\')"':'disabled')+'>'
+    +'<b>'+label+'</b><span data-hub-source-sub>'+sub+'</span></button>';
 }
 function renderSwiftHub(){
   var body=document.getElementById('swiftHubBody');
@@ -9086,6 +9270,26 @@ addStudent=function(){
   var v=document.getElementById('view-swift');
   if(v&&!v.classList.contains('hidden'))renderSwiftHub();
 };
+</script>
+<script>
+// છુપાયેલું મુખ્ય પત્રક જૂનું રહી ગયું હોય (__sheetDirty) તો
+// પત્રક ખોલતી વખતે અને પ્રિન્ટ-રેડી Excel પહેલા આખું ફરી બનાવો.
+(function(){
+  var _renderTableDirty=renderTable;
+  renderTable=function(){_renderTableDirty();window.__sheetDirty=false;};
+  var _switchTabDirty=switchTab;
+  switchTab=function(t){
+    _switchTabDirty(t);
+    if(t==='sheet'&&window.__sheetDirty)renderTable();
+  };
+  if(typeof exportPrintExcel==='function'){
+    var _exportPrintExcelDirty=exportPrintExcel;
+    exportPrintExcel=function(){
+      if(window.__sheetDirty)renderTable();
+      return _exportPrintExcelDirty.apply(this,arguments);
+    };
+  }
+})();
 </script>
 
 </body>
