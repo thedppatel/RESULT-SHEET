@@ -3,27 +3,29 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | RESULT SHEET | નવું 23-12-2026 વાલીઓને માર્કશીટ</title>
-<meta name="app-version" content="2026-12-22-swift-tab7-only">
+<title>પરિણામ પત્રક | RESULT SHEET | નવું 23-12-2026 વાલીને 2 PDF</title>
+<meta name="app-version" content="2026-12-23-parent-2pdf">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
   html.logged-in body{visibility:visible!important}
 </style>
 <script>
+// વાલીની ખાનગી માર્કશીટ લિંક હોય તો લોગિન વગર ફક્ત એ જ પેજ દેખાય
 (function(){
-  var m=location.search.match(/[?&]marksheet=([A-Za-z0-9_-]{16,80})(?:&|$)/);
-  if(m){window.__publicMarksheetToken=m[1];document.documentElement.classList.add('public-marksheet','logged-in');}
+  try{
+    var t=new URLSearchParams(location.search).get('marksheet');
+    if(t&&/^[A-Za-z0-9_-]{16,80}$/.test(t)){
+      window.__publicMarksheetToken=t;
+      document.documentElement.classList.add('public-marksheet');
+    }
+  }catch(e){}
 })();
 </script>
-<style id="publicMarksheetGateStyle">
+<style>
   html.public-marksheet body{visibility:visible!important}
-  html.public-marksheet body>*{display:none!important}
-  html.public-marksheet body>#parentMarksheetPage{display:block!important}
-  @media print{
-    html.public-marksheet body.print-individual>#parentMarksheetPage{display:none!important}
-    html.public-marksheet body.print-individual>#individualPrint{display:block!important}
-  }
+  html.public-marksheet body>*:not(#parentMarksheetPage){display:none!important}
+  html.public-marksheet #parentMarksheetPage{display:block!important}
 </style>
 <meta name="theme-color" content="#1e3a8a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -858,7 +860,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 23-12-2026 વાલીઓને માર્કશીટ મોકલો</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 23-12-2026 વાલીને 2 PDF મોકલો</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -875,6 +877,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     📥 CTS Excel અપલોડ કરો — નામ + ચાઈલ્ડ યુઆઈડી + માતાનું નામ (.xlsx/.xls/.csv)
     <input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importCTSExcel(event)" hidden>
   </label>
+  <button class="btn" id="dobMobileImportBtn" style="display:none;background:#ea580c;color:#fff;border-color:#ea580c;font-weight:800" onclick="openDobMobileImport()">📅 એક વખત: શીટમાંથી જન્મ તારીખ + મોબાઇલ લાવો</button>
   <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
   <button class="btn btn-success" style="font-size:1rem;padding:10px 16px" onclick="switchTab('entry')">✏️ માર્ક્સ એન્ટ્રી ફોર્મ ખોલો</button>
   <button class="btn" onclick="sortNamesNow()">🔤 નામ A-Z ગોઠવો</button>
@@ -888,9 +891,9 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
   </label>
   <button class="btn btn-primary" onclick="printSheet()">🖨️ આ ધોરણનું પરિણામ પત્રક પ્રિન્ટ</button>
   <button class="btn btn-success" onclick="printAllStudents()">🖨️ બધા વિદ્યાર્થીઓની માર્કશીટ પ્રિન્ટ / PDF</button>
-  <button class="btn" id="parentSendBtn" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:800" onclick="openParentSend()">📲 વાલીઓને માર્કશીટ મોકલો (WhatsApp)</button>
   <button class="btn btn-primary" onclick="printTarij()">🖨️ તારીજ પત્રક પ્રિન્ટ / PDF</button>
   <button class="btn btn-success" onclick="printHpcAll()">🌈 HPC કાર્ડ પ્રિન્ટ</button>
+  <button class="btn" id="parentSendBtn" style="background:#16a34a;color:#fff;border-color:#16a34a;font-weight:900" onclick="openParentSend()">📲 વાલીઓને 2 PDF મોકલો</button>
   <button class="btn btn-success" id="patrakbPrintBtn" onclick="printPatrakBTab()">🌟 પત્રક-B પ્રિન્ટ</button>
   <button class="btn btn-primary" id="summaryPrintBtn" onclick="printSummaryTab()">🖨️ સારાંશ પ્રિન્ટ / PDF</button>
 </div>
@@ -5892,18 +5895,14 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     doIndividualPrint(pages,'6mm 4mm 6mm 11mm');
   };
 
-  // દર વખતે એપ ખુલે ત્યારે ઈમેલ ફરજિયાત; વાલીની માર્કશીટ લિંક પર લોગિન નહીં
-  if(window.__publicMarksheetToken){
-    loginOverlay.style.display='none';
-  }else{
-    document.documentElement.classList.remove('logged-in');
-    loginOverlay.style.display='flex';
-    applyAccess();
-    setTimeout(function(){
-      var inp=document.getElementById('loginEmail');
-      if(inp) inp.focus();
-    },300);
-  }
+  // દર વખતે એપ ખુલે ત્યારે ઈમેલ ફરજિયાત
+  document.documentElement.classList.remove('logged-in');
+  loginOverlay.style.display='flex';
+  applyAccess();
+  setTimeout(function(){
+    var inp=document.getElementById('loginEmail');
+    if(inp) inp.focus();
+  },300);
 })();
 </script>
 
@@ -6236,12 +6235,11 @@ window.FIREBASE_CONFIG = {
 
   // ===== ઇન્ટરનેટ / Firebase ડેટા વગર એન્ટ્રી બંધ =====
   var fbConnected=false, fbConnectedAt=0, teachersReady=false, schoolsReady=false;
-  var publicMarksheetToken=window.__publicMarksheetToken||'';
   var loadStartedAt=0;
   var entryLocked=true, lockMessage='', hasUnlocked=false;
   var DATA_CHANGE=/^(updField|updEntryField|updEntryNameEn|updScore|updEntryScore|updEntrySubjectValue|updPatrakB|pbUpd|updHpcLevel|updHpcNote|updNipunNote|updNipunScore|updNipunTotal|updNipunAbsent|setDomainLevel|setParentMobile|assignUnmatched|nipunDraftTotals|applyClassPreset|setNipunDate)\b/;
   var DATA_CLICK=/^(addStudent|delStudent|toggleLeftStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste|sortNamesNow|addTeacher|deleteTeacher|saveSchool|deleteSchool|regenSchoolPin|renewEditingSchool|applyScanMarks|applyGoogleSheetMarks|fetchGoogleSheetMarks|saveStudentEdit)\b/;
-  var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openParentSend|parentSend\w*|markParentSent|clearParentSent|copyParentLink|previewParentLink|regenParentLink|revokeParentLink|setParentSendFilter|reloadParentMarksheet|openGoogleSheetMarks|openScanPanel|openStudentEdit|pbSem|pbIdx|setPbSem|setPbStudent|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
+  var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openGoogleSheetMarks|openScanPanel|openStudentEdit|pbSem|pbIdx|setPbSem|setPbStudent|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
   var ALLOWED_CHANGE=/^(selectEntryStudent|entrySubjectKey|entrySearch|nipunFilter|nipunSort|setNipunRound)\b/;
   var ALLOWED_INPUT=/^(nipunSearch|renderSchoolList|entrySearch)\b/;
   var lockStyle=document.createElement('style');
@@ -6291,8 +6289,7 @@ window.FIREBASE_CONFIG = {
   }
   function updateEntryLock(){
     var reason='';
-    if(publicMarksheetToken) reason='';
-    else if(!window.__loggedInSchool) reason='login';
+    if(!window.__loggedInSchool) reason='login';
     else if(window.__firebaseSdkFailed) reason='sdk';
     else if(!fbConnected) reason='offline';
     else if(!(typeof currentClassDataReady==='function'&&currentClassDataReady())||
@@ -6368,15 +6365,6 @@ window.FIREBASE_CONFIG = {
     updateEntryLock(); return;
   } }
   var db=firebase.database();
-  window.cloudPublishParentMarksheet=function(token,data){
-    return db.ref('resultSheet/publicMarksheets/'+token).set(JSON.parse(JSON.stringify(data)));
-  };
-  window.cloudDeleteParentMarksheet=function(token){
-    return db.ref('resultSheet/publicMarksheets/'+token).remove();
-  };
-  window.cloudLoadParentMarksheet=function(token){
-    return db.ref('resultSheet/publicMarksheets/'+token).once('value').then(function(snap){return snap.val();});
-  };
   // દરેક શાળા અને દરેક વર્ષનો ડેટા અલગ ખાનામાં
   // મારી શાળા (home) નો 2026-27 નો ડેટા જૂના ખાનામાં જ રહે
   var currentCloudSchool=window.__schoolId||'home';
@@ -6404,8 +6392,19 @@ window.FIREBASE_CONFIG = {
   window.cloudDeleteSchoolData=function(id){
     return db.ref('resultSheet/schools/'+id).remove();
   };
-  if(publicMarksheetToken){teachersReady=true;schoolsReady=true;updateEntryLock();}
-  else teachersRef.on('value',function(snap){
+  // વાલીની ખાનગી લિંક : ફક્ત એ જ વિદ્યાર્થીની માર્કશીટ, ટોકન વાળા ખાનામાં
+  window.cloudPublishParentMarksheet=function(token,payload){
+    if(!/^[A-Za-z0-9_-]{16,80}$/.test(String(token||'')))
+      return Promise.reject(new Error('લિંક ખોટી છે'));
+    return db.ref('resultSheet/publicMarksheets/'+token)
+      .set(JSON.parse(JSON.stringify(payload||{})));
+  };
+  window.cloudDeleteParentMarksheet=function(token){
+    if(!/^[A-Za-z0-9_-]{16,80}$/.test(String(token||'')))
+      return Promise.reject(new Error('લિંક ખોટી છે'));
+    return db.ref('resultSheet/publicMarksheets/'+token).remove();
+  };
+  teachersRef.on('value',function(snap){
     teachersReady=true;
     if(window.applyRemoteTeachers) applyRemoteTeachers(snap.val());
     updateEntryLock();
@@ -6413,7 +6412,7 @@ window.FIREBASE_CONFIG = {
     teachersReady=false; (loadErrors=loadErrors||{}).teachers=e.code||e.message; updateEntryLock();
     setStatus('🔴 શિક્ષકોની યાદી Firebase માંથી આવી નહીં: '+(e.code||e.message),'#b91c1c');
   });
-  if(!publicMarksheetToken)schoolsRef.on('value',function(snap){
+  schoolsRef.on('value',function(snap){
     schoolsReady=true;
     if(window.applyRemoteSchools) applyRemoteSchools(snap.val());
     updateEntryLock();
@@ -6515,7 +6514,6 @@ window.FIREBASE_CONFIG = {
     return n;
   }
   window.cloudSaveClass=function(key,snap,force){
-    if(publicMarksheetToken) return Promise.resolve(false);
     if(window.__loggedInSchool&&window.__loggedInSchool!==currentCloudSchool){
       return Promise.resolve(false);
     }
@@ -6704,7 +6702,6 @@ window.FIREBASE_CONFIG = {
     updateEntryLock();
   }
   function attachClassListeners(){
-    if(publicMarksheetToken){updateEntryLock();return;}
     Object.keys(classListeners).forEach(function(k){
       try{ classListeners[k].ref.off('value',classListeners[k].cb); }catch(e){}
     });
@@ -6808,7 +6805,7 @@ window.FIREBASE_CONFIG = {
     });
   }
   function flushRegistries(){
-    if(publicMarksheetToken||!fbConnected) return;
+    if(!fbConnected) return;
     [['parinam_teachers_v1','parinam_teachers_updated',teachersRef],
      ['parinam_schools_v1','parinam_schools_updated',schoolsRef]].forEach(function(cfg){
       var localAt=Number(localStorage.getItem(cfg[1])||0);
@@ -8580,10 +8577,10 @@ input[type="number"]{
 (function(){
   var TITLES={sheet:'📋 મુખ્ય પરિણામ પત્રક',entry:'✏️ માર્ક્સ એન્ટ્રી ફોર્મ',summary:'📊 ગ્રેડવાર સારાંશ',
     hpc:'🌈 HPC કાર્ડ',nipun:'🎯 નિપુણ ગુજરાત',patrakb:'🌟 પત્રક-B : વ્યક્તિત્વ વિકાસ'};
-  var HINTS={sheet:'અહીં પરિણામ પત્રક, માર્કશીટ, તારીજ અને વાલીઓને WhatsApp મોકલવાના કામ દેખાશે.',
+  var HINTS={sheet:'અહીં ફક્ત પરિણામ પત્રક, માર્કશીટ અને તારીજના કામ દેખાશે.',
     entry:'અહીં ફક્ત માર્ક્સ ભરવાના કામ દેખાશે.',
     summary:'અહીં ફક્ત સારાંશ અને એની પ્રિન્ટ દેખાશે.',
-    hpc:'અહીં HPC કાર્ડની પ્રિન્ટ અને વાલીઓને WhatsApp મોકલવાના કામ દેખાશે.',
+    hpc:'અહીં ફક્ત HPC કાર્ડના કામ દેખાશે. કાર્ડની પ્રિન્ટ નીચે પણ છે.',
     nipun:'અહીં ફક્ત નિપુણ ગુજરાતના કામ દેખાશે. અહેવાલ અને કાર્ડની પ્રિન્ટ નીચે છે.',
     patrakb:'અહીં ફક્ત પત્રક-B ના કામ અને પ્રિન્ટ દેખાશે.'};
   var ALL='sheet entry summary hpc nipun patrakb';
@@ -8619,6 +8616,7 @@ input[type="number"]{
       titleBox,
       labelList,
       tag(document.getElementById('ctsUploadBtn'),LIST),
+      tag(document.getElementById('dobMobileImportBtn'),LIST),
       tag(byOnclick('addStudent()'),LIST),
       tag(byOnclick('sortNamesNow()'),LIST),
       tag(byText('વિદ્યાર્થી ક્રમ બદલો'),LIST),
@@ -8630,9 +8628,9 @@ input[type="number"]{
       labelPrint,
       tag(byOnclick('printSheet()'),'sheet'),
       tag(byOnclick('printAllStudents()'),'sheet'),
-      tag(document.getElementById('parentSendBtn'),'sheet hpc'),
       tag(byOnclick('printTarij()'),'sheet'),
       tag(byOnclick('printHpcAll()'),'hpc'),
+      tag(document.getElementById('parentSendBtn'),'sheet hpc'),
       tag(document.getElementById('patrakbPrintBtn'),'patrakb'),
       tag(document.getElementById('summaryPrintBtn'),'summary'),
       labelFile,
@@ -9513,11 +9511,469 @@ addStudent=function(){
 </script>
 
 <script>
-// ===== વાલીઓને માર્કશીટ / HPC કાર્ડ મોકલો : દરેક વિદ્યાર્થીની અલગ ખાનગી લિંક =====
-// લિંકમાં ફક્ત એ જ વિદ્યાર્થીની માર્કશીટ Firebase ના publicMarksheets ખાનામાં જાય છે.
-// વાલી લિંક ખોલે એટલે લોગિન વગર ફક્ત પોતાના બાળકની માર્કશીટ દેખાય અને PDF સેવ થાય.
+// ===== એક વખત : Google Sheet માંથી આખી શાળાની જન્મ તારીખ + વાલી મોબાઇલ =====
+// ફક્ત dob અને parentMobile બદલાય છે. નામ, માર્ક્સ, હાજરી, ક્રમ કંઈ બદલાતું નથી.
+(function(){
+  var DEFAULT_LINK='https://docs.google.com/spreadsheets/d/1piSibtaCezLpDcpVP-MRnTeNHolPvGQ6e4f2wC1_b70/edit?usp=sharing';
+  var pendingRows=null,pendingPlan=null,applying=false,fetching=false;
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function role(){return document.body.dataset.role||'';}
+  function isPrincipal(){return role()==='admin'||role()==='principal';}
+  function doneKey(){return 'parinam_dob_mobile_done_'+(window.__schoolId||'home')+'_'+selectedAcadYear();}
+  function pendingCloudKey(){return 'parinam_dob_mobile_pending_cloud_'+(window.__schoolId||'home')+'_'+selectedAcadYear();}
+  function syncBtn(){
+    var b=document.getElementById('dobMobileImportBtn'); if(!b)return;
+    var done=false; try{done=localStorage.getItem(doneKey())==='1';}catch(e){}
+    b.style.display=(isPrincipal()&&!done)?'':'none';
+  }
+  setInterval(syncBtn,1000); window.addEventListener('load',syncBtn);
+  function status(msg,color){
+    var e=document.getElementById('dobMobileStatus');
+    if(e){e.innerHTML=msg;e.style.color=color||'#334155';}
+  }
+  function cleanMobile(v){
+    var d=String(v==null?'':v).replace(/\D/g,'');
+    if(d.length===12&&d.indexOf('91')===0)d=d.slice(2);
+    if(d.length===11&&d.charAt(0)==='0')d=d.slice(1);
+    return d.length===10?d:'';
+  }
+  function validDob(v){
+    var d=(typeof cleanDOB==='function')?cleanDOB(v):'';
+    if(!d)return '';
+    var m=d.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if(!m)return '';
+    var dt=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));
+    return (dt.getDate()===Number(m[1])&&dt.getMonth()===Number(m[2])-1&&dt.getFullYear()===Number(m[3]))?d:'';
+  }
+  function parseClass(raw){
+    var s=String(raw||'').trim().replace(/[૦-૯]/g,function(d){return '૦૧૨૩૪૫૬૭૮૯'.indexOf(d);});
+    if(!s)return null;
+    var std=null,rest=s;
+    if(/બાલવાટિકા|balvatika|bal\s*vatika/i.test(s)){
+      std=103; rest=s.replace(/બાલવાટિકા|balvatika|bal\s*vatika/ig,' ');
+    }else{
+      var m=s.match(/(?:ધોરણ|std|standard|class)?\s*([1-8])(?!\d)/i);
+      if(m){std=Number(m[1]);rest=s.slice(m.index+m[0].length);}
+    }
+    if(!std)return null;
+    var sec='A';
+    var sm=rest.match(/^\s*[-/]?\s*([ABCDઅબકડ])\s*$/i)||rest.match(/(?:^|[-/ ])([ABCDઅબકડ])(?:$|[-/ ])/i)||s.match(/(?:^|[-/ ])([ABCD])(?:$|[-/ ])/i);
+    if(sm)sec={'અ':'A','બ':'B','ક':'C','ડ':'D'}[sm[1]]||sm[1].toUpperCase();
+    return {std:std,sec:sec,key:std+'-'+sec};
+  }
+  function detectCols(row){
+    var cols={},score=0;
+    (row||[]).forEach(function(cell,c){
+      var h=(typeof normHead==='function')?normHead(cell):String(cell||'').toLowerCase().replace(/[\s_\-\.\/\(\)'`]/g,'');
+      if(!h)return;
+      if(h.indexOf('જન્મતારીખ')>-1||h==='dob'||h.indexOf('dateofbirth')>-1){cols.dob=c;}
+      else if(h.indexOf('મોબાઈલ')>-1||h.indexOf('મોબાઇલ')>-1||h.indexOf('mobile')>-1){cols.mobile=c;}
+      else if(h==='grno'||h==='grnumber'||h.indexOf('વયપત્રક')>-1){cols.gr=c;}
+      else if(h.indexOf('આધારડાયસ')>-1){cols.uid=c;}
+      else if((h.indexOf('ધોરણ')>-1&&h.indexOf('વર્ગ')>-1)||h==='ધોરણ'||h==='class'||h==='standard'||h==='std'){cols.cls=c;}
+      else if(h.indexOf('વિદ્યાર્થીનુંનામ')>-1||h.indexOf('studentname')>-1){
+        if(h.indexOf('ગુજરાતી')>-1||h.indexOf('gujarati')>-1)cols.nameGu=c; else cols.nameEn=c;
+      }
+    });
+    if(cols.dob!==undefined)score+=3;
+    if(cols.mobile!==undefined)score+=3;
+    if(cols.nameEn!==undefined||cols.nameGu!==undefined)score+=3;
+    if(cols.cls!==undefined)score+=2;
+    if(cols.gr!==undefined)score+=1;
+    if(cols.uid!==undefined)score+=1;
+    return {cols:cols,score:score};
+  }
+  function parseRows(rows){
+    var hi=-1,cols=null,best=-1;
+    for(var r=0;r<Math.min((rows||[]).length,30);r++){
+      var d=detectCols(rows[r]);
+      if(d.score>best){best=d.score;hi=r;cols=d.cols;}
+    }
+    if(!cols||cols.dob===undefined||cols.mobile===undefined||(cols.nameEn===undefined&&cols.nameGu===undefined))
+      throw new Error('શીટમાં નામ, જન્મ તારીખ અને વાલીનો મોબાઇલ નંબરના ખાના મળ્યા નથી');
+    var list=[],seen={},duplicates=0;
+    for(var i=hi+1;i<rows.length;i++){
+      var row=rows[i]||[];
+      var get=function(c){return c===undefined?'':String(row[c]==null?'':row[c]).trim();};
+      var nameEn=get(cols.nameEn),nameGu=get(cols.nameGu);
+      var gr=cleanUidValue(get(cols.gr)),uid=cleanUidValue(get(cols.uid));
+      if(!nameEn&&!nameGu&&!gr&&!uid)continue;
+      if(/વિદ્યાર્થીનું નામ|student name/i.test(nameEn+' '+nameGu))continue;
+      var cls=parseClass(get(cols.cls));
+      if(!cls&&!gr&&!uid)continue;
+      var dedupe=uid?'uid'+uid:(gr?'gr'+gr:'nm'+nameKey(nameEn||nameGu)+'|'+(cls?cls.key:''));
+      if(seen[dedupe]){duplicates++;continue;}
+      seen[dedupe]=1;
+      list.push({nameEn:nameEn,nameGu:nameGu,gr:gr,uid:uid,
+        dob:validDob(get(cols.dob)),mobile:cleanMobile(get(cols.mobile)),
+        classKey:cls?cls.key:'',std:cls?cls.std:null,sec:cls?cls.sec:''});
+    }
+    return {list:list,duplicates:duplicates};
+  }
+  function nameKey(v){
+    return String(v||'').toLowerCase().replace(/[.,'’`\-_/()]+/g,' ').replace(/\s+/g,' ').trim()
+      .split(' ').filter(Boolean).sort().join(' ');
+  }
+  function loadSnapshots(){
+    try{saveClass();}catch(e){}
+    var snaps={};
+    [103,1,2,3,4,5,6,7,8].forEach(function(std){
+      ['A','B','C','D'].forEach(function(sec){
+        var key=std+'-'+sec,snap=null;
+        try{snap=JSON.parse(localStorage.getItem(classKey(key))||'null');}catch(e){}
+        if(snap&&snap.students){
+          if(!Array.isArray(snap.students)&&typeof snap.students==='object')
+            snap.students=Object.keys(snap.students).sort(function(a,b){return Number(a)-Number(b);}).map(function(k){return snap.students[k];});
+          if(Array.isArray(snap.students))snaps[key]=snap;
+        }
+      });
+    });
+    try{snaps[currentStd+'-'+currentSection]=JSON.parse(JSON.stringify(snapshot()));}catch(e){}
+    return snaps;
+  }
+  function buildPlan(rows,overwrite){
+    var snaps=loadSnapshots(),byUid={},byGr={},byName={};
+    Object.keys(snaps).forEach(function(key){
+      (snaps[key].students||[]).forEach(function(st,idx){
+        if(!st||!(String(st.name||'').trim()||String(st.nameEn||'').trim()))return;
+        var e={key:key,idx:idx,st:st,snap:snaps[key]};
+        var uid=cleanUidValue(st.childUid); if(uid)(byUid[uid]=byUid[uid]||[]).push(e);
+        var gr=cleanUidValue(st.grNo); if(gr)(byGr[gr]=byGr[gr]||[]).push(e);
+        var keys={},names=[st.name,st.nameEn];
+        try{if(typeof gujaratiStudentName==='function')names.push(gujaratiStudentName(st));}catch(err){}
+        try{if(typeof englishStudentName==='function')names.push(englishStudentName(st));}catch(err){}
+        names.forEach(function(n){var k=nameKey(n);if(k)keys[k]=1;});
+        Object.keys(keys).forEach(function(k){(byName[k]=byName[k]||[]).push(e);});
+      });
+    });
+    function choose(cands,row){
+      if(!cands||!cands.length)return null;
+      var uniq=[];
+      cands.forEach(function(e){if(uniq.indexOf(e)===-1)uniq.push(e);});
+      var pool=uniq.filter(function(e){return !e.st.leftAfterSem1;});
+      if(pool.length)uniq=pool;
+      if(row.classKey){
+        pool=uniq.filter(function(e){return e.key===row.classKey;});
+        if(pool.length)uniq=pool;
+      }
+      return uniq.length===1?uniq[0]:{ambiguous:true,count:uniq.length};
+    }
+    var matches=[],unmatched=[],ambiguous=[],used={},classStats={};
+    var stats={total:rows.length,matched:0,unmatched:0,ambiguous:0,changedStudents:0,
+      dobFill:0,dobChange:0,dobSame:0,dobBlank:0,dobKeep:0,
+      mobFill:0,mobChange:0,mobSame:0,mobBlank:0,mobKeep:0};
+    rows.forEach(function(row){
+      var found=null;
+      if(row.uid&&byUid[row.uid])found=choose(byUid[row.uid],row);
+      if(!found&&row.gr&&byGr[row.gr])found=choose(byGr[row.gr],row);
+      if(!found){
+        var cands=[];
+        [row.nameEn,row.nameGu].forEach(function(n){
+          var k=nameKey(n); if(k&&byName[k])cands=cands.concat(byName[k]);
+        });
+        found=choose(cands,row);
+      }
+      if(!found){unmatched.push(row);return;}
+      if(found.ambiguous){ambiguous.push(row);return;}
+      var usedKey=found.key+'|'+found.idx;
+      if(used[usedKey]){ambiguous.push(row);return;}
+      used[usedKey]=1;
+      var oldDob=validDob(found.st.dob)||String(found.st.dob||'').trim();
+      var oldMobile=cleanMobile(found.st.parentMobile);
+      var dobAction=!row.dob?'blank':(!oldDob?'fill':(oldDob===row.dob?'same':(overwrite?'change':'keep')));
+      var mobAction=!row.mobile?'blank':(!oldMobile?'fill':(oldMobile===row.mobile?'same':(overwrite?'change':'keep')));
+      var changed=(dobAction==='fill'||dobAction==='change'||mobAction==='fill'||mobAction==='change');
+      matches.push({row:row,entry:found,dobAction:dobAction,mobAction:mobAction,changed:changed});
+      stats['dob'+dobAction.charAt(0).toUpperCase()+dobAction.slice(1)]++;
+      stats['mob'+mobAction.charAt(0).toUpperCase()+mobAction.slice(1)]++;
+      if(changed)stats.changedStudents++;
+      if(!classStats[found.key])classStats[found.key]={matched:0,changed:0};
+      classStats[found.key].matched++;
+      if(changed)classStats[found.key].changed++;
+    });
+    stats.matched=matches.length;stats.unmatched=unmatched.length;stats.ambiguous=ambiguous.length;
+    var changedKeys=[];
+    matches.forEach(function(m){if(m.changed&&changedKeys.indexOf(m.entry.key)===-1)changedKeys.push(m.entry.key);});
+    return {snaps:snaps,matches:matches,unmatched:unmatched,ambiguous:ambiguous,
+      stats:stats,classStats:classStats,changedKeys:changedKeys};
+  }
+  function keyLabel(key){var p=String(key).split('-');return classLabel(Number(p[0]),p[1]);}
+  function rowLabel(row){
+    var nm=row.nameGu||row.nameEn||'(નામ નથી)';
+    return esc(nm)+(row.classKey?' • '+esc(keyLabel(row.classKey)):'')+(row.gr?' • વ.પ. '+esc(row.gr):'');
+  }
+  function renderPreview(){
+    if(!pendingRows)return;
+    var cb=document.getElementById('dobMobileOverwrite');
+    var overwrite=!cb||cb.checked;
+    pendingPlan=buildPlan(pendingRows.list,overwrite);
+    var s=pendingPlan.stats;
+    var html='<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px;margin-top:10px">';
+    html+='<b>શીટમાં '+s.total+' વિદ્યાર્થી મળ્યા.</b> એપમાં ઓળખાયા: <b>'+s.matched+'</b>';
+    if(s.unmatched)html+=' • ઓળખાયા નથી: <b style="color:#b91c1c">'+s.unmatched+'</b>';
+    if(s.ambiguous)html+=' • બે જગ્યાએ મળતા હોવાથી છોડ્યા: <b style="color:#b45309">'+s.ambiguous+'</b>';
+    if(pendingRows.duplicates)html+=' • શીટમાં ડુપ્લિકેટ હરોળ છોડી: '+pendingRows.duplicates;
+    html+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px">';
+    html+='<div style="background:#fff;border-radius:10px;padding:10px"><b>જન્મ તારીખ</b><br>નવી ભરાશે: '+s.dobFill+'<br>બદલાશે: '+s.dobChange+'<br>એ જ છે: '+s.dobSame+'<br>શીટમાં ખાલી/ખોટી: '+s.dobBlank+(s.dobKeep?'<br>જુદી છે પણ એપની જ રહેશે: '+s.dobKeep:'')+'</div>';
+    html+='<div style="background:#fff;border-radius:10px;padding:10px"><b>વાલીનો મોબાઇલ</b><br>નવો ભરાશે: '+s.mobFill+'<br>બદલાશે: '+s.mobChange+'<br>એ જ છે: '+s.mobSame+'<br>શીટમાં ખાલી/ખોટો: '+s.mobBlank+(s.mobKeep?'<br>જુદો છે પણ એપનો જ રહેશે: '+s.mobKeep:'')+'</div>';
+    html+='</div>';
+    var keys=Object.keys(pendingPlan.classStats).sort(function(a,b){
+      var pa=a.split('-'),pb=b.split('-');
+      var sa=Number(pa[0])===103?0:Number(pa[0]),sb=Number(pb[0])===103?0:Number(pb[0]);
+      return sa-sb||pa[1].localeCompare(pb[1]);
+    });
+    if(keys.length){
+      html+='<p style="margin:10px 0 4px"><b>વર્ગ પ્રમાણે:</b> '+keys.map(function(k){
+        var c=pendingPlan.classStats[k];
+        return esc(keyLabel(k))+' '+c.matched+(c.changed?' (બદલાશે '+c.changed+')':'');
+      }).join(' • ')+'</p>';
+    }
+    html+='<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:700"><input id="dobMobileOverwrite" type="checkbox" '+(overwrite?'checked':'')+' onchange="__dobMobilePreviewRefresh()" style="margin-top:3px"><span>એપમાં જુદી વિગત હોય તો શીટની વિગત મૂકો</span></label>';
+    if(pendingPlan.unmatched.length){
+      html+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;color:#b91c1c">ઓળખાયા નથી એ '+pendingPlan.unmatched.length+' વિદ્યાર્થી જુઓ</summary><div style="max-height:180px;overflow:auto;background:#fff;border-radius:10px;padding:10px;margin-top:6px">'+pendingPlan.unmatched.map(rowLabel).join('<br>')+'</div></details>';
+    }
+    if(pendingPlan.ambiguous.length){
+      html+='<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:#b45309">બે જગ્યાએ મળ્યા એ '+pendingPlan.ambiguous.length+' વિદ્યાર્થી જુઓ</summary><div style="max-height:180px;overflow:auto;background:#fff;border-radius:10px;padding:10px;margin-top:6px">'+pendingPlan.ambiguous.map(rowLabel).join('<br>')+'</div></details>';
+    }
+    html+='<button class="btn btn-success" style="font-size:1.05rem;padding:11px 20px;margin-top:12px" onclick="applyDobMobileImport()">✅ જન્મ તારીખ + મોબાઇલ એપમાં લાવો</button>';
+    html+='<p style="margin:8px 0 0;color:#475569">ફક્ત જન્મ તારીખ અને વાલીનો મોબાઇલ બદલાશે. નામ, માર્ક્સ, હાજરી અને ક્રમ એમ જ રહેશે. શીટમાં ખાલી હોય તો એપની વિગત ભૂંસાશે નહીં.</p>';
+    html+='</div>';
+    document.getElementById('dobMobilePreview').innerHTML=html;
+  }
+  window.__dobMobilePreviewRefresh=renderPreview;
+  function readyCheck(){
+    if(!isPrincipal()){status('આ સુવિધા ફક્ત આચાર્ય/એડમિન માટે છે.','#b91c1c');return false;}
+    if(selectedAcadYear()!=='2026-27'){status('આ શીટ 2026-27 ની છે. ઉપર શૈક્ષણિક વર્ષ <b>2026-27</b> પસંદ કરીને ફરી ખોલો.','#b91c1c');return false;}
+    if(window.__entryLocked){status('🔴 Firebase જોડાયેલું નથી, એટલે હાલ વિગત લાવી શકાશે નહીં. ઇન્ટરનેટ આવ્યા પછી ફરી પ્રયત્ન કરો.','#b91c1c');return false;}
+    if(window.__allClassesReady&&!__allClassesReady()){status('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી ફરી દબાવો.','#b45309');return false;}
+    return true;
+  }
+  function schoolOk(){
+    var name=((document.getElementById('schoolName')||{}).value||'');
+    if(/ઝાણું|zanu/i.test(name))return true;
+    return confirm('આ Google Sheet ઝાણું પ્રાથમિક શાળાની છે, પણ હાલ એપમાં શાળા "'+name+'" પસંદ છે. તોય આ શાળામાં વિગત લાવવી છે?');
+  }
+  function fetchCsv(url){
+    return fetch(url,{credentials:'omit'}).then(function(res){
+      return res.text().then(function(text){
+        if(!res.ok)throw new Error('Google એ જવાબ આપ્યો નહીં ('+res.status+')');
+        if(/^\s*<!doctype|^\s*<html/i.test(text))throw new Error('શીટ ખૂલી નહીં, લોગિન માંગે છે');
+        return parseDelimitedText(text)[0].rows;
+      });
+    });
+  }
+  function fetchJsonp(id,gidPart){
+    return new Promise(function(resolve,reject){
+      var cb='__dobMobileCb'+Date.now();
+      var sc=document.createElement('script');
+      var timer=setTimeout(function(){cleanup();reject(new Error('જવાબ આવતા વાર લાગી'));},25000);
+      function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=undefined;}if(sc.parentNode)sc.parentNode.removeChild(sc);}
+      window[cb]=function(obj){
+        cleanup();
+        try{
+          if(!obj||obj.status==='error'){
+            reject(new Error((obj&&obj.errors&&obj.errors[0]&&(obj.errors[0].detailed_message||obj.errors[0].message))||'શીટ વંચાઈ નહીં'));
+            return;
+          }
+          var rows=(obj.table.rows||[]).map(function(r){
+            return (r.c||[]).map(function(cell){
+              if(!cell)return '';
+              if(cell.f!==undefined&&cell.f!==null)return String(cell.f);
+              return String(cell.v===undefined||cell.v===null?'':cell.v);
+            });
+          });
+          resolve(rows);
+        }catch(err){reject(err);}
+      };
+      sc.onerror=function(){cleanup();reject(new Error('શીટ સુધી પહોંચાયું નહીં'));};
+      sc.src='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?headers=0&tqx=out:json;responseHandler:'+cb+gidPart;
+      document.head.appendChild(sc);
+    });
+  }
+  async function fetchSheet(link){
+    var m=String(link||'').match(/spreadsheets\/d\/([-\w]+)/);
+    if(!m)throw new Error('લિંક બરાબર નથી');
+    var id=m[1],gid=(String(link).match(/[?&#]gid=(\d+)/)||[])[1];
+    var gidPart=gid?('&gid='+gid):'';
+    var attempts=[
+      {name:'રસ્તો 1',get:function(){return fetchCsv('https://docs.google.com/spreadsheets/d/'+id+'/export?format=csv'+gidPart);}},
+      {name:'રસ્તો 2',get:function(){return fetchCsv('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=0'+gidPart);}},
+      {name:'રસ્તો 3',get:function(){return fetchJsonp(id,gidPart);}}
+    ];
+    var successes=[],errors=[];
+    for(var i=0;i<attempts.length;i++){
+      try{
+        var parsed=parseRows(await attempts[i].get());
+        if(parsed.list.length)successes.push({parsed:parsed,method:attempts[i].name});
+        else errors.push(attempts[i].name+': વિદ્યાર્થી મળ્યા નથી');
+      }catch(err){errors.push(attempts[i].name+': '+(err&&err.message?err.message:err));}
+    }
+    if(!successes.length)throw new Error(errors.join(' | '));
+    successes.sort(function(a,b){return b.parsed.list.length-a.parsed.list.length;});
+    return successes[0];
+  }
+  window.fetchDobMobileSheet=async function(){
+    if(fetching)return;
+    if(!readyCheck())return;
+    if(!schoolOk())return;
+    fetching=true;
+    status('શીટ વાંચું છું… આખી શાળાની શીટ છે એટલે થોડી વાર લાગશે.');
+    try{
+      var got=await fetchSheet(document.getElementById('dobMobileLink').value);
+      pendingRows=got.parsed;
+      renderPreview();
+      status('✅ શીટ વંચાઈ ગઈ. નીચેની ઝલક ચકાસીને લીલું બટન દબાવો.','#14532d');
+    }catch(err){
+      status('❌ શીટ વંચાઈ નહીં. Google Sheet માં <b>Share → લિંક ધરાવનાર કોઈપણ જોઈ શકે (Viewer)</b> છે કે નહીં એ ચકાસો, અથવા નીચેથી શીટની Excel/CSV ફાઇલ અપલોડ કરો.<br><small>'+esc(err&&err.message?err.message:err)+'</small>','#b91c1c');
+    }
+    fetching=false;
+  };
+  window.importDobMobileFile=async function(ev){
+    var file=ev.target.files[0]; if(!file)return;
+    if(!readyCheck()){ev.target.value='';return;}
+    if(!schoolOk()){ev.target.value='';return;}
+    status('ફાઇલ વાંચું છું…');
+    try{
+      var sheets=await parseExcelRows(file),best=null,errors=[];
+      sheets.forEach(function(sh){
+        try{
+          var parsed=parseRows(sh.rows);
+          if(!best||parsed.list.length>best.list.length)best=parsed;
+        }catch(err){errors.push(err.message);}
+      });
+      if(!best||!best.list.length)throw new Error(errors.join(' | ')||'ફાઇલમાં વિદ્યાર્થી મળ્યા નથી');
+      pendingRows=best;
+      renderPreview();
+      status('✅ ફાઇલ વંચાઈ ગઈ. નીચેની ઝલક ચકાસીને લીલું બટન દબાવો.','#14532d');
+    }catch(err){
+      status('❌ ફાઇલ વંચાઈ નહીં: '+esc(err&&err.message?err.message:err),'#b91c1c');
+    }
+    ev.target.value='';
+  };
+  window.applyDobMobileImport=async function(){
+    if(applying||!pendingRows)return;
+    if(!readyCheck())return;
+    var cb=document.getElementById('dobMobileOverwrite');
+    var plan=buildPlan(pendingRows.list,!cb||cb.checked);
+    pendingPlan=plan;
+    if(!plan.matches.length){status('એપમાં એક પણ વિદ્યાર્થી ઓળખાયો નથી, એટલે કંઈ બદલ્યું નથી.','#b91c1c');return;}
+    var changeCount=plan.stats.dobChange+plan.stats.mobChange;
+    if(changeCount&&!confirm('એપમાં જુદી હોય એવી '+changeCount+' વિગત શીટ મુજબ બદલાશે.\n\nઆગળ વધવું છે?'))return;
+    applying=true;
+    status('વિગતો એપમાં મૂકીને Firebase માં સેવ કરું છું… થોડી વાર રાહ જુઓ.','#92400e');
+    try{
+      var backupKey='parinam_dob_mobile_backup_'+(window.__schoolId||'home')+'_'+selectedAcadYear();
+      if(!localStorage.getItem(backupKey)){
+        localStorage.setItem(backupKey,JSON.stringify(plan.matches.filter(function(m){return m.changed;}).map(function(m){
+          return {classKey:m.entry.key,name:m.entry.st.name||m.entry.st.nameEn||'',grNo:m.entry.st.grNo||'',
+            oldDob:m.entry.st.dob||'',oldMobile:m.entry.st.parentMobile||''};
+        })));
+      }
+    }catch(e){}
+    plan.matches.forEach(function(m){
+      if(m.dobAction==='fill'||m.dobAction==='change')m.entry.st.dob=m.row.dob;
+      if(m.mobAction==='fill'||m.mobAction==='change')m.entry.st.parentMobile=m.row.mobile;
+    });
+    var keysToSave=plan.changedKeys.slice();
+    try{
+      JSON.parse(localStorage.getItem(pendingCloudKey())||'[]').forEach(function(k){
+        if(plan.snaps[k]&&keysToSave.indexOf(k)===-1)keysToSave.push(k);
+      });
+    }catch(e){}
+    keysToSave.forEach(function(key){
+      var snap=plan.snaps[key]; if(!snap)return;
+      var p=key.split('-');
+      snap.acadYear=selectedAcadYear();
+      snap.schoolId=window.__schoolId||'home';
+      snap.currentStd=Number(p[0]);snap.currentSection=p[1];
+      try{localStorage.setItem(classKey(key),JSON.stringify(snap));}catch(e){}
+    });
+    var curKey=currentStd+'-'+currentSection;
+    if(keysToSave.indexOf(curKey)>-1&&plan.snaps[curKey]){
+      students=JSON.parse(JSON.stringify(plan.snaps[curKey].students||[]));
+      if(typeof renderTable==='function')renderTable();
+      var ev=document.getElementById('view-entry');
+      if(ev&&!ev.classList.contains('hidden')&&typeof renderEntry==='function'){try{renderEntry();}catch(e){}}
+      if(typeof updateClassCount==='function')updateClassCount();
+    }
+    var results=await Promise.all(keysToSave.map(function(key){
+      return cloudSaveClass(key,plan.snaps[key])
+        .then(function(ok){return {key:key,ok:!!ok};})
+        .catch(function(){return {key:key,ok:false};});
+    }));
+    var failed=results.filter(function(r){return !r.ok;}).map(function(r){return r.key;});
+    try{
+      if(failed.length)localStorage.setItem(pendingCloudKey(),JSON.stringify(failed));
+      else localStorage.removeItem(pendingCloudKey());
+    }catch(e){}
+    applying=false;
+    if(failed.length){
+      status('⚠️ વિગતો આ ડિવાઇસમાં આવી ગઈ, પણ આ વર્ગો Firebase માં ગયા નથી: <b>'+esc(failed.map(keyLabel).join(', '))+'</b>. ઇન્ટરનેટ ચકાસીને ફરી લીલું બટન દબાવો.','#b91c1c');
+      renderPreview();
+      return;
+    }
+    var msg='✅ થઈ ગયું! '+plan.stats.matched+' વિદ્યાર્થી ઓળખાયા, '+plan.stats.changedStudents+' વિદ્યાર્થીની જન્મ તારીખ/મોબાઇલ અપડેટ થયા અને Firebase માં સેવ થઈ ગયું.';
+    if(!plan.stats.unmatched&&!plan.stats.ambiguous){
+      try{localStorage.setItem(doneKey(),'1');}catch(e){}
+      syncBtn();
+      msg+='<br>બધા વિદ્યાર્થી ઓળખાઈ ગયા, એટલે આ એક વખતનું બટન હવે બંધ થઈ ગયું છે.';
+      document.getElementById('dobMobilePreview').innerHTML='';
+      pendingRows=null;pendingPlan=null;
+    }else{
+      msg+='<br>ઓળખાયા નથી એવા '+(plan.stats.unmatched+plan.stats.ambiguous)+' વિદ્યાર્થી બાકી છે, એટલે બટન હાલ રહેશે. નામ/વ.પ. નંબર સુધારીને ફરી શીટ વાંચી શકાશે.';
+      renderPreview();
+    }
+    status(msg,'#14532d');
+  };
+  window.openDobMobileImport=function(){
+    if(!isPrincipal()){alert('આ સુવિધા ફક્ત આચાર્ય/એડમિન માટે છે.');return;}
+    var ov=document.getElementById('dobMobileOverlay');
+    if(!ov){
+      ov=document.createElement('div');
+      ov.id='dobMobileOverlay';
+      ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10003;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+      ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;max-width:760px;width:100%;box-sizing:border-box">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#9a3412">📅 જન્મ તારીખ + વાલીનો મોબાઇલ</h2>'+
+        '<button class="btn" onclick="document.getElementById(\'dobMobileOverlay\').style.display=\'none\'">બંધ કરો</button></div>'+
+        '<p style="color:#475569">આ <b>એક વખતની</b> સુવિધા છે. આખી શાળાની Google Sheet માંથી ફક્ત <b>જન્મ તારીખ</b> અને <b>વાલીનો મોબાઇલ નંબર</b> આવશે. વિદ્યાર્થી ચાઈલ્ડ યુઆઈડી, વ.પ. નંબર અને નામથી ઓળખાશે.</p>'+
+        '<input id="dobMobileLink" type="url" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.95rem">'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">'+
+        '<button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="fetchDobMobileSheet()">શીટ વાંચો</button>'+
+        '<label class="btn" style="margin:0">અથવા Excel/CSV ફાઇલ અપલોડ કરો<input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importDobMobileFile(event)" hidden></label></div>'+
+        '<p id="dobMobileStatus" style="font-weight:700"></p>'+
+        '<div id="dobMobilePreview"></div></div>';
+      document.body.appendChild(ov);
+    }
+    ov.style.display='flex';
+    var link=document.getElementById('dobMobileLink');
+    if(!link.value)link.value=DEFAULT_LINK;
+    if(pendingRows)renderPreview();
+    if(selectedAcadYear()!=='2026-27')status('આ શીટ 2026-27 ની છે. ઉપર શૈક્ષણિક વર્ષ <b>2026-27</b> પસંદ કરીને ફરી ખોલો.','#b91c1c');
+    else if(window.__entryLocked)status('🔴 Firebase જોડાયેલું નથી. ઇન્ટરનેટ આવ્યા પછી “શીટ વાંચો” દબાવો.','#b91c1c');
+    else if(window.__allClassesReady&&!__allClassesReady())status('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી “શીટ વાંચો” દબાવો.','#b45309');
+    else status('લિંક તૈયાર છે. “શીટ વાંચો” દબાવો એટલે પહેલા ઝલક દેખાશે, સીધું કંઈ બદલાશે નહીં.');
+  };
+  syncBtn();
+})();
+</script>
+
+<script>
+// ===== વાલીઓને માર્કશીટ / HPC કાર્ડ મોકલો : સીધી 2 PDF અથવા ખાનગી લિંક =====
+// મુખ્ય રીત: રંગીન PDF + બ્લેક-એન્ડ-વ્હાઇટ PDF, બંને એકસાથે WhatsApp માં.
+// બીજી રીત: દરેક વિદ્યાર્થીની અલગ ખાનગી લિંક, જેમાંથી વાલી બંને PDF ડાઉનલોડ કરે.
 (function(){
   var filter='all', publishing=false, publicData=null;
+  var mode='pdf', pdfBusy={}, pdfCache={}, pdfLibPromise=null;
+  function canShareFiles(files){
+    try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:files}));}
+    catch(e){return false;}
+  }
+  var shareTwoPdfs=false, shareOnePdf=false;
+  try{
+    var testPdf=new File(['x'],'test.pdf',{type:'application/pdf'});
+    var testPdf2=new File(['x'],'test2.pdf',{type:'application/pdf'});
+    shareOnePdf=canShareFiles([testPdf]);
+    shareTwoPdfs=canShareFiles([testPdf,testPdf2]);
+  }catch(e){}
 
   var css=document.createElement('style');
   css.textContent=
@@ -9543,7 +9999,38 @@ addStudent=function(){
   '.psend-btn.wa{background:#16a34a;border-color:#16a34a;color:#fff}'+
   '.psend-btn:disabled{opacity:.45;cursor:not-allowed}'+
   '.psend-btn.small{padding:6px 9px;font-size:.85rem}'+
-  '#parentSendStatus{font-weight:800;margin:8px 0 0;min-height:1.3em}'+
+  '#parentSendStatus{font-weight:800;margin:8px 0 0;min-height:1.3em;position:sticky;bottom:0;background:#fff;padding:8px 4px;border-top:1px solid #e2e8f0}'+
+  '.psend-mode{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px}'+
+  '.psend-mode-btn{flex:1 1 180px;border:2px solid #cbd5e1;background:#fff;color:#334155;border-radius:12px;padding:11px 12px;font-family:inherit;font-size:1rem;font-weight:900;cursor:pointer}'+
+  '.psend-mode-btn.active{background:#14532d;border-color:#14532d;color:#fff}'+
+  '.pdf-stage{position:fixed;left:-10000px;top:0;width:734px;background:#fff;z-index:-1}'+
+  '.pdf-stage .report{width:734px;max-width:734px;margin:0;box-sizing:border-box}'+
+  '.pdf-stage .ms-page{width:734px;height:1051px;box-sizing:border-box;overflow:hidden}'+
+  '.pdf-stage .hpc-card{width:734px;min-height:1051px;box-sizing:border-box}'+
+  '.pdf-stage .hpc-card:not(.nipun-report){padding:9px 12px!important}'+
+  '.pdf-stage .hpc-card .hpc-print-head{padding-bottom:4px;margin-bottom:6px;font-size:9.5pt;line-height:1.3}'+
+  '.pdf-stage .hpc-card .hpc-print-head h2{font-size:16pt}'+
+  '.pdf-stage .hpc-card .info-grid{grid-template-columns:2fr 1fr 1fr 1fr;gap:6px;padding:8px 2px 2px}'+
+  '.pdf-stage .hpc-card .info-wide{grid-column:span 2}'+
+  '.pdf-stage .hpc-card .info-grid>div:nth-child(6){grid-column:span 2}'+
+  '.pdf-stage .hpc-card .info-grid>div{padding:6px 9px}'+
+  '.pdf-stage .hpc-card .info-grid span{font-size:8.5pt;line-height:1.25}'+
+  '.pdf-stage .hpc-card .info-grid b{font-size:11pt;line-height:1.3}'+
+  '.pdf-stage .hpc-card .info-wide b{font-size:15pt}'+
+  '.pdf-stage .hpc-card .hpc-legend{margin:4px 0 1px;font-size:9.5pt}'+
+  '.pdf-stage .hpc-card table{font-size:9pt!important;margin-top:3px!important;line-height:1.3;table-layout:fixed}'+
+  '.pdf-stage .hpc-card th,.pdf-stage .hpc-card td{padding:3px 5px!important}'+
+  '.pdf-stage .hpc-card th:nth-child(n+3){font-size:8.5pt}'+
+  '.pdf-stage .hpc-card .hpc-sym{font-size:13pt}'+
+  '.pdf-stage .hpc-card .hpc-lvl{font-size:13pt;width:64px}'+
+  '.pdf-stage .hpc-card .hpc-print-notes{display:grid;grid-template-columns:1fr 1fr!important;gap:6px 12px;margin-top:7px;font-size:9pt;line-height:1.3}'+
+  '.pdf-stage .hpc-card .hpc-print-notes div{padding:5px 8px;min-height:32px}'+
+  '.pdf-stage .hpc-card .sign-row{padding:30px 16px 12px}'+
+  '.pdf-stage .hpc-card th.hpc-sem1{background:#fef3c7}'+
+  '.pdf-stage .hpc-card th.hpc-sem2{background:#dcfce7}'+
+  '.pdf-stage .hpc-card .hpc-sem2-start{border-left:2.5px solid #64748b!important}'+
+  '.pdf-bw,.pdf-bw *{color:#000!important;border-color:#000!important;box-shadow:none!important;text-shadow:none!important;background-color:#fff!important;background-image:none!important}'+
+  '.pdf-bw .fancy-head,.pdf-bw .hpc-print-head{border-bottom:2.5px solid #000!important}'+
   '#parentMarksheetPage{min-height:100vh;background:#eef2f7}'+
   '.pm-top{position:sticky;top:0;z-index:20;background:#14532d;color:#fff;padding:13px 14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}'+
   '.pm-top-inner{max-width:900px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}'+
@@ -9552,12 +10039,13 @@ addStudent=function(){
   '.pm-student{font-size:1.35rem;font-weight:900;line-height:1.25}'+
   '.pm-meta{font-weight:700;opacity:.95}'+
   '.pm-pdf-btn{background:#fff;color:#14532d;border:0;border-radius:12px;padding:13px 18px;font-family:inherit;font-size:1.05rem;font-weight:900;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}'+
+  '.pm-pdf-btn:disabled{opacity:.65;cursor:wait}'+
   '.pm-wrap{max-width:900px;margin:14px auto;padding:0 10px 34px;box-sizing:border-box}'+
   '.pm-note{background:#fff;border:1.5px solid #bbf7d0;border-radius:12px;padding:11px 13px;margin-bottom:12px;font-weight:700;color:#14532d;line-height:1.55}'+
   '.pm-scroll{overflow-x:auto;background:#fff;border-radius:12px;padding:10px;box-sizing:border-box}'+
   '.pm-scroll .report{min-width:720px}'+
   '.pm-chip{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 10px;font-weight:900;margin:3px 4px 0 0}'+
-  '@media(max-width:640px){.psend-box{padding:12px}.psend-actions{flex:1 1 100%}.psend-btn.wa{flex:1;justify-content:center}.pm-pdf-btn{flex:1 1 100%}}'+
+  '@media(max-width:640px){.psend-box{padding:12px}.psend-actions{flex:1 1 100%}.psend-btn.wa{flex:1 1 100%;justify-content:center}.pm-pdf-btn{flex:1 1 100%}}'+
   '@media print{.pm-top,.pm-note{display:none!important}}';
   document.head.appendChild(css);
 
@@ -9636,11 +10124,19 @@ addStudent=function(){
         x.built=buildFor(x.st,x.i);
         x.hasData=!!x.built.hasData;
         x.published=!!(x.info.token&&x.info.hash===x.built.hash);
+        x.colorReady=isPdfReady(x,false);
+        x.bwReady=isPdfReady(x,true);
+        x.pdfReady=x.colorReady&&x.bwReady;
         x.changed=!!(x.info.token&&x.info.hash&&x.info.hash!==x.built.hash);
         x.link=x.info.token?parentLink(x.info.token):'';
         return x;
       });
   }
+  function pdfCacheKey(x,bw){
+    return [selectedAcadYear(),currentStd,currentSection,x.i,x.built.hash,bw?'bw':'color'].join('|');
+  }
+  function isPdfReady(x,bw){return !!pdfCache[pdfCacheKey(x,bw)];}
+  function cachedPdf(x,bw){return pdfCache[pdfCacheKey(x,bw)]||null;}
   function findRow(idx){
     var rows=rowData();
     for(var i=0;i<rows.length;i++)if(rows[i].i===idx)return rows[i];
@@ -9680,6 +10176,17 @@ addStudent=function(){
   function statusOf(x){
     if(!x.hasData)return {text:'માર્ક્સ / HPC ભરાયું નથી',bg:'#fee2e2',fg:'#991b1b'};
     if(!x.mobile)return {text:'મોબાઇલ નંબર નથી',bg:'#fee2e2',fg:'#991b1b'};
+    if(mode==='pdf'){
+      var colorDone=x.info.pdfColorHash===x.built.hash;
+      var bwDone=x.info.pdfBwHash===x.built.hash;
+      if(x.info.sentAt&&x.info.pdfHash&&x.info.pdfHash!==x.built.hash)
+        return {text:'માર્ક્સ/વિગત બદલાઈ છે — ફરી 2 PDF મોકલો',bg:'#ffedd5',fg:'#9a3412'};
+      if(x.info.sentAt)return {text:'2 PDF મોકલેલી ✓ '+fmtTime(x.info.sentAt),bg:'#dcfce7',fg:'#166534'};
+      if(colorDone&&!bwDone)return {text:'રંગીન PDF મોકલી — બ્લેક-વ્હાઇટ બાકી',bg:'#fef3c7',fg:'#92400e'};
+      if(bwDone&&!colorDone)return {text:'બ્લેક-વ્હાઇટ PDF મોકલી — રંગીન બાકી',bg:'#fef3c7',fg:'#92400e'};
+      if(x.pdfReady)return {text:'2 PDF તૈયાર — હવે WhatsApp કરો',bg:'#dbeafe',fg:'#1e40af'};
+      return {text:'2 PDF મોકલવાની બાકી',bg:'#fef3c7',fg:'#92400e'};
+    }
     if(x.changed)return {text:'માર્ક્સ/વિગત બદલાઈ છે — લિંક અપડેટ કરો',bg:'#ffedd5',fg:'#9a3412'};
     if(!x.published)return {text:'લિંક તૈયાર નથી',bg:'#fef3c7',fg:'#92400e'};
     if(x.info.sentAt)return {text:'મોકલેલું ✓ '+fmtTime(x.info.sentAt),bg:'#dcfce7',fg:'#166534'};
@@ -9693,6 +10200,105 @@ addStudent=function(){
       'આ લિંક ફક્ત તમારા બાળકની માર્કશીટ માટે છે, બીજા કોઈને મોકલશો નહીં.';
     return 'https://wa.me/91'+x.mobile+'?text='+encodeURIComponent(msg);
   }
+
+  function thingOf(x){
+    return x.built.kind==='hpc'?'નું HPC કાર્ડ':(x.built.kind==='sem1'?'ની પ્રથમ સત્ર માર્કશીટ':'ની વાર્ષિક માર્કશીટ');
+  }
+  function shareText(x){
+    var school=valSafe('schoolName')||'શાળા';
+    return 'નમસ્તે, '+school+' તરફથી '+displayStudentName(x.st)+' ('+classLabel(currentStd,currentSection)+')'+thingOf(x)+' મોકલું છું.\n\n'+
+      'બે PDF છે: એક રંગીન અને એક બ્લેક-એન્ડ-વ્હાઇટ. પ્રિન્ટ કરાવવી હોય તો બ્લેક-એન્ડ-વ્હાઇટ વાળી કરાવજો.';
+  }
+  function chatHref(x){
+    var school=valSafe('schoolName')||'શાળા';
+    var msg='નમસ્તે, '+school+' તરફથી '+displayStudentName(x.st)+' ('+classLabel(currentStd,currentSection)+')'+thingOf(x)+' મોકલું છું.';
+    return 'https://wa.me/91'+x.mobile+'?text='+encodeURIComponent(msg);
+  }
+  function safeFileBase(v){
+    return String(v||'માર્કશીટ').replace(/[\\\/:*?"<>|]/g,' ').replace(/\s+/g,' ').trim().slice(0,120)||'માર્કશીટ';
+  }
+  function loadScriptOnce(src){
+    return new Promise(function(resolve,reject){
+      var old=document.querySelector('script[src="'+src+'"]');
+      if(old){old.addEventListener('load',resolve);old.addEventListener('error',reject);return;}
+      var sc=document.createElement('script');sc.src=src;sc.async=true;
+      sc.onload=resolve;sc.onerror=function(){reject(new Error('PDF બનાવવાનું સાધન લોડ થયું નથી'));};
+      document.head.appendChild(sc);
+    });
+  }
+  function ensurePdfLibs(){
+    if(window.html2canvas&&window.jspdf&&window.jspdf.jsPDF)return Promise.resolve();
+    if(pdfLibPromise)return pdfLibPromise;
+    pdfLibPromise=loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js')
+      .then(function(){return loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');})
+      .then(function(){
+        if(!window.html2canvas||!window.jspdf||!window.jspdf.jsPDF)throw new Error('PDF બનાવવાનું સાધન લોડ થયું નથી');
+      })
+      .catch(function(e){pdfLibPromise=null;throw e;});
+    return pdfLibPromise;
+  }
+  async function makePdfFromHtml(html,kind,filename,bw){
+    await ensurePdfLibs();
+    if(document.fonts&&document.fonts.ready){
+      try{await Promise.race([document.fonts.ready,new Promise(function(r){setTimeout(r,1500);})]);}catch(e){}
+    }
+    var stage=document.createElement('div');
+    stage.className='pdf-stage'+(bw?' pdf-bw':'');
+    stage.innerHTML=sanitizeHtml(html);
+    document.body.appendChild(stage);
+    var hadInk=document.body.classList.contains('ink-save');
+    if(hadInk)document.body.classList.remove('ink-save');
+    try{
+      var pages;
+      if(kind==='hpc')pages=Array.prototype.slice.call(stage.querySelectorAll('.hpc-card'));
+      else pages=Array.prototype.slice.call(stage.querySelectorAll('.ms-page'));
+      if(!pages.length){
+        var one=stage.querySelector('.report')||stage.firstElementChild;
+        if(!one)throw new Error('માર્કશીટનું પેજ મળ્યું નથી');
+        pages=[one];
+      }
+      var pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+      for(var i=0;i<pages.length;i++){
+        var canvas=await window.html2canvas(pages[i],{
+          scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false
+        });
+        var img=canvas.toDataURL('image/jpeg',0.92);
+        var w=194,h=canvas.height*w/canvas.width;
+        if(h>281){h=281;w=canvas.width*h/canvas.height;}
+        if(i>0)pdf.addPage();
+        pdf.addImage(img,'JPEG',(210-w)/2,(297-h)/2,w,h);
+      }
+      var blob=pdf.output('blob');
+      try{return new File([blob],filename,{type:'application/pdf'});}
+      catch(e){blob.name=filename;return blob;}
+    }finally{
+      stage.remove();
+      if(hadInk)document.body.classList.add('ink-save');
+    }
+  }
+  function pdfFileName(x,bw){
+    return safeFileBase(displayStudentName(x.st)+' - '+classLabel(currentStd,currentSection)+' - '+x.built.label)+
+      ' - '+(bw?'બ્લેક એન્ડ વ્હાઇટ':'રંગીન')+'.pdf';
+  }
+  async function getPdfFile(x,bw){
+    var key=pdfCacheKey(x,bw);
+    if(pdfCache[key])return pdfCache[key];
+    var file=await makePdfFromHtml(x.built.html,x.built.kind,pdfFileName(x,bw),bw);
+    pdfCache[key]=file;
+    return file;
+  }
+  async function preparePdfs(x){
+    var color=await getPdfFile(x,false);
+    var bwFile=await getPdfFile(x,true);
+    return [color,bwFile];
+  }
+  function downloadFile(file){
+    var url=URL.createObjectURL(file);
+    var a=document.createElement('a');a.href=url;a.download=file.name||'માર્કશીટ.pdf';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  }
+  function pdfErrorText(e){return esc((e&&(e.code||e.message))||e||'ભૂલ');}
   function renderParentSend(){
     var body=document.getElementById('parentSendBody');
     if(!body)return;
@@ -9711,20 +10317,40 @@ addStudent=function(){
       return true;
     });
     var html='';
-    html+='<div class="psend-steps"><b>'+esc(classLabel(currentStd,currentSection))+' • '+esc(selectedAcadYear())+'</b><br>'+
-      '<b>1.</b> પહેલા નીચેનું બટન દબાવી બધાની લિંક તૈયાર કરો. &nbsp;<b>2.</b> દરેક વિદ્યાર્થી સામે <b>WhatsApp મોકલો</b> દબાવો. &nbsp;<b>3.</b> WhatsApp ખૂલે એમાં <b>Send</b> દબાવો.<br>'+
-      '<span style="color:#475569">દરેક વાલીને ફક્ત પોતાના બાળકની અલગ લિંક જશે. માર્ક્સ બદલો તો ફરી “લિંક અપડેટ કરો” દબાવજો, એ જ લિંકમાં નવી માર્કશીટ દેખાશે.</span></div>';
-    if(!isHttp)html+='<div style="background:#fee2e2;border:1.5px solid #fca5a5;color:#991b1b;border-radius:12px;padding:10px 12px;font-weight:800">⚠️ આ ફાઈલ લોકલ ખુલી છે. વાલીને લિંક કામ કરે એ માટે GitHub વાળી એપની લિંકમાંથી મોકલો.</div>';
+    html+='<div class="psend-mode">'+
+      '<button class="psend-mode-btn'+(mode==='pdf'?' active':'')+'" onclick="setParentSendMode(\'pdf\')">📄 2 PDF મોકલો</button>'+
+      '<button class="psend-mode-btn'+(mode==='link'?' active':'')+'" onclick="setParentSendMode(\'link\')">🔗 લિંક મોકલો</button></div>';
+    if(mode==='pdf'){
+      html+='<div class="psend-steps"><b>'+esc(classLabel(currentStd,currentSection))+' • '+esc(selectedAcadYear())+'</b><br>';
+      if(shareTwoPdfs){
+        html+='<b>1.</b> વિદ્યાર્થી સામે <b>2 PDF WhatsApp કરો</b> દબાવો. &nbsp;<b>2.</b> ખૂલે એમાં WhatsApp પસંદ કરી વાલીની ચેટ પસંદ કરો. &nbsp;<b>3.</b> Send દબાવો.<br>';
+      }else if(shareOnePdf){
+        html+='આ બ્રાઉઝરમાં બે PDF એકસાથે જતી નથી, એટલે <b>રંગીન PDF</b> અને <b>બ્લેક-વ્હાઇટ PDF</b> એક પછી એક મોકલો.<br>';
+      }else{
+        html+='આ બ્રાઉઝરમાં સીધી PDF જતી નથી. બંને PDF ડાઉનલોડ કરી, <b>ચેટ ખોલો</b> દબાવી WhatsApp માં જોડીને મોકલો. મોબાઇલ Chrome માં સીધી જશે.<br>';
+      }
+      html+='<span style="color:#475569">વાલીને બે PDF જશે: એક રંગીન અને એક બ્લેક-એન્ડ-વ્હાઇટ (પ્રિન્ટ માટે).</span><br>'+
+        '<span style="color:#475569">નંબર સેવ ન હોય અને પહેલા ચેટ પણ ન હોય તો પહેલા <b>💬 ચેટ ખોલો</b> દબાવી એક સંદેશ મોકલો, પાછા આવીને 2 PDF મોકલો. એ ચેટ ઉપર દેખાશે.</span></div>';
+      if(!isHttp)html+='<div style="background:#fee2e2;border:1.5px solid #fca5a5;color:#991b1b;border-radius:12px;padding:10px 12px;font-weight:800">⚠️ PDF બનાવવા ઇન્ટરનેટ જોઈશે. WhatsApp માં સીધી PDF જાય એ માટે GitHub વાળી એપની લિંકથી ખોલો.</div>';
+      else html+='<div style="color:#475569;font-weight:700">⚠️ PDF બનાવવા ઇન્ટરનેટ જોઈશે.</div>';
+    }else{
+      html+='<div class="psend-steps"><b>'+esc(classLabel(currentStd,currentSection))+' • '+esc(selectedAcadYear())+'</b><br>'+
+        '<b>1.</b> પહેલા નીચેનું બટન દબાવી બધાની લિંક તૈયાર કરો. &nbsp;<b>2.</b> દરેક વિદ્યાર્થી સામે <b>WhatsApp મોકલો</b> દબાવો. &nbsp;<b>3.</b> WhatsApp ખૂલે એમાં <b>Send</b> દબાવો.<br>'+
+        '<span style="color:#475569">દરેક વાલીને ફક્ત પોતાના બાળકની અલગ લિંક જશે. લિંક ખોલીને વાલી રંગીન અને બ્લેક-એન્ડ-વ્હાઇટ, બંને PDF ડાઉનલોડ કરી શકશે. માર્ક્સ બદલો તો ફરી “લિંક અપડેટ કરો” દબાવજો, એ જ લિંકમાં નવી માર્કશીટ દેખાશે.</span></div>';
+      if(!isHttp)html+='<div style="background:#fee2e2;border:1.5px solid #fca5a5;color:#991b1b;border-radius:12px;padding:10px 12px;font-weight:800">⚠️ આ ફાઈલ લોકલ ખુલી છે. વાલીને લિંક કામ કરે એ માટે GitHub વાળી એપની લિંકમાંથી મોકલો.</div>';
+    }
     html+='<div class="psend-summary">'+
       '<span class="psend-chip">કુલ '+rows.length+'</span>'+
       '<span class="psend-chip">મોબાઇલ છે '+withMobile+'</span>'+
-      '<span class="psend-chip">લિંક તૈયાર '+published+'</span>'+
+      (mode==='link'?'<span class="psend-chip">લિંક તૈયાર '+published+'</span>':'')+
       '<span class="psend-chip">મોકલેલા '+sent+'</span>'+
       '<span class="psend-chip">બાકી '+pending+'</span>'+(noData?'<span class="psend-chip" style="background:#fee2e2;border-color:#fca5a5;color:#991b1b">માર્ક્સ બાકી '+noData+'</span>':'')+'</div>';
-    html+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
-      '<button class="btn btn-success" style="font-size:1.02rem;padding:11px 16px" '+(publishing?'disabled':'')+' onclick="parentSendPublishAll(false)">'+
-      (needPublish?'🔗 '+needPublish+' વિદ્યાર્થીની લિંક તૈયાર / અપડેટ કરો':'✅ બધી લિંક અપડેટ છે')+'</button>'+
-      '<button class="psend-btn small" '+(publishing?'disabled':'')+' onclick="parentSendPublishAll(true)">ફરી બધી અપડેટ કરો</button></div>';
+    if(mode==='link'){
+      html+='<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+
+        '<button class="btn btn-success" style="font-size:1.02rem;padding:11px 16px" '+((publishing||!needPublish)?'disabled':'')+' onclick="parentSendPublishAll(false)">'+
+        (needPublish?'🔗 '+needPublish+' વિદ્યાર્થીની લિંક તૈયાર / અપડેટ કરો':'✅ બધી લિંક અપડેટ છે')+'</button>'+
+        '<button class="psend-btn small" '+(publishing?'disabled':'')+' onclick="parentSendPublishAll(true)">ફરી બધી અપડેટ કરો</button></div>';
+    }
     html+='<div class="psend-filters">'+
       [['all','બધા'],['pending','મોકલવાના બાકી'],['sent','મોકલેલા ✓'],['nomobile','નંબર નથી']].map(function(f){
         return '<button class="psend-filter'+(filter===f[0]?' active':'')+'" onclick="setParentSendFilter(\''+f[0]+'\')">'+f[1]+'</button>';
@@ -9738,20 +10364,44 @@ addStudent=function(){
         '<div class="psend-sub">'+esc(x.built.label)+(x.mobile?' • 📱 '+esc(x.mobile):'')+(x.st.grNo?' • વ.પ. '+esc(x.st.grNo):'')+'</div>'+
         '<span class="psend-status" style="background:'+st.bg+';color:'+st.fg+'">'+esc(st.text)+'</span></div>'+
         '<div class="psend-actions">';
-      if(x.published&&x.mobile&&x.hasData&&isHttp){
-        html+='<a class="psend-btn wa" target="_blank" rel="noopener" href="'+esc(waHref(x))+'" onclick="markParentSent('+x.i+')">💬 '+(x.info.sentAt?'ફરી WhatsApp મોકલો':'WhatsApp મોકલો')+'</a>';
+      if(mode==='pdf'){
+        var busy=!!pdfBusy[x.i];
+        if(x.hasData&&x.mobile&&shareTwoPdfs){
+          html+='<button class="psend-btn wa" '+(busy?'disabled':'')+' onclick="shareParentPdfs('+x.i+')">'+
+            (busy?'⏳ PDF બને છે…':(x.info.sentAt?'📄 ફરી 2 PDF મોકલો':(x.pdfReady?'💬 હવે 2 PDF WhatsApp કરો':'📄 2 PDF WhatsApp કરો')))+'</button>';
+        }else if(x.hasData&&x.mobile&&shareOnePdf){
+          var colorDone=x.info.pdfColorHash===x.built.hash;
+          var bwDone=x.info.pdfBwHash===x.built.hash;
+          html+='<button class="psend-btn wa" '+(busy?'disabled':'')+' onclick="shareParentPdf('+x.i+',false)">'+
+            (busy?'⏳ PDF બને છે…':(colorDone?'📄 રંગીન PDF ફરી મોકલો':(x.colorReady?'💬 હવે રંગીન PDF WhatsApp કરો':'📄 રંગીન PDF WhatsApp કરો')))+'</button>'+
+            '<button class="psend-btn wa" '+(busy?'disabled':'')+' onclick="shareParentPdf('+x.i+',true)">'+
+            (busy?'⏳ PDF બને છે…':(bwDone?'📄 બ્લેક-વ્હાઇટ PDF ફરી મોકલો':(x.bwReady?'💬 હવે બ્લેક-વ્હાઇટ PDF WhatsApp કરો':'📄 બ્લેક-વ્હાઇટ PDF WhatsApp કરો')))+'</button>';
+        }else{
+          html+='<button class="psend-btn wa" disabled title="'+(!x.hasData?'પહેલા માર્ક્સ ભરો':(!x.mobile?'પહેલા મોબાઇલ નંબર ઉમેરો':'આ બ્રાઉઝરમાં સીધી PDF જતી નથી'))+'">📄 2 PDF WhatsApp કરો</button>';
+        }
+        if(x.hasData&&x.mobile)html+='<a class="psend-btn small" target="_blank" rel="noopener" href="'+esc(chatHref(x))+'">💬 ચેટ ખોલો</a>';
+        if(!x.mobile)html+='<button class="psend-btn small" onclick="parentSendAddMobile()">📱 નંબર ઉમેરો</button>';
+        if(x.hasData){
+          html+='<button class="psend-btn small" '+(busy?'disabled':'')+' onclick="downloadParentPdf('+x.i+',false)">⬇ રંગીન PDF</button>'+
+                '<button class="psend-btn small" '+(busy?'disabled':'')+' onclick="downloadParentPdf('+x.i+',true)">⬇ B/W PDF</button>';
+        }
+        if(x.info.sentAt)html+='<button class="psend-btn small" onclick="clearParentSent('+x.i+')">↩ બાકીમાં મૂકો</button>';
       }else{
-        html+='<button class="psend-btn wa" disabled title="'+(!x.hasData?'પહેલા માર્ક્સ ભરો':(!x.mobile?'પહેલા મોબાઇલ નંબર ઉમેરો':(!x.published?'પહેલા લિંક તૈયાર કરો':'GitHub વાળી એપમાંથી મોકલો')))+'">💬 WhatsApp મોકલો</button>';
-      }
-      if(!x.mobile)html+='<button class="psend-btn small" onclick="parentSendAddMobile()">📱 નંબર ઉમેરો</button>';
-      if(x.published&&x.hasData){
-        html+='<button class="psend-btn small" onclick="copyParentLink('+x.i+')">🔗 લિંક કોપી</button>'+
-              '<button class="psend-btn small" onclick="previewParentLink('+x.i+')">👁️ જુઓ</button>';
-      }
-      if(x.info.sentAt)html+='<button class="psend-btn small" onclick="clearParentSent('+x.i+')">↩ બાકીમાં મૂકો</button>';
-      if(x.info.token){
-        html+='<button class="psend-btn small" onclick="regenParentLink('+x.i+')">♻️ નવી લિંક</button>'+
-              '<button class="psend-btn small" onclick="revokeParentLink('+x.i+')">⛔ લિંક બંધ</button>';
+        if(x.published&&x.mobile&&x.hasData&&isHttp){
+          html+='<a class="psend-btn wa" target="_blank" rel="noopener" href="'+esc(waHref(x))+'" onclick="markParentSent('+x.i+')">💬 '+(x.info.sentAt?'ફરી WhatsApp મોકલો':'WhatsApp મોકલો')+'</a>';
+        }else{
+          html+='<button class="psend-btn wa" disabled title="'+(!x.hasData?'પહેલા માર્ક્સ ભરો':(!x.mobile?'પહેલા મોબાઇલ નંબર ઉમેરો':(!x.published?'પહેલા લિંક તૈયાર કરો':'GitHub વાળી એપમાંથી મોકલો')))+'">💬 WhatsApp મોકલો</button>';
+        }
+        if(!x.mobile)html+='<button class="psend-btn small" onclick="parentSendAddMobile()">📱 નંબર ઉમેરો</button>';
+        if(x.published&&x.hasData){
+          html+='<button class="psend-btn small" onclick="copyParentLink('+x.i+')">🔗 લિંક કોપી</button>'+
+                '<button class="psend-btn small" onclick="previewParentLink('+x.i+')">👁️ જુઓ</button>';
+        }
+        if(x.info.sentAt)html+='<button class="psend-btn small" onclick="clearParentSent('+x.i+')">↩ બાકીમાં મૂકો</button>';
+        if(x.info.token){
+          html+='<button class="psend-btn small" onclick="regenParentLink('+x.i+')">♻️ નવી લિંક</button>'+
+                '<button class="psend-btn small" onclick="revokeParentLink('+x.i+')">⛔ લિંક બંધ</button>';
+        }
       }
       html+='</div></div>';
     });
@@ -9759,6 +10409,7 @@ addStudent=function(){
     body.innerHTML=html;
   }
   window.setParentSendFilter=function(f){filter=f;renderParentSend();};
+  window.setParentSendMode=function(m){mode=(m==='link'?'link':'pdf');renderParentSend();setStatus('');};
   window.openParentSend=function(){
     if(window.__publicMarksheetToken)return;
     var ov=document.getElementById('parentSendOverlay');
@@ -9782,6 +10433,116 @@ addStudent=function(){
   window.parentSendAddMobile=function(){
     closeParentSend();
     if(window.openParentMobile)openParentMobile();
+  };
+
+  window.shareParentPdfs=async function(idx){
+    var x=findRow(idx);if(!x||pdfBusy[idx])return;
+    if(!x.hasData){alert('પહેલા આ વિદ્યાર્થીના માર્ક્સ / HPC ભરો.');return;}
+    if(!x.mobile){alert('પહેલા વાલીનો મોબાઇલ નંબર ઉમેરો.');return;}
+    var name=displayStudentName(x.st);
+    var files=null,wasReady=x.pdfReady;
+    if(wasReady)files=[cachedPdf(x,false),cachedPdf(x,true)];
+    pdfBusy[idx]='both';
+    if(!wasReady){
+      renderParentSend();
+      setStatus('⏳ '+esc(name)+' ની રંગીન અને બ્લેક-એન્ડ-વ્હાઇટ PDF બને છે…','#92400e');
+    }
+    try{
+      if(!files)files=await preparePdfs(x);
+      try{
+        await navigator.share({files:files,title:name+' - '+x.built.label,text:shareText(x)});
+      }catch(e){
+        if(e&&e.name==='AbortError'){
+          delete pdfBusy[idx];renderParentSend();
+          setStatus('મોકલવાનું બંધ કર્યું. PDF તૈયાર છે, ફરી બટન દબાવો એટલે સીધું ખૂલશે.','#92400e');
+          return;
+        }
+        if(e&&e.name==='NotAllowedError'){
+          delete pdfBusy[idx];renderParentSend();
+          setStatus('✅ બંને PDF તૈયાર છે. હવે <b>હવે 2 PDF WhatsApp કરો</b> બટન ફરી દબાવો.');
+          return;
+        }
+        files.forEach(downloadFile);
+        delete pdfBusy[idx];renderParentSend();
+        setStatus('⚠️ સીધી PDF ગઈ નથી, એટલે બંને PDF ડાઉનલોડ કરી દીધી છે. WhatsApp ચેટમાં જોડીને મોકલો.','#991b1b');
+        return;
+      }
+      var info=linkInfo(x.st,true),now=Date.now();
+      info.sentAt=now;info.pdfSentAt=now;info.pdfHash=x.built.hash;
+      info.pdfColorSentAt=now;info.pdfBwSentAt=now;
+      info.pdfColorHash=x.built.hash;info.pdfBwHash=x.built.hash;
+      await saveLinkMeta();
+      delete pdfBusy[idx];renderParentSend();
+      setStatus('✅ '+esc(name)+' ની રંગીન અને બ્લેક-એન્ડ-વ્હાઇટ, બંને PDF WhatsApp માં મોકલવા આપી દીધી.');
+    }catch(e){
+      delete pdfBusy[idx];renderParentSend();
+      setStatus('🔴 PDF બની નથી: '+pdfErrorText(e)+'<br>ઇન્ટરનેટ ચાલુ છે કે નહીં એ જોઈને ફરી પ્રયત્ન કરો.','#991b1b');
+    }
+  };
+  window.shareParentPdf=async function(idx,bw){
+    var x=findRow(idx);if(!x||pdfBusy[idx])return;
+    if(!x.hasData){alert('પહેલા આ વિદ્યાર્થીના માર્ક્સ / HPC ભરો.');return;}
+    if(!x.mobile){alert('પહેલા વાલીનો મોબાઇલ નંબર ઉમેરો.');return;}
+    var name=displayStudentName(x.st);
+    var which=bw?'બ્લેક-એન્ડ-વ્હાઇટ':'રંગીન';
+    var file=cachedPdf(x,bw),wasReady=!!file;
+    pdfBusy[idx]=bw?'bw':'color';
+    if(!wasReady){
+      renderParentSend();
+      setStatus('⏳ '+esc(name)+' ની '+which+' PDF બને છે…','#92400e');
+    }
+    try{
+      if(!file)file=await getPdfFile(x,bw);
+      try{
+        await navigator.share({files:[file],title:name+' - '+x.built.label,text:shareText(x)});
+      }catch(e){
+        if(e&&e.name==='AbortError'){
+          delete pdfBusy[idx];renderParentSend();
+          setStatus('મોકલવાનું બંધ કર્યું. PDF તૈયાર છે, ફરી બટન દબાવો એટલે સીધું ખૂલશે.','#92400e');
+          return;
+        }
+        if(e&&e.name==='NotAllowedError'){
+          delete pdfBusy[idx];renderParentSend();
+          setStatus('✅ '+which+' PDF તૈયાર છે. હવે એ જ બટન ફરી દબાવો.');
+          return;
+        }
+        downloadFile(file);
+        delete pdfBusy[idx];renderParentSend();
+        setStatus('⚠️ સીધી PDF ગઈ નથી, એટલે ડાઉનલોડ કરી દીધી છે. WhatsApp ચેટમાં જોડીને મોકલો.','#991b1b');
+        return;
+      }
+      var info=linkInfo(x.st,true),now=Date.now();
+      if(bw){info.pdfBwSentAt=now;info.pdfBwHash=x.built.hash;}
+      else{info.pdfColorSentAt=now;info.pdfColorHash=x.built.hash;}
+      if(info.pdfColorHash===x.built.hash&&info.pdfBwHash===x.built.hash){
+        info.sentAt=now;info.pdfSentAt=now;info.pdfHash=x.built.hash;
+      }
+      await saveLinkMeta();
+      delete pdfBusy[idx];renderParentSend();
+      setStatus('✅ '+esc(name)+' ની '+which+' PDF WhatsApp માં મોકલવા આપી દીધી.'+
+        (info.sentAt?'':' હવે બીજી PDF પણ મોકલો.'));
+    }catch(e){
+      delete pdfBusy[idx];renderParentSend();
+      setStatus('🔴 PDF બની નથી: '+pdfErrorText(e)+'<br>ઇન્ટરનેટ ચાલુ છે કે નહીં એ જોઈને ફરી પ્રયત્ન કરો.','#991b1b');
+    }
+  };
+  window.downloadParentPdf=async function(idx,bw){
+    var x=findRow(idx);if(!x||pdfBusy[idx])return;
+    if(!x.hasData){alert('પહેલા આ વિદ્યાર્થીના માર્ક્સ / HPC ભરો.');return;}
+    var name=displayStudentName(x.st);
+    var which=bw?'બ્લેક-એન્ડ-વ્હાઇટ':'રંગીન';
+    pdfBusy[idx]=bw?'download-bw':'download-color';
+    renderParentSend();
+    setStatus('⏳ '+esc(name)+' ની '+which+' PDF બને છે…','#92400e');
+    try{
+      var file=await getPdfFile(x,bw);
+      downloadFile(file);
+      delete pdfBusy[idx];renderParentSend();
+      setStatus('✅ '+esc(name)+' ની '+which+' PDF ડાઉનલોડ થઈ ગઈ.');
+    }catch(e){
+      delete pdfBusy[idx];renderParentSend();
+      setStatus('🔴 PDF બની નથી: '+pdfErrorText(e)+'<br>ઇન્ટરનેટ ચાલુ છે કે નહીં એ જોઈને ફરી પ્રયત્ન કરો.','#991b1b');
+    }
   };
   window.parentSendPublishAll=async function(force){
     if(publishing)return;
@@ -9823,7 +10584,9 @@ addStudent=function(){
   window.clearParentSent=function(idx){
     var st=students[idx];if(!st)return;
     var info=linkInfo(st,true);
-    delete info.sentAt;
+    delete info.sentAt;delete info.pdfSentAt;delete info.pdfHash;
+    delete info.pdfColorSentAt;delete info.pdfBwSentAt;
+    delete info.pdfColorHash;delete info.pdfBwHash;
     saveLinkMeta();renderParentSend();
   };
   window.copyParentLink=async function(idx){
@@ -9847,7 +10610,10 @@ addStudent=function(){
     setStatus('♻️ નવી લિંક બને છે…','#92400e');
     try{
       await cloudPublishParentMarksheet(token,payloadFor(x));
-      info.token=token;info.hash=x.built.hash;info.publishedAt=Date.now();delete info.sentAt;
+      info.token=token;info.hash=x.built.hash;info.publishedAt=Date.now();
+      delete info.sentAt;delete info.pdfSentAt;delete info.pdfHash;
+      delete info.pdfColorSentAt;delete info.pdfBwSentAt;
+      delete info.pdfColorHash;delete info.pdfBwHash;
       await saveLinkMeta();renderParentSend();
       if(old&&window.cloudDeleteParentMarksheet)cloudDeleteParentMarksheet(old).catch(function(){});
       setStatus('✅ નવી લિંક તૈયાર છે. જૂની લિંક બંધ થઈ ગઈ.');
@@ -9870,6 +10636,25 @@ addStudent=function(){
   window.printParentMarksheet=function(){
     if(!publicData)return;
     doIndividualPrint(publicData.html,publicData.kind==='hpc'?'6mm':undefined);
+  };
+  window.downloadPublicPdf=async function(bw){
+    if(!publicData)return;
+    var btn=document.getElementById(bw?'pmBwBtn':'pmColorBtn');
+    var other=document.getElementById(bw?'pmColorBtn':'pmBwBtn');
+    var oldText=btn?btn.textContent:'';
+    if(btn){btn.disabled=true;btn.textContent='⏳ PDF બને છે…';}
+    if(other)other.disabled=true;
+    try{
+      var filename=safeFileBase((publicData.studentName||'વિદ્યાર્થી')+' - '+(publicData.classLabel||'')+' - '+(publicData.label||'માર્કશીટ'))+
+        ' - '+(bw?'બ્લેક એન્ડ વ્હાઇટ':'રંગીન')+'.pdf';
+      var file=await makePdfFromHtml(publicData.html,publicData.kind,filename,bw);
+      downloadFile(file);
+    }catch(e){
+      alert('PDF બની નથી. ઇન્ટરનેટ તપાસીને ફરી પ્રયત્ન કરો.');
+    }finally{
+      if(btn){btn.disabled=false;btn.textContent=oldText;}
+      if(other)other.disabled=false;
+    }
   };
   window.reloadParentMarksheet=function(){location.reload();};
   function initPublicPage(token){
@@ -9899,8 +10684,9 @@ addStudent=function(){
           '<div class="pm-student">'+esc(data.studentName||'')+'</div>'+
           '<div class="pm-meta">'+esc(data.classLabel||'')+' • '+esc(data.year||'')+' • '+esc(data.label||'માર્કશીટ')+'</div>'+
           (chips?'<div>'+chips+'</div>':'')+'</div>'+
-          '<button class="pm-pdf-btn" onclick="printParentMarksheet()">📄 PDF સેવ કરો</button></div></div>'+
-          '<div class="pm-wrap"><div class="pm-note">નીચે તમારા બાળકની માર્કશીટ છે. <b>PDF સેવ કરો</b> દબાવો એટલે આગળ <b>Save as PDF</b> પસંદ કરીને સેવ કરી શકશો.'+
+          '<button class="pm-pdf-btn" id="pmColorBtn" onclick="downloadPublicPdf(false)">📄 રંગીન PDF</button>'+
+          '<button class="pm-pdf-btn" id="pmBwBtn" onclick="downloadPublicPdf(true)">📄 બ્લેક-વ્હાઇટ PDF</button></div></div>'+
+          '<div class="pm-wrap"><div class="pm-note">નીચે તમારા બાળકની માર્કશીટ છે. ઉપરથી <b>રંગીન PDF</b> અથવા <b>બ્લેક-વ્હાઇટ PDF</b> ડાઉનલોડ કરો. પ્રિન્ટ કરાવવી હોય તો બ્લેક-વ્હાઇટ વાળી કરાવજો.'+
           '<br><span style="color:#475569">માર્કશીટ મોટી દેખાય તો આડું ખસેડીને જુઓ; PDF માં આખું પેજ બરાબર આવશે. PDF ન બને તો ઉપરના ⋮ માંથી Chrome માં ખોલો.</span></div>'+
           '<div class="pm-scroll">'+publicData.html+'</div></div>';
       })
@@ -9916,7 +10702,6 @@ addStudent=function(){
   if(window.__publicMarksheetToken)initPublicPage(window.__publicMarksheetToken);
 })();
 </script>
-
 </body>
 
 </html>
