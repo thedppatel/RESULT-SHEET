@@ -338,6 +338,12 @@
     background: #fff;
     border-radius: 2px;
   }
+  /* મુખ્ય પત્રકમાં વિગત/માર્ક્સ સીધા બદલાય નહીં: વિગત એડિટથી, માર્ક્સ ટેબ-૨થી */
+  table.patrak-table input[readonly] { cursor: default; }
+  table.patrak-table select:disabled {
+    opacity: 1 !important; color: #0f172a; background: transparent;
+    border: none; font-family: inherit; font-size: 0.78rem; text-align: center;
+  }
 
   .print-footer-signs {
     display: none;
@@ -837,7 +843,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 23-12-2026 સ્પીડ સુધારો-2 + શિક્ષક ડિલીટ બંધ</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 23-12-2026 ઉપરથી ખૂલે + એડિટ બટન</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -911,6 +917,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
 
 <!-- TAB 1: MAIN RESULT SHEET -->
 <div class="card" id="view-sheet">
+  <div class="no-print" style="background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:9px 12px;margin-bottom:10px;font-weight:700;color:#1e3a8a">✏️ વિદ્યાર્થીની વિગત સુધારવા એની સામે <b>એડિટ</b> બટન દબાવો. માર્ક્સ અહીં બદલાશે નહીં; માર્ક્સ ફક્ત <b>૨. માર્ક્સ એન્ટ્રી ફોર્મ</b>માંથી જ ભરાશે.</div>
   <div class="print-sheet-banner" id="printBanner"></div>
   <table class="patrak-table" id="patrakTable">
     <thead id="theadPatrak"></thead>
@@ -1283,12 +1290,13 @@ function renderHeader() {
     <th rowspan="3" class="th-vert vert-grand">તમામ વિષયોના + પત્રક-B ના કુલ ગુણ</th>
     <th rowspan="3" class="th-vert vert-grd">સરેરાશ ગ્રેડ</th>
     <th rowspan="3" class="th-vert vert-grand">ટકા</th>
+    <th rowspan="3" class="no-print">એડિટ</th>
     <th rowspan="3" class="no-print">માર્કશીટ</th>
     <th rowspan="3" class="no-print">શાળા છોડી</th>
     ${canDelete ? '<th rowspan="3" class="no-print delete-col">ડિલીટ</th>' : ''}
   `;
-  rMax += `<td>${pbMax}</td><td></td><td>${maxGrand}</td><td></td><td></td><td class="no-print"></td><td class="no-print"></td>${canDelete ? '<td class="no-print delete-col"></td>' : ''}`;
-  rColNum += `<td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td class="no-print"></td><td class="no-print"></td>${canDelete ? '<td class="no-print delete-col"></td>' : ''}`;
+  rMax += `<td>${pbMax}</td><td></td><td>${maxGrand}</td><td></td><td></td><td class="no-print"></td><td class="no-print"></td><td class="no-print"></td>${canDelete ? '<td class="no-print delete-col"></td>' : ''}`;
+  rColNum += `<td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td>${colCounter++}</td><td class="no-print"></td><td class="no-print"></td><td class="no-print"></td>${canDelete ? '<td class="no-print delete-col"></td>' : ''}`;
 
   thead.innerHTML = `
     <tr>${r1}</tr>
@@ -1319,12 +1327,12 @@ function renderTable() {
     activeSubjects.forEach((s, si) => {
       const sc = c.subCalc[s.key];
       subCells += `
-        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="f1" min="0" max="${scheme.f}" value="${sc.f1}" onchange="updScore(${idx},'${s.key}','f1',this.value)"></td>
-        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="t1" min="0" max="${scheme.t}" value="${sc.t1}" onchange="updScore(${idx},'${s.key}','t1',this.value)"></td>
-        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="s1" min="0" max="${scheme.s}" value="${sc.s1}" onchange="updScore(${idx},'${s.key}','s1',this.value)"></td>
-        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="f2" min="0" max="${scheme.f}" value="${sc.f2}" onchange="updScore(${idx},'${s.key}','f2',this.value)"></td>
-        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="t2" min="0" max="${scheme.t}" value="${sc.t2}" onchange="updScore(${idx},'${s.key}','t2',this.value)"></td>
-        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="s2" min="0" max="${scheme.s}" value="${sc.s2}" onchange="updScore(${idx},'${s.key}','s2',this.value)"></td>
+        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="f1" readonly tabindex="-1" title="માર્ક્સ બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" min="0" max="${scheme.f}" value="${sc.f1}"></td>
+        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="t1" readonly tabindex="-1" title="માર્ક્સ બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" min="0" max="${scheme.t}" value="${sc.t1}"></td>
+        <td class="c-sem1"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="s1" readonly tabindex="-1" title="માર્ક્સ બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" min="0" max="${scheme.s}" value="${sc.s1}"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="f2" readonly tabindex="-1" title="માર્ક્સ બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" min="0" max="${scheme.f}" value="${sc.f2}"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="t2" readonly tabindex="-1" title="માર્ક્સ બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" min="0" max="${scheme.t}" value="${sc.t2}"></td>
+        <td class="c-sem2"><input type="number" class="score-inp" data-sub-idx="${si}" data-score-part="s2" readonly tabindex="-1" title="માર્ક્સ બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" min="0" max="${scheme.s}" value="${sc.s2}"></td>
         <td class="c-tot" data-sub-total="${si}">${sc.subTotal}</td>
         <td class="c-grd" data-sub-grade="${si}">${sc.grade}</td>
       `;
@@ -1332,19 +1340,20 @@ function renderTable() {
 
     rows.push(`<tr data-student-row="${idx}"${st.leftAfterSem1?' class="left-student"':''}>
       <td class="num">${idx + 1}</td>
-      <td><input type="text" class="name-inp" data-field="name" value="${displayStudentName(st).replace(/"/g,'&quot;')}" placeholder="વિદ્યાર્થીનું નામ" onchange="updStudentName(${idx},this.value)">${st.leftAfterSem1?'<div class="left-badge">🚪 શાળા છોડી ગયેલ (સત્ર-1 પછી)</div>':(st.leftSchoolAfterStd8?'<div class="left-badge">🚪 ધોરણ 8 પછી શાળા છોડી ગયેલ</div>':'')}</td>
-      <td><input type="text" class="num" data-field="grNo" style="width:45px;" value="${st.grNo || ''}" placeholder="GR" onchange="updField(${idx},'grNo',this.value)"></td>
-      <td><select data-field="gender" onchange="updField(${idx},'gender',this.value)"><option value="" ${!st.gender?'selected':''}>-</option><option value="Male" ${st.gender==='Male'?'selected':''}>Male</option><option value="Female" ${st.gender==='Female'?'selected':''}>Female</option></select></td>
-      <td><select data-field="socialCat" onchange="updField(${idx},'socialCat',this.value)"><option value="" ${!st.socialCat?'selected':''}>-</option>${['SC','ST','OBC','General'].map(c=>`<option value="${c}" ${st.socialCat===c?'selected':''}>${c}</option>`).join('')}</select></td>
-      <td><input type="text" class="num" data-field="dob" style="width:78px;" value="${st.dob || ''}" placeholder="dd/mm/yyyy" onchange="updField(${idx},'dob',this.value)"></td>
-      <td><input type="number" class="score-inp" data-field="presentDays" style="width:42px;" value="${c.presentDays}" onchange="updField(${idx},'presentDays',this.value)"></td>
+      <td><input type="text" class="name-inp" data-field="name" readonly tabindex="-1" title="વિગત બદલવા સામેનું એડિટ બટન દબાવો" value="${displayStudentName(st).replace(/"/g,'&quot;')}" placeholder="વિદ્યાર્થીનું નામ">${st.leftAfterSem1?'<div class="left-badge">🚪 શાળા છોડી ગયેલ (સત્ર-1 પછી)</div>':(st.leftSchoolAfterStd8?'<div class="left-badge">🚪 ધોરણ 8 પછી શાળા છોડી ગયેલ</div>':'')}</td>
+      <td><input type="text" class="num" data-field="grNo" readonly tabindex="-1" title="વિગત બદલવા સામેનું એડિટ બટન દબાવો" style="width:45px;" value="${st.grNo || ''}" placeholder="GR"></td>
+      <td><select data-field="gender" disabled title="વિગત બદલવા સામેનું એડિટ બટન દબાવો"><option value="" ${!st.gender?'selected':''}>-</option><option value="Male" ${st.gender==='Male'?'selected':''}>Male</option><option value="Female" ${st.gender==='Female'?'selected':''}>Female</option></select></td>
+      <td><select data-field="socialCat" disabled title="વિગત બદલવા સામેનું એડિટ બટન દબાવો"><option value="" ${!st.socialCat?'selected':''}>-</option>${['SC','ST','OBC','General'].map(c=>`<option value="${c}" ${st.socialCat===c?'selected':''}>${c}</option>`).join('')}</select></td>
+      <td><input type="text" class="num" data-field="dob" readonly tabindex="-1" title="વિગત બદલવા સામેનું એડિટ બટન દબાવો" style="width:78px;" value="${st.dob || ''}" placeholder="dd/mm/yyyy"></td>
+      <td><input type="number" class="score-inp" data-field="presentDays" readonly tabindex="-1" title="હાજરી બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" style="width:42px;" value="${c.presentDays}"></td>
       <td class="num"><b data-calc="attPct">${c.attPct}</b></td>
       ${subCells}
-      <td class="c-pb"><input type="number" class="score-inp" data-field="patrakB" style="width:36px;" min="0" max="400" value="${c.pbRaw}" placeholder="0" onchange="updPatrakB(${idx}, this.value)"></td>
+      <td class="c-pb"><input type="number" class="score-inp" data-field="patrakB" readonly tabindex="-1" title="માર્ક્સ બદલવા ૨. માર્ક્સ એન્ટ્રી ફોર્મમાં જાઓ" style="width:36px;" min="0" max="400" value="${c.pbRaw}" placeholder="0"></td>
       <td class="c-grd" data-calc="pbGrade">${c.pbGrade}</td>
       <td class="c-grand" data-calc="grandTotal">${c.grandTotal}</td>
       <td class="c-grd" data-calc="avgGrade">${c.avgGrade}</td>
       <td class="c-grand" data-calc="pct">${c.pct}</td>
+      <td class="no-print"><button class="btn btn-sm btn-primary" title="નામ અને વિગતો સુધારો. માર્ક્સ અહીં બદલાશે નહીં" onclick="openStudentEdit(${idx})">✏️ એડિટ</button></td>
       <td class="no-print"><button class="btn btn-sm btn-success" title="આ વિદ્યાર્થીની માર્કશીટ પ્રિન્ટ" onclick="printStudent(${idx})">🖨️ માર્કશીટ</button></td>
       <td class="no-print"><button class="btn btn-sm ${st.leftAfterSem1?'btn-success':'btn-dark'}" title="${st.leftAfterSem1?'વિદ્યાર્થી પાછો આવ્યો હોય તો ફરી ચાલુ કરો':'પ્રથમ સત્ર પછી શાળા છોડી ગયો હોય તો આ દબાવો. નામ અને પ્રથમ સત્રના માર્ક્સ રહેશે, બીજા સત્રની એન્ટ્રીમાં નહીં આવે'}" onclick="toggleLeftStudent(${idx})">${st.leftAfterSem1?'↩ પાછા આવ્યા':'🚪 છોડી ગયા'}</button></td>
       ${canDelete ? `<td class="no-print delete-col"><button class="btn btn-danger btn-sm" title="વિદ્યાર્થીની બધી વિગત કાયમ માટે કાઢી નાખો" onclick="delStudent(${idx})">✕ ડિલીટ</button></td>` : ''}
@@ -5220,6 +5229,7 @@ setInterval(function(){ try{saveClass();}catch(e){} },30000);
     document.body.dataset.role=s.role||'';
     enterSchoolContext(s);
     applyAccess();
+    window.scrollTo(0,0);
     return true;
   }
   window.chooseTeacherSchool=function(id){
@@ -6209,8 +6219,8 @@ window.FIREBASE_CONFIG = {
   var loadStartedAt=0;
   var entryLocked=true, lockMessage='', hasUnlocked=false;
   var DATA_CHANGE=/^(updField|updEntryField|updEntryNameEn|updScore|updEntryScore|updEntrySubjectValue|updPatrakB|pbUpd|updHpcLevel|updHpcNote|updNipunNote|updNipunScore|updNipunTotal|updNipunAbsent|setDomainLevel|setParentMobile|assignUnmatched|nipunDraftTotals|applyClassPreset|setNipunDate)\b/;
-  var DATA_CLICK=/^(addStudent|delStudent|toggleLeftStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste|sortNamesNow|addTeacher|deleteTeacher|saveSchool|deleteSchool|regenSchoolPin|renewEditingSchool|applyScanMarks|applyGoogleSheetMarks|fetchGoogleSheetMarks)\b/;
-  var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openGoogleSheetMarks|openScanPanel|pbSem|pbIdx|setPbSem|setPbStudent|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
+  var DATA_CLICK=/^(addStudent|delStudent|toggleLeftStudent|addNipunStudent|applyNipunTotals|removeSubject|addSelectedSubject|addCustomSubject|regenEntryGujName|pbFillAllNow|setStudentOrder|moveStudentOrder|applyParentMobilePaste|sortNamesNow|addTeacher|deleteTeacher|saveSchool|deleteSchool|regenSchoolPin|renewEditingSchool|applyScanMarks|applyGoogleSheetMarks|fetchGoogleSheetMarks|saveStudentEdit)\b/;
+  var ALLOWED_CLICK=/^(switchTab|switchClass|switchStd|switchSection|moveEntryStudent|setEntryMode|print\w*|export\w*|choosePrintMode|close\w*|openTeacherPanel|openSchoolPanel|openOrderPanel|openParentMobile|openGoogleSheetMarks|openScanPanel|openStudentEdit|pbSem|pbIdx|setPbSem|setPbStudent|nipunOpenClass|doTeacherLogin|resetSchoolForm)\b/;
   var ALLOWED_CHANGE=/^(selectEntryStudent|entrySubjectKey|entrySearch|nipunFilter|nipunSort|setNipunRound)\b/;
   var ALLOWED_INPUT=/^(nipunSearch|renderSchoolList|entrySearch)\b/;
   var lockStyle=document.createElement('style');
@@ -8620,7 +8630,7 @@ input[type="number"]{
     if(st&&tab==='summary')
       st.textContent=(typeof isHpcClass==='function'&&isHpcClass())
         ?'HPC : ક્ષેત્રવાર અને સત્રવાર સ્તરનો સારાંશ':'વિષયવાર ગ્રેડ વિશ્લેષણ (A થી E)';
-    if(scroll&&changed) bar.scrollIntoView({block:'start'});
+    if(scroll&&changed) window.scrollTo({top:0,behavior:'smooth'});
   }
   window.applyTabUI=applyTabUI;
 
@@ -9305,6 +9315,165 @@ addStudent=function(){
       return _exportPrintExcelDirty.apply(this,arguments);
     };
   }
+})();
+</script>
+
+
+<script>
+// ===== વિદ્યાર્થી વિગત એડિટ (શિક્ષક + આચાર્ય બંને) : માર્ક્સ અહીં નથી =====
+(function(){
+  try{ if('scrollRestoration' in history) history.scrollRestoration='manual'; }catch(e){}
+  window.scrollTo(0,0);
+  window.addEventListener('load',function(){ window.scrollTo(0,0); });
+
+  var css=document.createElement('style');
+  css.textContent=`
+  #studentEditOverlay{position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10004;display:none;overflow:auto;padding:14px}
+  #studentEditBox{background:#fff;max-width:760px;margin:18px auto;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  #studentEditBox h2{margin:0 0 4px;color:#14532d}
+  .student-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .student-edit-grid label{font-size:.85rem;font-weight:800;color:#334155;display:flex;flex-direction:column;gap:4px}
+  .student-edit-grid label.wide{grid-column:1/-1}
+  .student-edit-grid input,.student-edit-grid select{padding:10px;border:1.5px solid #94a3b8;border-radius:9px;font-family:inherit;font-size:.98rem;width:100%;box-sizing:border-box}
+  .student-edit-note{background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:10px 12px;margin-top:12px;font-weight:700;color:#1e3a8a}
+  @media(max-width:640px){.student-edit-grid{grid-template-columns:1fr}}
+  @media print{#studentEditOverlay{display:none!important}}`;
+  document.head.appendChild(css);
+
+  var overlay=document.createElement('div');
+  overlay.id='studentEditOverlay';
+  overlay.innerHTML=`
+  <div id="studentEditBox">
+    <div style="display:flex;justify-content:space-between;align-items:start;gap:10px">
+      <div>
+        <h2>✏️ વિદ્યાર્થીની વિગત સુધારો</h2>
+        <div id="studentEditInfo" style="font-weight:800;color:#475569"></div>
+      </div>
+      <button class="btn" onclick="closeStudentEdit()">✕ બંધ કરો</button>
+    </div>
+    <div class="student-edit-grid">
+      <label class="wide">વિદ્યાર્થીનું નામ (ગુજરાતી)<input id="editNameGu" type="text" placeholder="દા.ત. પટેલ આરવ રાજેશભાઈ"></label>
+      <label class="wide">Student Name (English)<input id="editNameEn" type="text" placeholder="e.g. Patel Aarav Rajeshbhai"></label>
+      <label>પિતા / વાલીનું નામ<input id="editFatherName" type="text"></label>
+      <label>માતાનું નામ<input id="editMotherName" type="text"></label>
+      <label>વ.પ. નંબર<input id="editGrNo" type="text"></label>
+      <label>જન્મ તારીખ<input id="editDob" type="text" placeholder="DD/MM/YYYY"></label>
+      <label>લિંગ<select id="editGender"><option value="">--</option><option value="Male">કુમાર</option><option value="Female">કન્યા</option></select></label>
+      <label>જાતિ<select id="editSocialCat"><option value="">--</option><option>General</option><option>OBC</option><option>SC</option><option>ST</option></select></label>
+      <label>ચાઈલ્ડ યુઆઈડી (આધાર ડાયસ નંબર)<input id="editChildUid" type="text" inputmode="numeric"></label>
+      <label>વાલીનો મોબાઇલ નંબર<input id="editParentMobile" type="text" inputmode="numeric" placeholder="10 અંક"></label>
+      <label>માધ્યમ<input id="editMedium" type="text" placeholder="Gujarati"></label>
+      <label>સરનામું<input id="editAddress" type="text"></label>
+    </div>
+    <div class="student-edit-note">અહીં ફક્ત વિગતો સુધરશે. માર્ક્સ અને હાજરી અહીં બદલાશે નહીં; એ માટે <b>૨. માર્ક્સ એન્ટ્રી ફોર્મ</b>માં જાઓ.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+      <button class="btn btn-success" style="flex:1;padding:12px" onclick="saveStudentEdit()">✓ વિગત સેવ કરો</button>
+      <button class="btn btn-primary" style="flex:1;padding:12px" onclick="closeStudentEditAndOpenEntry()">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ ખોલો</button>
+      <button class="btn" style="padding:12px" onclick="closeStudentEdit()">રદ કરો</button>
+    </div>
+  </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',function(e){ if(e.target===overlay) closeStudentEdit(); });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&overlay.style.display!=='none') closeStudentEdit();
+  });
+
+  var editIdx=-1, initGu='', initEn='', initFather='', initMother='';
+  function el(id){ return document.getElementById(id); }
+  function val(id){ return String(el(id).value||'').trim().replace(/\s+/g,' '); }
+  function ensureOption(id,value){
+    if(!value) return;
+    var s=el(id);
+    if(!Array.from(s.options).some(function(o){return o.value===value;})){
+      var o=document.createElement('option'); o.value=value; o.textContent=value; s.appendChild(o);
+    }
+  }
+
+  window.openStudentEdit=function(idx){
+    var st=students[idx]; if(!st) return;
+    editIdx=idx;
+    initGu=gujaratiStudentName(st);
+    initEn=properEnName(englishStudentName(st));
+    initFather=fatherDisplayName(st);
+    initMother=motherDisplayName(st);
+    el('studentEditInfo').textContent=classLabel(currentStd,currentSection)+' • ક્રમ '+(idx+1)+(st.grNo?' • વ.પ.નં. '+st.grNo:'');
+    el('editNameGu').value=initGu;
+    el('editNameEn').value=initEn;
+    el('editFatherName').value=initFather;
+    el('editMotherName').value=initMother;
+    el('editGrNo').value=st.grNo||'';
+    el('editDob').value=st.dob||'';
+    ensureOption('editGender',st.gender||'');
+    ensureOption('editSocialCat',st.socialCat||'');
+    el('editGender').value=st.gender||'';
+    el('editSocialCat').value=st.socialCat||'';
+    el('editChildUid').value=cleanUidValue(st.childUid);
+    el('editParentMobile').value=String(st.parentMobile||'').replace(/\D/g,'').slice(-10);
+    el('editMedium').value=st.medium||'';
+    el('editAddress').value=st.address||'';
+    overlay.style.display='block';
+    setTimeout(function(){ el('editNameGu').focus(); },30);
+  };
+  window.closeStudentEdit=function(){ overlay.style.display='none'; };
+  window.closeStudentEditAndOpenEntry=function(){
+    var idx=editIdx;
+    closeStudentEdit();
+    if(idx>=0&&typeof entryStudentIdx!=='undefined') entryStudentIdx=idx;
+    switchTab('entry');
+  };
+  window.saveStudentEdit=function(){
+    var st=students[editIdx]; if(!st) return;
+    if(window.__entryLocked){ alert('Firebase જોડાયેલું નથી, વિગત સેવ બંધ છે.'); return; }
+    var gu=val('editNameGu'), en=val('editNameEn');
+    var mobile=val('editParentMobile').replace(/\D/g,'');
+    if(mobile.length===12&&mobile.indexOf('91')===0) mobile=mobile.slice(2);
+    if(mobile.length===11&&mobile.charAt(0)==='0') mobile=mobile.slice(1);
+    var dob=val('editDob');
+    if(!gu&&!en){ alert('વિદ્યાર્થીનું નામ લખો.'); el('editNameGu').focus(); return; }
+    if(mobile&&mobile.length!==10){ alert('વાલીનો મોબાઇલ નંબર 10 અંકનો લખો, અથવા ખાલી રાખો.'); el('editParentMobile').focus(); return; }
+    if(dob){
+      var m=dob.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+      var ymd=dob.match(/^(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})$/);
+      var dd=m?Number(m[1]):(ymd?Number(ymd[3]):0);
+      var mm=m?Number(m[2]):(ymd?Number(ymd[2]):0);
+      var yyyy=m?Number(m[3]):(ymd?Number(ymd[1]):0);
+      var d=(m||ymd)?new Date(yyyy,mm-1,dd):null;
+      if(!d||d.getDate()!==dd||d.getMonth()!==mm-1||d.getFullYear()!==yyyy){
+        alert('જન્મ તારીખ DD/MM/YYYY રીતે લખો. દા.ત. 05/08/2019'); el('editDob').focus(); return;
+      }
+      dob=String(dd).padStart(2,'0')+'/'+String(mm).padStart(2,'0')+'/'+yyyy;
+    }
+    var oldName=st.name||'', oldNameEn=st.nameEn||'';
+    if(gu!==initGu&&en!==initEn&&gu&&en){
+      st.name=gu; st.nameEn=titleCaseName(en);
+    }else if(gu!==initGu){
+      setStudentNameFromText(st,gu||en);
+    }else if(en!==initEn){
+      setStudentNameFromText(st,en||gu);
+    }
+    var father=val('editFatherName'), mother=val('editMotherName');
+    if(father!==initFather) setPersonNameFields(st,'fatherName',father);
+    if(mother!==initMother) setPersonNameFields(st,'motherName',mother);
+    st.grNo=val('editGrNo');
+    st.dob=dob;
+    st.gender=el('editGender').value;
+    st.socialCat=el('editSocialCat').value;
+    st.childUid=cleanUidValue(val('editChildUid'));
+    st.parentMobile=mobile;
+    st.medium=val('editMedium');
+    st.address=val('editAddress');
+    var nameChanged=(st.name||'')!==oldName||(st.nameEn||'')!==oldNameEn;
+    closeStudentEdit();
+    if(nameChanged&&typeof sortStudentArray==='function'){
+      var selected=(typeof entryStudentIdx!=='undefined')?students[entryStudentIdx]:null;
+      sortStudentArray(students);
+      if(selected&&students.indexOf(selected)>-1) entryStudentIdx=students.indexOf(selected);
+    }
+    saveClass();
+    renderTable();
+    var ev=document.getElementById('view-entry');
+    if(ev&&!ev.classList.contains('hidden')&&typeof renderEntry==='function') renderEntry();
+  };
 })();
 </script>
 
