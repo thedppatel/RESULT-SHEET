@@ -843,7 +843,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 23-12-2026 ઉપરથી ખૂલે + એડિટ બટન</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 23-12-2026 જન્મ તારીખ + મોબાઇલ લાવો</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -860,6 +860,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     📥 CTS Excel અપલોડ કરો — નામ + ચાઈલ્ડ યુઆઈડી + માતાનું નામ (.xlsx/.xls/.csv)
     <input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importCTSExcel(event)" hidden>
   </label>
+  <button class="btn" id="dobMobileImportBtn" style="display:none;background:#ea580c;color:#fff;border-color:#ea580c;font-weight:800" onclick="openDobMobileImport()">📅 એક વખત: શીટમાંથી જન્મ તારીખ + મોબાઇલ લાવો</button>
   <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
   <button class="btn btn-success" style="font-size:1rem;padding:10px 16px" onclick="switchTab('entry')">✏️ માર્ક્સ એન્ટ્રી ફોર્મ ખોલો</button>
   <button class="btn" onclick="sortNamesNow()">🔤 નામ A-Z ગોઠવો</button>
@@ -8585,6 +8586,7 @@ input[type="number"]{
       titleBox,
       labelList,
       tag(document.getElementById('ctsUploadBtn'),LIST),
+      tag(document.getElementById('dobMobileImportBtn'),LIST),
       tag(byOnclick('addStudent()'),LIST),
       tag(byOnclick('sortNamesNow()'),LIST),
       tag(byText('વિદ્યાર્થી ક્રમ બદલો'),LIST),
@@ -9474,6 +9476,452 @@ addStudent=function(){
     var ev=document.getElementById('view-entry');
     if(ev&&!ev.classList.contains('hidden')&&typeof renderEntry==='function') renderEntry();
   };
+})();
+</script>
+
+<script>
+// ===== એક વખત : Google Sheet માંથી આખી શાળાની જન્મ તારીખ + વાલી મોબાઇલ =====
+// ફક્ત dob અને parentMobile બદલાય છે. નામ, માર્ક્સ, હાજરી, ક્રમ કંઈ બદલાતું નથી.
+(function(){
+  var DEFAULT_LINK='https://docs.google.com/spreadsheets/d/1piSibtaCezLpDcpVP-MRnTeNHolPvGQ6e4f2wC1_b70/edit?usp=sharing';
+  var pendingRows=null,pendingPlan=null,applying=false,fetching=false;
+  function esc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function role(){return document.body.dataset.role||'';}
+  function isPrincipal(){return role()==='admin'||role()==='principal';}
+  function doneKey(){return 'parinam_dob_mobile_done_'+(window.__schoolId||'home')+'_'+selectedAcadYear();}
+  function pendingCloudKey(){return 'parinam_dob_mobile_pending_cloud_'+(window.__schoolId||'home')+'_'+selectedAcadYear();}
+  function syncBtn(){
+    var b=document.getElementById('dobMobileImportBtn'); if(!b)return;
+    var done=false; try{done=localStorage.getItem(doneKey())==='1';}catch(e){}
+    b.style.display=(isPrincipal()&&!done)?'':'none';
+  }
+  setInterval(syncBtn,1000); window.addEventListener('load',syncBtn);
+  function status(msg,color){
+    var e=document.getElementById('dobMobileStatus');
+    if(e){e.innerHTML=msg;e.style.color=color||'#334155';}
+  }
+  function cleanMobile(v){
+    var d=String(v==null?'':v).replace(/\D/g,'');
+    if(d.length===12&&d.indexOf('91')===0)d=d.slice(2);
+    if(d.length===11&&d.charAt(0)==='0')d=d.slice(1);
+    return d.length===10?d:'';
+  }
+  function validDob(v){
+    var d=(typeof cleanDOB==='function')?cleanDOB(v):'';
+    if(!d)return '';
+    var m=d.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); if(!m)return '';
+    var dt=new Date(Number(m[3]),Number(m[2])-1,Number(m[1]));
+    return (dt.getDate()===Number(m[1])&&dt.getMonth()===Number(m[2])-1&&dt.getFullYear()===Number(m[3]))?d:'';
+  }
+  function parseClass(raw){
+    var s=String(raw||'').trim().replace(/[૦-૯]/g,function(d){return '૦૧૨૩૪૫૬૭૮૯'.indexOf(d);});
+    if(!s)return null;
+    var std=null,rest=s;
+    if(/બાલવાટિકા|balvatika|bal\s*vatika/i.test(s)){
+      std=103; rest=s.replace(/બાલવાટિકા|balvatika|bal\s*vatika/ig,' ');
+    }else{
+      var m=s.match(/(?:ધોરણ|std|standard|class)?\s*([1-8])(?!\d)/i);
+      if(m){std=Number(m[1]);rest=s.slice(m.index+m[0].length);}
+    }
+    if(!std)return null;
+    var sec='A';
+    var sm=rest.match(/^\s*[-/]?\s*([ABCDઅબકડ])\s*$/i)||rest.match(/(?:^|[-/ ])([ABCDઅબકડ])(?:$|[-/ ])/i)||s.match(/(?:^|[-/ ])([ABCD])(?:$|[-/ ])/i);
+    if(sm)sec={'અ':'A','બ':'B','ક':'C','ડ':'D'}[sm[1]]||sm[1].toUpperCase();
+    return {std:std,sec:sec,key:std+'-'+sec};
+  }
+  function detectCols(row){
+    var cols={},score=0;
+    (row||[]).forEach(function(cell,c){
+      var h=(typeof normHead==='function')?normHead(cell):String(cell||'').toLowerCase().replace(/[\s_\-\.\/\(\)'`]/g,'');
+      if(!h)return;
+      if(h.indexOf('જન્મતારીખ')>-1||h==='dob'||h.indexOf('dateofbirth')>-1){cols.dob=c;}
+      else if(h.indexOf('મોબાઈલ')>-1||h.indexOf('મોબાઇલ')>-1||h.indexOf('mobile')>-1){cols.mobile=c;}
+      else if(h==='grno'||h==='grnumber'||h.indexOf('વયપત્રક')>-1){cols.gr=c;}
+      else if(h.indexOf('આધારડાયસ')>-1){cols.uid=c;}
+      else if((h.indexOf('ધોરણ')>-1&&h.indexOf('વર્ગ')>-1)||h==='ધોરણ'||h==='class'||h==='standard'||h==='std'){cols.cls=c;}
+      else if(h.indexOf('વિદ્યાર્થીનુંનામ')>-1||h.indexOf('studentname')>-1){
+        if(h.indexOf('ગુજરાતી')>-1||h.indexOf('gujarati')>-1)cols.nameGu=c; else cols.nameEn=c;
+      }
+    });
+    if(cols.dob!==undefined)score+=3;
+    if(cols.mobile!==undefined)score+=3;
+    if(cols.nameEn!==undefined||cols.nameGu!==undefined)score+=3;
+    if(cols.cls!==undefined)score+=2;
+    if(cols.gr!==undefined)score+=1;
+    if(cols.uid!==undefined)score+=1;
+    return {cols:cols,score:score};
+  }
+  function parseRows(rows){
+    var hi=-1,cols=null,best=-1;
+    for(var r=0;r<Math.min((rows||[]).length,30);r++){
+      var d=detectCols(rows[r]);
+      if(d.score>best){best=d.score;hi=r;cols=d.cols;}
+    }
+    if(!cols||cols.dob===undefined||cols.mobile===undefined||(cols.nameEn===undefined&&cols.nameGu===undefined))
+      throw new Error('શીટમાં નામ, જન્મ તારીખ અને વાલીનો મોબાઇલ નંબરના ખાના મળ્યા નથી');
+    var list=[],seen={},duplicates=0;
+    for(var i=hi+1;i<rows.length;i++){
+      var row=rows[i]||[];
+      var get=function(c){return c===undefined?'':String(row[c]==null?'':row[c]).trim();};
+      var nameEn=get(cols.nameEn),nameGu=get(cols.nameGu);
+      var gr=cleanUidValue(get(cols.gr)),uid=cleanUidValue(get(cols.uid));
+      if(!nameEn&&!nameGu&&!gr&&!uid)continue;
+      if(/વિદ્યાર્થીનું નામ|student name/i.test(nameEn+' '+nameGu))continue;
+      var cls=parseClass(get(cols.cls));
+      if(!cls&&!gr&&!uid)continue;
+      var dedupe=uid?'uid'+uid:(gr?'gr'+gr:'nm'+nameKey(nameEn||nameGu)+'|'+(cls?cls.key:''));
+      if(seen[dedupe]){duplicates++;continue;}
+      seen[dedupe]=1;
+      list.push({nameEn:nameEn,nameGu:nameGu,gr:gr,uid:uid,
+        dob:validDob(get(cols.dob)),mobile:cleanMobile(get(cols.mobile)),
+        classKey:cls?cls.key:'',std:cls?cls.std:null,sec:cls?cls.sec:''});
+    }
+    return {list:list,duplicates:duplicates};
+  }
+  function nameKey(v){
+    return String(v||'').toLowerCase().replace(/[.,'’`\-_/()]+/g,' ').replace(/\s+/g,' ').trim()
+      .split(' ').filter(Boolean).sort().join(' ');
+  }
+  function loadSnapshots(){
+    try{saveClass();}catch(e){}
+    var snaps={};
+    [103,1,2,3,4,5,6,7,8].forEach(function(std){
+      ['A','B','C','D'].forEach(function(sec){
+        var key=std+'-'+sec,snap=null;
+        try{snap=JSON.parse(localStorage.getItem(classKey(key))||'null');}catch(e){}
+        if(snap&&snap.students){
+          if(!Array.isArray(snap.students)&&typeof snap.students==='object')
+            snap.students=Object.keys(snap.students).sort(function(a,b){return Number(a)-Number(b);}).map(function(k){return snap.students[k];});
+          if(Array.isArray(snap.students))snaps[key]=snap;
+        }
+      });
+    });
+    try{snaps[currentStd+'-'+currentSection]=JSON.parse(JSON.stringify(snapshot()));}catch(e){}
+    return snaps;
+  }
+  function buildPlan(rows,overwrite){
+    var snaps=loadSnapshots(),byUid={},byGr={},byName={};
+    Object.keys(snaps).forEach(function(key){
+      (snaps[key].students||[]).forEach(function(st,idx){
+        if(!st||!(String(st.name||'').trim()||String(st.nameEn||'').trim()))return;
+        var e={key:key,idx:idx,st:st,snap:snaps[key]};
+        var uid=cleanUidValue(st.childUid); if(uid)(byUid[uid]=byUid[uid]||[]).push(e);
+        var gr=cleanUidValue(st.grNo); if(gr)(byGr[gr]=byGr[gr]||[]).push(e);
+        var keys={},names=[st.name,st.nameEn];
+        try{if(typeof gujaratiStudentName==='function')names.push(gujaratiStudentName(st));}catch(err){}
+        try{if(typeof englishStudentName==='function')names.push(englishStudentName(st));}catch(err){}
+        names.forEach(function(n){var k=nameKey(n);if(k)keys[k]=1;});
+        Object.keys(keys).forEach(function(k){(byName[k]=byName[k]||[]).push(e);});
+      });
+    });
+    function choose(cands,row){
+      if(!cands||!cands.length)return null;
+      var uniq=[];
+      cands.forEach(function(e){if(uniq.indexOf(e)===-1)uniq.push(e);});
+      var pool=uniq.filter(function(e){return !e.st.leftAfterSem1;});
+      if(pool.length)uniq=pool;
+      if(row.classKey){
+        pool=uniq.filter(function(e){return e.key===row.classKey;});
+        if(pool.length)uniq=pool;
+      }
+      return uniq.length===1?uniq[0]:{ambiguous:true,count:uniq.length};
+    }
+    var matches=[],unmatched=[],ambiguous=[],used={},classStats={};
+    var stats={total:rows.length,matched:0,unmatched:0,ambiguous:0,changedStudents:0,
+      dobFill:0,dobChange:0,dobSame:0,dobBlank:0,dobKeep:0,
+      mobFill:0,mobChange:0,mobSame:0,mobBlank:0,mobKeep:0};
+    rows.forEach(function(row){
+      var found=null;
+      if(row.uid&&byUid[row.uid])found=choose(byUid[row.uid],row);
+      if(!found&&row.gr&&byGr[row.gr])found=choose(byGr[row.gr],row);
+      if(!found){
+        var cands=[];
+        [row.nameEn,row.nameGu].forEach(function(n){
+          var k=nameKey(n); if(k&&byName[k])cands=cands.concat(byName[k]);
+        });
+        found=choose(cands,row);
+      }
+      if(!found){unmatched.push(row);return;}
+      if(found.ambiguous){ambiguous.push(row);return;}
+      var usedKey=found.key+'|'+found.idx;
+      if(used[usedKey]){ambiguous.push(row);return;}
+      used[usedKey]=1;
+      var oldDob=validDob(found.st.dob)||String(found.st.dob||'').trim();
+      var oldMobile=cleanMobile(found.st.parentMobile);
+      var dobAction=!row.dob?'blank':(!oldDob?'fill':(oldDob===row.dob?'same':(overwrite?'change':'keep')));
+      var mobAction=!row.mobile?'blank':(!oldMobile?'fill':(oldMobile===row.mobile?'same':(overwrite?'change':'keep')));
+      var changed=(dobAction==='fill'||dobAction==='change'||mobAction==='fill'||mobAction==='change');
+      matches.push({row:row,entry:found,dobAction:dobAction,mobAction:mobAction,changed:changed});
+      stats['dob'+dobAction.charAt(0).toUpperCase()+dobAction.slice(1)]++;
+      stats['mob'+mobAction.charAt(0).toUpperCase()+mobAction.slice(1)]++;
+      if(changed)stats.changedStudents++;
+      if(!classStats[found.key])classStats[found.key]={matched:0,changed:0};
+      classStats[found.key].matched++;
+      if(changed)classStats[found.key].changed++;
+    });
+    stats.matched=matches.length;stats.unmatched=unmatched.length;stats.ambiguous=ambiguous.length;
+    var changedKeys=[];
+    matches.forEach(function(m){if(m.changed&&changedKeys.indexOf(m.entry.key)===-1)changedKeys.push(m.entry.key);});
+    return {snaps:snaps,matches:matches,unmatched:unmatched,ambiguous:ambiguous,
+      stats:stats,classStats:classStats,changedKeys:changedKeys};
+  }
+  function keyLabel(key){var p=String(key).split('-');return classLabel(Number(p[0]),p[1]);}
+  function rowLabel(row){
+    var nm=row.nameGu||row.nameEn||'(નામ નથી)';
+    return esc(nm)+(row.classKey?' • '+esc(keyLabel(row.classKey)):'')+(row.gr?' • વ.પ. '+esc(row.gr):'');
+  }
+  function renderPreview(){
+    if(!pendingRows)return;
+    var cb=document.getElementById('dobMobileOverwrite');
+    var overwrite=!cb||cb.checked;
+    pendingPlan=buildPlan(pendingRows.list,overwrite);
+    var s=pendingPlan.stats;
+    var html='<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px;margin-top:10px">';
+    html+='<b>શીટમાં '+s.total+' વિદ્યાર્થી મળ્યા.</b> એપમાં ઓળખાયા: <b>'+s.matched+'</b>';
+    if(s.unmatched)html+=' • ઓળખાયા નથી: <b style="color:#b91c1c">'+s.unmatched+'</b>';
+    if(s.ambiguous)html+=' • બે જગ્યાએ મળતા હોવાથી છોડ્યા: <b style="color:#b45309">'+s.ambiguous+'</b>';
+    if(pendingRows.duplicates)html+=' • શીટમાં ડુપ્લિકેટ હરોળ છોડી: '+pendingRows.duplicates;
+    html+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:10px">';
+    html+='<div style="background:#fff;border-radius:10px;padding:10px"><b>જન્મ તારીખ</b><br>નવી ભરાશે: '+s.dobFill+'<br>બદલાશે: '+s.dobChange+'<br>એ જ છે: '+s.dobSame+'<br>શીટમાં ખાલી/ખોટી: '+s.dobBlank+(s.dobKeep?'<br>જુદી છે પણ એપની જ રહેશે: '+s.dobKeep:'')+'</div>';
+    html+='<div style="background:#fff;border-radius:10px;padding:10px"><b>વાલીનો મોબાઇલ</b><br>નવો ભરાશે: '+s.mobFill+'<br>બદલાશે: '+s.mobChange+'<br>એ જ છે: '+s.mobSame+'<br>શીટમાં ખાલી/ખોટો: '+s.mobBlank+(s.mobKeep?'<br>જુદો છે પણ એપનો જ રહેશે: '+s.mobKeep:'')+'</div>';
+    html+='</div>';
+    var keys=Object.keys(pendingPlan.classStats).sort(function(a,b){
+      var pa=a.split('-'),pb=b.split('-');
+      var sa=Number(pa[0])===103?0:Number(pa[0]),sb=Number(pb[0])===103?0:Number(pb[0]);
+      return sa-sb||pa[1].localeCompare(pb[1]);
+    });
+    if(keys.length){
+      html+='<p style="margin:10px 0 4px"><b>વર્ગ પ્રમાણે:</b> '+keys.map(function(k){
+        var c=pendingPlan.classStats[k];
+        return esc(keyLabel(k))+' '+c.matched+(c.changed?' (બદલાશે '+c.changed+')':'');
+      }).join(' • ')+'</p>';
+    }
+    html+='<label style="display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-weight:700"><input id="dobMobileOverwrite" type="checkbox" '+(overwrite?'checked':'')+' onchange="__dobMobilePreviewRefresh()" style="margin-top:3px"><span>એપમાં જુદી વિગત હોય તો શીટની વિગત મૂકો</span></label>';
+    if(pendingPlan.unmatched.length){
+      html+='<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:800;color:#b91c1c">ઓળખાયા નથી એ '+pendingPlan.unmatched.length+' વિદ્યાર્થી જુઓ</summary><div style="max-height:180px;overflow:auto;background:#fff;border-radius:10px;padding:10px;margin-top:6px">'+pendingPlan.unmatched.map(rowLabel).join('<br>')+'</div></details>';
+    }
+    if(pendingPlan.ambiguous.length){
+      html+='<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:800;color:#b45309">બે જગ્યાએ મળ્યા એ '+pendingPlan.ambiguous.length+' વિદ્યાર્થી જુઓ</summary><div style="max-height:180px;overflow:auto;background:#fff;border-radius:10px;padding:10px;margin-top:6px">'+pendingPlan.ambiguous.map(rowLabel).join('<br>')+'</div></details>';
+    }
+    html+='<button class="btn btn-success" style="font-size:1.05rem;padding:11px 20px;margin-top:12px" onclick="applyDobMobileImport()">✅ જન્મ તારીખ + મોબાઇલ એપમાં લાવો</button>';
+    html+='<p style="margin:8px 0 0;color:#475569">ફક્ત જન્મ તારીખ અને વાલીનો મોબાઇલ બદલાશે. નામ, માર્ક્સ, હાજરી અને ક્રમ એમ જ રહેશે. શીટમાં ખાલી હોય તો એપની વિગત ભૂંસાશે નહીં.</p>';
+    html+='</div>';
+    document.getElementById('dobMobilePreview').innerHTML=html;
+  }
+  window.__dobMobilePreviewRefresh=renderPreview;
+  function readyCheck(){
+    if(!isPrincipal()){status('આ સુવિધા ફક્ત આચાર્ય/એડમિન માટે છે.','#b91c1c');return false;}
+    if(selectedAcadYear()!=='2026-27'){status('આ શીટ 2026-27 ની છે. ઉપર શૈક્ષણિક વર્ષ <b>2026-27</b> પસંદ કરીને ફરી ખોલો.','#b91c1c');return false;}
+    if(window.__entryLocked){status('🔴 Firebase જોડાયેલું નથી, એટલે હાલ વિગત લાવી શકાશે નહીં. ઇન્ટરનેટ આવ્યા પછી ફરી પ્રયત્ન કરો.','#b91c1c');return false;}
+    if(window.__allClassesReady&&!__allClassesReady()){status('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી ફરી દબાવો.','#b45309');return false;}
+    return true;
+  }
+  function schoolOk(){
+    var name=((document.getElementById('schoolName')||{}).value||'');
+    if(/ઝાણું|zanu/i.test(name))return true;
+    return confirm('આ Google Sheet ઝાણું પ્રાથમિક શાળાની છે, પણ હાલ એપમાં શાળા "'+name+'" પસંદ છે. તોય આ શાળામાં વિગત લાવવી છે?');
+  }
+  function fetchCsv(url){
+    return fetch(url,{credentials:'omit'}).then(function(res){
+      return res.text().then(function(text){
+        if(!res.ok)throw new Error('Google એ જવાબ આપ્યો નહીં ('+res.status+')');
+        if(/^\s*<!doctype|^\s*<html/i.test(text))throw new Error('શીટ ખૂલી નહીં, લોગિન માંગે છે');
+        return parseDelimitedText(text)[0].rows;
+      });
+    });
+  }
+  function fetchJsonp(id,gidPart){
+    return new Promise(function(resolve,reject){
+      var cb='__dobMobileCb'+Date.now();
+      var sc=document.createElement('script');
+      var timer=setTimeout(function(){cleanup();reject(new Error('જવાબ આવતા વાર લાગી'));},25000);
+      function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(e){window[cb]=undefined;}if(sc.parentNode)sc.parentNode.removeChild(sc);}
+      window[cb]=function(obj){
+        cleanup();
+        try{
+          if(!obj||obj.status==='error'){
+            reject(new Error((obj&&obj.errors&&obj.errors[0]&&(obj.errors[0].detailed_message||obj.errors[0].message))||'શીટ વંચાઈ નહીં'));
+            return;
+          }
+          var rows=(obj.table.rows||[]).map(function(r){
+            return (r.c||[]).map(function(cell){
+              if(!cell)return '';
+              if(cell.f!==undefined&&cell.f!==null)return String(cell.f);
+              return String(cell.v===undefined||cell.v===null?'':cell.v);
+            });
+          });
+          resolve(rows);
+        }catch(err){reject(err);}
+      };
+      sc.onerror=function(){cleanup();reject(new Error('શીટ સુધી પહોંચાયું નહીં'));};
+      sc.src='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?headers=0&tqx=out:json;responseHandler:'+cb+gidPart;
+      document.head.appendChild(sc);
+    });
+  }
+  async function fetchSheet(link){
+    var m=String(link||'').match(/spreadsheets\/d\/([-\w]+)/);
+    if(!m)throw new Error('લિંક બરાબર નથી');
+    var id=m[1],gid=(String(link).match(/[?&#]gid=(\d+)/)||[])[1];
+    var gidPart=gid?('&gid='+gid):'';
+    var attempts=[
+      {name:'રસ્તો 1',get:function(){return fetchCsv('https://docs.google.com/spreadsheets/d/'+id+'/export?format=csv'+gidPart);}},
+      {name:'રસ્તો 2',get:function(){return fetchCsv('https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&headers=0'+gidPart);}},
+      {name:'રસ્તો 3',get:function(){return fetchJsonp(id,gidPart);}}
+    ];
+    var successes=[],errors=[];
+    for(var i=0;i<attempts.length;i++){
+      try{
+        var parsed=parseRows(await attempts[i].get());
+        if(parsed.list.length)successes.push({parsed:parsed,method:attempts[i].name});
+        else errors.push(attempts[i].name+': વિદ્યાર્થી મળ્યા નથી');
+      }catch(err){errors.push(attempts[i].name+': '+(err&&err.message?err.message:err));}
+    }
+    if(!successes.length)throw new Error(errors.join(' | '));
+    successes.sort(function(a,b){return b.parsed.list.length-a.parsed.list.length;});
+    return successes[0];
+  }
+  window.fetchDobMobileSheet=async function(){
+    if(fetching)return;
+    if(!readyCheck())return;
+    if(!schoolOk())return;
+    fetching=true;
+    status('શીટ વાંચું છું… આખી શાળાની શીટ છે એટલે થોડી વાર લાગશે.');
+    try{
+      var got=await fetchSheet(document.getElementById('dobMobileLink').value);
+      pendingRows=got.parsed;
+      renderPreview();
+      status('✅ શીટ વંચાઈ ગઈ. નીચેની ઝલક ચકાસીને લીલું બટન દબાવો.','#14532d');
+    }catch(err){
+      status('❌ શીટ વંચાઈ નહીં. Google Sheet માં <b>Share → લિંક ધરાવનાર કોઈપણ જોઈ શકે (Viewer)</b> છે કે નહીં એ ચકાસો, અથવા નીચેથી શીટની Excel/CSV ફાઇલ અપલોડ કરો.<br><small>'+esc(err&&err.message?err.message:err)+'</small>','#b91c1c');
+    }
+    fetching=false;
+  };
+  window.importDobMobileFile=async function(ev){
+    var file=ev.target.files[0]; if(!file)return;
+    if(!readyCheck()){ev.target.value='';return;}
+    if(!schoolOk()){ev.target.value='';return;}
+    status('ફાઇલ વાંચું છું…');
+    try{
+      var sheets=await parseExcelRows(file),best=null,errors=[];
+      sheets.forEach(function(sh){
+        try{
+          var parsed=parseRows(sh.rows);
+          if(!best||parsed.list.length>best.list.length)best=parsed;
+        }catch(err){errors.push(err.message);}
+      });
+      if(!best||!best.list.length)throw new Error(errors.join(' | ')||'ફાઇલમાં વિદ્યાર્થી મળ્યા નથી');
+      pendingRows=best;
+      renderPreview();
+      status('✅ ફાઇલ વંચાઈ ગઈ. નીચેની ઝલક ચકાસીને લીલું બટન દબાવો.','#14532d');
+    }catch(err){
+      status('❌ ફાઇલ વંચાઈ નહીં: '+esc(err&&err.message?err.message:err),'#b91c1c');
+    }
+    ev.target.value='';
+  };
+  window.applyDobMobileImport=async function(){
+    if(applying||!pendingRows)return;
+    if(!readyCheck())return;
+    var cb=document.getElementById('dobMobileOverwrite');
+    var plan=buildPlan(pendingRows.list,!cb||cb.checked);
+    pendingPlan=plan;
+    if(!plan.matches.length){status('એપમાં એક પણ વિદ્યાર્થી ઓળખાયો નથી, એટલે કંઈ બદલ્યું નથી.','#b91c1c');return;}
+    var changeCount=plan.stats.dobChange+plan.stats.mobChange;
+    if(changeCount&&!confirm('એપમાં જુદી હોય એવી '+changeCount+' વિગત શીટ મુજબ બદલાશે.\n\nઆગળ વધવું છે?'))return;
+    applying=true;
+    status('વિગતો એપમાં મૂકીને Firebase માં સેવ કરું છું… થોડી વાર રાહ જુઓ.','#92400e');
+    try{
+      var backupKey='parinam_dob_mobile_backup_'+(window.__schoolId||'home')+'_'+selectedAcadYear();
+      if(!localStorage.getItem(backupKey)){
+        localStorage.setItem(backupKey,JSON.stringify(plan.matches.filter(function(m){return m.changed;}).map(function(m){
+          return {classKey:m.entry.key,name:m.entry.st.name||m.entry.st.nameEn||'',grNo:m.entry.st.grNo||'',
+            oldDob:m.entry.st.dob||'',oldMobile:m.entry.st.parentMobile||''};
+        })));
+      }
+    }catch(e){}
+    plan.matches.forEach(function(m){
+      if(m.dobAction==='fill'||m.dobAction==='change')m.entry.st.dob=m.row.dob;
+      if(m.mobAction==='fill'||m.mobAction==='change')m.entry.st.parentMobile=m.row.mobile;
+    });
+    var keysToSave=plan.changedKeys.slice();
+    try{
+      JSON.parse(localStorage.getItem(pendingCloudKey())||'[]').forEach(function(k){
+        if(plan.snaps[k]&&keysToSave.indexOf(k)===-1)keysToSave.push(k);
+      });
+    }catch(e){}
+    keysToSave.forEach(function(key){
+      var snap=plan.snaps[key]; if(!snap)return;
+      var p=key.split('-');
+      snap.acadYear=selectedAcadYear();
+      snap.schoolId=window.__schoolId||'home';
+      snap.currentStd=Number(p[0]);snap.currentSection=p[1];
+      try{localStorage.setItem(classKey(key),JSON.stringify(snap));}catch(e){}
+    });
+    var curKey=currentStd+'-'+currentSection;
+    if(keysToSave.indexOf(curKey)>-1&&plan.snaps[curKey]){
+      students=JSON.parse(JSON.stringify(plan.snaps[curKey].students||[]));
+      if(typeof renderTable==='function')renderTable();
+      var ev=document.getElementById('view-entry');
+      if(ev&&!ev.classList.contains('hidden')&&typeof renderEntry==='function'){try{renderEntry();}catch(e){}}
+      if(typeof updateClassCount==='function')updateClassCount();
+    }
+    var results=await Promise.all(keysToSave.map(function(key){
+      return cloudSaveClass(key,plan.snaps[key])
+        .then(function(ok){return {key:key,ok:!!ok};})
+        .catch(function(){return {key:key,ok:false};});
+    }));
+    var failed=results.filter(function(r){return !r.ok;}).map(function(r){return r.key;});
+    try{
+      if(failed.length)localStorage.setItem(pendingCloudKey(),JSON.stringify(failed));
+      else localStorage.removeItem(pendingCloudKey());
+    }catch(e){}
+    applying=false;
+    if(failed.length){
+      status('⚠️ વિગતો આ ડિવાઇસમાં આવી ગઈ, પણ આ વર્ગો Firebase માં ગયા નથી: <b>'+esc(failed.map(keyLabel).join(', '))+'</b>. ઇન્ટરનેટ ચકાસીને ફરી લીલું બટન દબાવો.','#b91c1c');
+      renderPreview();
+      return;
+    }
+    var msg='✅ થઈ ગયું! '+plan.stats.matched+' વિદ્યાર્થી ઓળખાયા, '+plan.stats.changedStudents+' વિદ્યાર્થીની જન્મ તારીખ/મોબાઇલ અપડેટ થયા અને Firebase માં સેવ થઈ ગયું.';
+    if(!plan.stats.unmatched&&!plan.stats.ambiguous){
+      try{localStorage.setItem(doneKey(),'1');}catch(e){}
+      syncBtn();
+      msg+='<br>બધા વિદ્યાર્થી ઓળખાઈ ગયા, એટલે આ એક વખતનું બટન હવે બંધ થઈ ગયું છે.';
+      document.getElementById('dobMobilePreview').innerHTML='';
+      pendingRows=null;pendingPlan=null;
+    }else{
+      msg+='<br>ઓળખાયા નથી એવા '+(plan.stats.unmatched+plan.stats.ambiguous)+' વિદ્યાર્થી બાકી છે, એટલે બટન હાલ રહેશે. નામ/વ.પ. નંબર સુધારીને ફરી શીટ વાંચી શકાશે.';
+      renderPreview();
+    }
+    status(msg,'#14532d');
+  };
+  window.openDobMobileImport=function(){
+    if(!isPrincipal()){alert('આ સુવિધા ફક્ત આચાર્ય/એડમિન માટે છે.');return;}
+    var ov=document.getElementById('dobMobileOverlay');
+    if(!ov){
+      ov=document.createElement('div');
+      ov.id='dobMobileOverlay';
+      ov.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.62);z-index:10003;display:flex;align-items:flex-start;justify-content:center;padding:14px;overflow:auto';
+      ov.innerHTML='<div style="background:#fff;border-radius:16px;padding:18px;max-width:760px;width:100%;box-sizing:border-box">'+
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 style="margin:0;color:#9a3412">📅 જન્મ તારીખ + વાલીનો મોબાઇલ</h2>'+
+        '<button class="btn" onclick="document.getElementById(\'dobMobileOverlay\').style.display=\'none\'">બંધ કરો</button></div>'+
+        '<p style="color:#475569">આ <b>એક વખતની</b> સુવિધા છે. આખી શાળાની Google Sheet માંથી ફક્ત <b>જન્મ તારીખ</b> અને <b>વાલીનો મોબાઇલ નંબર</b> આવશે. વિદ્યાર્થી ચાઈલ્ડ યુઆઈડી, વ.પ. નંબર અને નામથી ઓળખાશે.</p>'+
+        '<input id="dobMobileLink" type="url" style="width:100%;box-sizing:border-box;padding:12px;border:1.5px solid #cbd5e1;border-radius:10px;font-family:inherit;font-size:.95rem">'+
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">'+
+        '<button class="btn btn-success" style="font-size:1rem;padding:10px 18px" onclick="fetchDobMobileSheet()">શીટ વાંચો</button>'+
+        '<label class="btn" style="margin:0">અથવા Excel/CSV ફાઇલ અપલોડ કરો<input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importDobMobileFile(event)" hidden></label></div>'+
+        '<p id="dobMobileStatus" style="font-weight:700"></p>'+
+        '<div id="dobMobilePreview"></div></div>';
+      document.body.appendChild(ov);
+    }
+    ov.style.display='flex';
+    var link=document.getElementById('dobMobileLink');
+    if(!link.value)link.value=DEFAULT_LINK;
+    if(pendingRows)renderPreview();
+    if(selectedAcadYear()!=='2026-27')status('આ શીટ 2026-27 ની છે. ઉપર શૈક્ષણિક વર્ષ <b>2026-27</b> પસંદ કરીને ફરી ખોલો.','#b91c1c');
+    else if(window.__entryLocked)status('🔴 Firebase જોડાયેલું નથી. ઇન્ટરનેટ આવ્યા પછી “શીટ વાંચો” દબાવો.','#b91c1c');
+    else if(window.__allClassesReady&&!__allClassesReady())status('બધા વર્ગોનો ડેટા હજી Firebase માંથી લોડ થાય છે. થોડી વાર પછી “શીટ વાંચો” દબાવો.','#b45309');
+    else status('લિંક તૈયાર છે. “શીટ વાંચો” દબાવો એટલે પહેલા ઝલક દેખાશે, સીધું કંઈ બદલાશે નહીં.');
+  };
+  syncBtn();
 })();
 </script>
 
