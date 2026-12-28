@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | RESULT SHEET | 24-12-2026 18:07</title>
-<meta name="app-version" content="2026-12-24 18:07">
+<title>પરિણામ પત્રક | 28-12-2026 18:24</title>
+<meta name="app-version" content="2026-12-28-1824">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -860,7 +860,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">નવું વર્ઝન 24-12-2026 18:07</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">28-12-2026 18:24</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -877,6 +877,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     📥 CTS Excel અપલોડ કરો — નામ + ચાઈલ્ડ યુઆઈડી + માતાનું નામ (.xlsx/.xls/.csv)
     <input type="file" accept=".xlsx,.xlsm,.xls,.csv,.tsv" onchange="importCTSExcel(event)" hidden>
   </label>
+  <button class="btn" id="dobMobileImportBtn" style="display:none;background:#ea580c;color:#fff;border-color:#ea580c;font-weight:800" onclick="openDobMobileImport()">📅 એક વખત: શીટમાંથી જન્મ તારીખ + મોબાઇલ લાવો</button>
   <button class="btn btn-dark" onclick="addStudent()">+ નવો વિદ્યાર્થી ઉમેરો</button>
   <button class="btn btn-success" style="font-size:1rem;padding:10px 16px" onclick="switchTab('entry')">✏️ માર્ક્સ એન્ટ્રી ફોર્મ ખોલો</button>
   <button class="btn" onclick="sortNamesNow()">🔤 નામ A-Z ગોઠવો</button>
@@ -8708,6 +8709,7 @@ input[type="number"]{
       titleBox,
       labelList,
       tag(document.getElementById('ctsUploadBtn'),LIST),
+      tag(document.getElementById('dobMobileImportBtn'),LIST),
       tag(byOnclick('addStudent()'),LIST),
       tag(byOnclick('sortNamesNow()'),LIST),
       tag(byText('વિદ્યાર્થી ક્રમ બદલો'),LIST),
@@ -10771,6 +10773,257 @@ addStudent=function(){
   if(window.__publicMarksheetToken)initPublicPage(window.__publicMarksheetToken);
 })();
 </script>
+
+<!-- ===== પ્રોફેશનલ ગોઠવણ : ફક્ત દેખાવ અને નેવિગેશન, ડેટા/પ્રિન્ટ ફોર્મેટ યથાવત ===== -->
+<style id="proUiStyle">
+@media screen{
+  body{background:#edf1f7!important}
+  header{position:sticky;top:0;z-index:55;background:rgba(255,255,255,.97)!important;box-shadow:0 2px 14px rgba(15,42,92,.10);padding:10px 16px!important}
+  header h1{font-size:clamp(1.02rem,2.4vw,1.35rem)!important;line-height:1.25!important;margin:0!important;color:#12306e}
+  header .app-icon{width:34px;height:34px;vertical-align:-9px;border-radius:9px}
+  .header-sub{font-size:.84rem!important;color:#5b6b82!important;margin-top:2px}
+  #appVersionBadge{background:#eef2f7!important;color:#64748b!important;border-color:#dbe3ee!important;font-size:.72rem!important}
+  #cloudStatus{font-size:.8rem!important}
+  .class-bar{background:#fff!important;color:#17233b!important;margin:12px!important;border-radius:16px;box-shadow:0 3px 16px rgba(15,42,92,.08);padding:12px 14px!important;gap:7px!important}
+  .class-bar b{color:#334155;font-size:.9rem}
+  .class-bar .cls-btn{border:1.5px solid #cbd5e1!important;background:#f8fafc!important;color:#1e3a8a!important;border-radius:999px!important;padding:8px 13px!important;min-height:40px;font-weight:800}
+  .class-bar .cls-btn.active{background:#1e3a8a!important;color:#fff!important;border-color:#1e3a8a!important;box-shadow:0 3px 10px rgba(30,58,138,.28)}
+  .class-bar .sec-btn{min-width:44px;padding:8px 10px!important}
+  #acadYearSelect{border:1.5px solid #cbd5e1!important;background:#fff7d6!important;border-radius:999px!important;padding:8px 12px!important;min-height:40px}
+  #classCount{color:#166534;background:#dcfce7;border-radius:999px;padding:6px 11px;font-size:.85rem}
+  #loginInfo{flex:1 1 100%;order:-2;color:#64748b;font-size:.82rem;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+  #teacherAdminBtn,#schoolAdminBtn,#logoutBtn{background:#eef4ff!important;border-color:#bfdbfe!important;font-size:.88rem}
+  #logoutBtn{background:#fff1f2!important;border-color:#fecdd3!important;color:#be123c!important}
+  .pro-group-label{font-size:.72rem;color:#7c8aa0;font-weight:900;margin:0 1px 0 7px;letter-spacing:.02em}
+  #proDash{margin:0 12px 12px;background:linear-gradient(135deg,#12306e,#1d4ed8);color:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 8px 24px rgba(18,48,110,.22)}
+  body:not([data-tab="sheet"]) #proDash{display:none!important}
+  html:not(.logged-in) #proDash,html.public-marksheet #proDash{display:none!important}
+  .pro-dash-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+  .pro-dash-class{font-size:1.25rem;font-weight:900}
+  .pro-dash-sub{opacity:.85;font-size:.86rem;margin-top:2px}
+  .pro-dash-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+  .pro-stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:13px;padding:9px 10px}
+  .pro-stat b{display:block;font-size:1.18rem;line-height:1.1}
+  .pro-stat span{font-size:.76rem;opacity:.88;font-weight:700}
+  .pro-dash-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .pro-dash-actions button{border:0;border-radius:11px;padding:10px 14px;min-height:44px;font-family:inherit;font-weight:900;cursor:pointer;background:#fff;color:#12306e}
+  .pro-dash-actions button.pro-ghost{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .toolbar{background:#fff;border-radius:16px;box-shadow:0 3px 16px rgba(15,42,92,.08);margin:0 12px 12px!important;padding:12px 14px!important}
+  .toolbar .btn,.toolbar label.btn{min-height:44px;border-radius:11px!important;padding:9px 13px!important;font-weight:800}
+  .tool-title{border-radius:12px!important}
+  .card{border-radius:16px!important;box-shadow:0 3px 16px rgba(15,42,92,.07);margin-left:12px!important;margin-right:12px!important}
+  .tabs .tab{font-weight:850}
+  #proBottomNav{position:fixed;left:0;right:0;bottom:0;z-index:80;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.98);border-top:1px solid #dbe3ee;box-shadow:0 -4px 18px rgba(15,42,92,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  #proBottomNav button{border:0;background:transparent;border-radius:12px;padding:7px 2px 6px;font-family:inherit;color:#5b6b82;font-weight:850;font-size:.76rem;cursor:pointer;min-height:54px}
+  #proBottomNav button span{display:block;font-size:1.22rem;line-height:1.15}
+  #proBottomNav button.active{background:#e8efff;color:#12306e}
+  html:not(.logged-in) #proBottomNav,html.public-marksheet #proBottomNav{display:none!important}
+  .pro-overlay{position:fixed;inset:0;z-index:120;background:rgba(15,23,42,.48);display:none;align-items:flex-end;justify-content:center;padding:0}
+  .pro-overlay.open{display:flex}
+  .pro-sheet{background:#fff;width:min(680px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+  .pro-sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+  .pro-sheet-head h2{margin:0;font-size:1.2rem;color:#12306e}
+  .pro-close{border:0;background:#eef2f7;border-radius:999px;width:42px;height:42px;font-size:1.1rem;cursor:pointer}
+  .pro-group-title{font-size:.82rem;color:#64748b;font-weight:900;margin:16px 0 8px}
+  .pro-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .pro-action{text-align:left;border:1.5px solid #dbe3ee;background:#fbfdff;border-radius:15px;padding:13px;font-family:inherit;cursor:pointer;min-height:74px}
+  .pro-action:hover{border-color:#93c5fd;background:#eff6ff}
+  .pro-action b{display:block;color:#17233b;font-size:.98rem;margin-bottom:3px}
+  .pro-action small{color:#64748b;font-weight:650;line-height:1.35}
+  .pro-version{text-align:center;color:#94a3b8;font-size:.78rem;font-weight:700;margin-top:16px}
+  @media(max-width:1023px){
+    header .tabs{display:none!important}
+    body{padding-bottom:88px!important}
+    .pro-dash-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .class-bar,.toolbar,.card{margin-left:8px!important;margin-right:8px!important}
+    #proDash{margin-left:8px;margin-right:8px}
+  }
+  @media(max-width:560px){
+    header{padding:9px 11px!important}
+    .header-sub{font-size:.78rem!important}
+    .pro-grid{grid-template-columns:1fr}
+    .pro-action{min-height:62px}
+    .class-bar .cls-btn{padding:8px 10px!important}
+    .pro-group-label{flex:1 1 100%;margin:5px 0 0}
+  }
+  @media(min-width:1024px){
+    body{padding-left:228px!important}
+    #proBottomNav{display:none!important}
+    header .tabs{position:fixed!important;left:0;top:0;bottom:0;width:228px;max-width:228px!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;background:linear-gradient(180deg,#0f2a5c,#123a7d);padding:82px 14px 54px!important;z-index:70;box-shadow:4px 0 20px rgba(15,42,92,.18)}
+    header .tabs:before{content:'પરિણામ પત્રક';position:absolute;top:24px;left:20px;color:#fff;font-size:1.12rem;font-weight:950}
+    header .tabs:after{content:'28-12-2026 18:24';position:absolute;left:20px;bottom:18px;color:#9db8e8;font-size:.75rem;font-weight:700}
+    header .tabs .tab{width:100%;text-align:left;color:#dbeafe!important;background:transparent!important;border:0!important;border-radius:12px!important;padding:13px 14px!important;margin:3px 0!important;font-size:.98rem}
+    header .tabs .tab.active{background:#fff!important;color:#12306e!important;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+    .pro-overlay{align-items:center;padding:20px}
+    .pro-sheet{border-radius:22px}
+  }
+}
+@media print{
+  #proBottomNav,#proMoreSheet,#proPrintCenter,#proDash{display:none!important}
+  body{padding:0!important}
+  header .tabs{display:none!important}
+}
+</style>
+<nav id="proBottomNav" class="no-print" aria-label="મુખ્ય મેનુ">
+  <button type="button" data-pro-nav="sheet" onclick="proGo('sheet')"><span>📋</span>પરિણામ</button>
+  <button type="button" data-pro-nav="entry" onclick="proGo('entry')"><span>✏️</span>માર્ક્સ</button>
+  <button type="button" data-pro-nav="summary" onclick="proGo('summary')"><span>📊</span>સારાંશ</button>
+  <button type="button" data-pro-nav="print" onclick="proOpenPrint()"><span>🖨️</span>પ્રિન્ટ</button>
+  <button type="button" data-pro-nav="more" onclick="proOpenMore()"><span>☰</span>વધુ</button>
+</nav>
+<div id="proMoreSheet" class="pro-overlay no-print" onclick="if(event.target===this)proCloseSheets()">
+  <div class="pro-sheet" role="dialog" aria-label="વધુ વિકલ્પો">
+    <div class="pro-sheet-head"><h2>વધુ વિકલ્પો</h2><button class="pro-close" onclick="proCloseSheets()">✕</button></div>
+    <div class="pro-group-title">આ ધોરણ માટેના વિભાગ</div>
+    <div class="pro-grid">
+      <button class="pro-action" data-pro-rule="hpc" onclick="proGo('hpc')"><b>🌈 HPC કાર્ડ</b><small>બાલવાટિકા અને ધોરણ 1-2</small></button>
+      <button class="pro-action" data-pro-rule="nipun" onclick="proGo('nipun')"><b>🎯 નિપુણ ગુજરાત</b><small>બાલવાટિકા થી ધોરણ 5</small></button>
+      <button class="pro-action" data-pro-rule="patrakb" onclick="proGo('patrakb')"><b>🌟 પત્રક-B</b><small>ધોરણ 3 થી 8</small></button>
+      <button class="pro-action" onclick="proGo('swift')"><b>🚀 SwiftChat એન્ટ્રી</b><small>SwiftChat માં માર્ક્સ મોકલવા</small></button>
+    </div>
+    <div class="pro-group-title">સંચાલન</div>
+    <div class="pro-grid">
+      <button class="pro-action" id="proTeachersBtn" onclick="proClickExisting('teacherAdminBtn')"><b>👩‍🏫 શિક્ષકો</b><small>શિક્ષક ઉમેરો કે કાઢો</small></button>
+      <button class="pro-action" id="proAdminBtn" onclick="proClickExisting('schoolAdminBtn')"><b>🏫 શાળા / Admin</b><small>શાળાઓનું સંચાલન</small></button>
+      <button class="pro-action" id="proLogoutBtn" onclick="proClickExisting('logoutBtn')"><b>બહાર નીકળો</b><small>આ લોગિન બંધ કરો</small></button>
+    </div>
+    <div class="pro-version">28-12-2026 18:24</div>
+  </div>
+</div>
+<div id="proPrintCenter" class="pro-overlay no-print" onclick="if(event.target===this)proCloseSheets()">
+  <div class="pro-sheet" role="dialog" aria-label="પ્રિન્ટ સેન્ટર">
+    <div class="pro-sheet-head"><h2>🖨️ પ્રિન્ટ સેન્ટર</h2><button class="pro-close" onclick="proCloseSheets()">✕</button></div>
+    <div class="pro-group-title">પરિણામ</div>
+    <div class="pro-grid">
+      <button class="pro-action" onclick="proPrint('printSheet')"><b>પરિણામ પત્રક</b><small>આખા વર્ગનું મુખ્ય પત્રક</small></button>
+      <button class="pro-action" onclick="proPrint('printAllStudents')"><b>બધાની માર્કશીટ</b><small>દરેક વિદ્યાર્થીની અલગ માર્કશીટ</small></button>
+      <button class="pro-action" onclick="proPrint('printTarij')"><b>તારીજ પત્રક</b><small>વર્ગનો તારીજ સારાંશ</small></button>
+      <button class="pro-action" onclick="proPrint('printSummaryTab')"><b>ગ્રેડવાર સારાંશ</b><small>વિષયવાર ગ્રેડ વિશ્લેષણ</small></button>
+      <button class="pro-action" onclick="proPrint('openParentSend')"><b>📲 વાલીઓને 2 PDF</b><small>રંગીન અને બ્લેક-વ્હાઇટ</small></button>
+    </div>
+    <div class="pro-group-title">કાર્ડ</div>
+    <div class="pro-grid">
+      <button class="pro-action" data-pro-rule="hpc" onclick="proPrint('printHpcAll')"><b>🌈 HPC કાર્ડ</b><small>બાલવાટિકા અને ધોરણ 1-2</small></button>
+      <button class="pro-action" data-pro-rule="patrakb" onclick="proPrint('printPatrakBTab')"><b>🌟 પત્રક-B</b><small>ધોરણ 3 થી 8</small></button>
+    </div>
+    <div class="pro-group-title">ફાઇલ</div>
+    <div class="pro-grid">
+      <button class="pro-action" onclick="proPrint('exportPrintExcel')"><b>Excel ડાઉનલોડ</b><small>પ્રિન્ટ-રેડી Excel ફાઇલ</small></button>
+      <button class="pro-action" onclick="proPrint('exportJSON')"><b>JSON બેકઅપ</b><small>આ વર્ગનો બેકઅપ</small></button>
+    </div>
+  </div>
+</div>
+<script>
+(function(){
+  var VER='28-12-2026 18:24';
+  var tabNames={sheet:'📋 પરિણામ',entry:'✏️ માર્ક્સ એન્ટ્રી',summary:'📊 સારાંશ',hpc:'🌈 HPC કાર્ડ',nipun:'🎯 નિપુણ',patrakb:'🌟 પત્રક-B',swift:'🚀 SwiftChat'};
+  Object.keys(tabNames).forEach(function(k){var e=document.getElementById('tab-'+k);if(e)e.textContent=tabNames[k];});
+  var badge=document.getElementById('appVersionBadge'); if(badge)badge.textContent=VER;
+  var schoolBtn=document.getElementById('schoolAdminBtn'); if(schoolBtn)schoolBtn.textContent='🏫 શાળા / Admin';
+
+  // ધોરણના જૂથના નાના મથાળા
+  var bar=document.querySelector('.class-bar');
+  function addGroupLabel(beforeStd,text,group){
+    if(!bar||bar.querySelector('[data-pro-group="'+group+'"]'))return;
+    var btn=bar.querySelector('.cls-btn[data-cls="'+beforeStd+'"]'); if(!btn)return;
+    var lab=document.createElement('span');lab.className='pro-group-label';lab.dataset.proGroup=group;lab.textContent=text;
+    btn.parentNode.insertBefore(lab,btn);
+  }
+  addGroupLabel('103','પાયાનો તબક્કો','103,1,2');
+  addGroupLabel('3','પ્રાથમિક','3,4,5');
+  addGroupLabel('6','ઉચ્ચ પ્રાથમિક','6,7,8');
+
+  // ડેશબોર્ડ કાર્ડ
+  var dash=document.createElement('section');dash.id='proDash';dash.className='no-print';
+  dash.innerHTML='<div class="pro-dash-top"><div><div class="pro-dash-class" id="proDashClass">વર્ગ</div><div class="pro-dash-sub" id="proDashSub"></div></div></div>'+
+    '<div class="pro-dash-stats">'+
+    '<div class="pro-stat"><b id="proStatTotal">0</b><span>કુલ વિદ્યાર્થી</span></div>'+
+    '<div class="pro-stat"><b id="proStatBoys">0</b><span>કુમાર</span></div>'+
+    '<div class="pro-stat"><b id="proStatGirls">0</b><span>કન્યા</span></div>'+
+    '<div class="pro-stat"><b id="proStatProgress">-</b><span id="proStatProgressLabel">માર્ક્સ ભરાયા</span></div></div>'+
+    '<div class="pro-dash-actions"><button onclick="proGo(\'entry\')">✏️ માર્ક્સ એન્ટ્રી</button>'+
+    '<button class="pro-ghost" onclick="proOpenPrint()">🖨️ પ્રિન્ટ સેન્ટર</button>'+
+    '<button class="pro-ghost" onclick="proPrint(\'openParentSend\')">📲 વાલીઓને PDF</button></div>';
+  if(bar&&bar.parentNode)bar.parentNode.insertBefore(dash,bar.nextSibling);
+
+  // ટૂલબારમાં પ્રિન્ટ સેન્ટર બટન
+  var toolbar=document.getElementById('mainToolbar');
+  if(toolbar&&!document.getElementById('proPrintBtn')){
+    var pb=document.createElement('button');pb.type='button';pb.id='proPrintBtn';pb.className='btn btn-primary';
+    pb.textContent='🖨️ પ્રિન્ટ સેન્ટર';pb.onclick=function(){proOpenPrint();};toolbar.appendChild(pb);
+  }
+
+  function std(){return Number(typeof currentStd!=='undefined'?currentStd:NaN);}
+  function ruleOk(rule){
+    var n=std();
+    if(rule==='hpc')return [103,1,2].indexOf(n)>-1;
+    if(rule==='nipun')return [103,1,2,3,4,5].indexOf(n)>-1;
+    if(rule==='patrakb')return n>=3&&n<=8;
+    return true;
+  }
+  function setText(id,v){var e=document.getElementById(id);if(e&&e.textContent!==String(v))e.textContent=v;}
+  function refresh(){
+    var rules={hpc:'tab-hpc',nipun:'tab-nipun',patrakb:'tab-patrakb'};
+    Object.keys(rules).forEach(function(r){var e=document.getElementById(rules[r]);if(e)e.style.display=ruleOk(r)?'':'none';});
+    document.querySelectorAll('[data-pro-rule]').forEach(function(e){e.style.display=ruleOk(e.dataset.proRule)?'':'none';});
+    document.querySelectorAll('[data-pro-group]').forEach(function(lab){
+      var stds=lab.dataset.proGroup.split(',');
+      var any=stds.some(function(x){var b=document.querySelector('.cls-btn[data-cls="'+x+'"]');return b&&b.style.display!=='none';});
+      lab.style.display=any?'':'none';
+    });
+    [['proTeachersBtn','teacherAdminBtn'],['proAdminBtn','schoolAdminBtn'],['proLogoutBtn','logoutBtn']].forEach(function(p){
+      var a=document.getElementById(p[0]),b=document.getElementById(p[1]);
+      if(a)a.style.display=(b&&b.style.display!=='none')?'':'none';
+    });
+    var tab=document.body.dataset.tab||'sheet';
+    document.querySelectorAll('[data-pro-nav]').forEach(function(b){b.classList.toggle('active',b.dataset.proNav===tab);});
+    // ડેશબોર્ડ આંકડા
+    try{
+      var list=((typeof students!=='undefined'?students:[])||[]).filter(function(st){return st&&String(st.name||'').trim()&&!st.leftAfterSem1;});
+      setText('proDashClass',(typeof classLabel==='function')?classLabel(currentStd,currentSection):'વર્ગ');
+      var yr=document.getElementById('acadYearSelect');
+      setText('proDashSub','શૈક્ષણિક વર્ષ '+(yr?yr.value:''));
+      setText('proStatTotal',list.length);
+      setText('proStatBoys',list.filter(function(st){return st.gender==='Male';}).length);
+      setText('proStatGirls',list.filter(function(st){return st.gender==='Female';}).length);
+      if(std()>=3&&(typeof activeSubjects!=='undefined'?activeSubjects:null)&&list.length){
+        var filled=0,total=0,parts=['f1','s1','t1','f2','s2','t2'];
+        list.forEach(function(st){activeSubjects.forEach(function(sub){
+          var m=(st.scores&&st.scores[sub.key])||{};
+          parts.forEach(function(p){total++;if(m[p]!==''&&m[p]!==null&&m[p]!==undefined)filled++;});
+        });});
+        setText('proStatProgress',total?Math.round(filled*100/total)+'%':'-');
+        setText('proStatProgressLabel','માર્ક્સ ભરાયા');
+      }else{
+        setText('proStatProgress',list.length?'ચાલુ':'-');
+        setText('proStatProgressLabel',std()<=2?'HPC / નિપુણ':'માર્ક્સ ભરાયા');
+      }
+    }catch(e){}
+  }
+  window.proRefresh=refresh;
+  window.proCloseSheets=function(){
+    document.getElementById('proMoreSheet').classList.remove('open');
+    document.getElementById('proPrintCenter').classList.remove('open');
+  };
+  window.proGo=function(t){proCloseSheets();if(typeof switchTab==='function')switchTab(t);setTimeout(refresh,60);};
+  window.proOpenMore=function(){refresh();document.getElementById('proMoreSheet').classList.add('open');};
+  window.proOpenPrint=function(){refresh();document.getElementById('proPrintCenter').classList.add('open');};
+  window.proPrint=function(fn){proCloseSheets();setTimeout(function(){if(typeof window[fn]==='function')window[fn]();},80);};
+  window.proClickExisting=function(id){proCloseSheets();var e=document.getElementById(id);if(e)e.click();};
+
+  if(typeof switchTab==='function'){
+    var _proSwitchTab=switchTab;
+    switchTab=function(t){var r=_proSwitchTab(t);setTimeout(refresh,40);return r;};
+  }
+  if(typeof switchClass==='function'){
+    var _proSwitchClass=switchClass;
+    switchClass=function(c){var r=_proSwitchClass(c);setTimeout(refresh,80);return r;};
+  }
+  refresh();
+  setInterval(refresh,1500);
+})();
+</script>
+
 </body>
 
 </html>
