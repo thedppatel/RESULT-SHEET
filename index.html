@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | 28-12-2026 21:32</title>
-<meta name="app-version" content="2026-12-28-2132">
+<title>પરિણામ પત્રક | 31-12-2026 18:28</title>
+<meta name="app-version" content="2026-12-31-1828">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -860,7 +860,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">28-12-2026 21:32</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">31-12-2026 18:28</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -1951,7 +1951,7 @@ switchClass = function(c){
   let hasScheme=false, keepCustom=false;
   if(saved){ try{ const d=JSON.parse(saved);
       hasScheme = !!(d.meta && d.meta.tMax!==undefined && d.meta.tMax!=='');
-      keepCustom = !!(d.meta && d.meta.stdPreset==='custom');
+      keepCustom = !!(d.meta && d.meta.stdPreset==='custom') || (Array.isArray(d.activeSubjects)&&d.activeSubjects.some(x=>x&&x.cfg));
       Object.keys(d.meta||{}).forEach(k=>{ if(document.getElementById(k)) document.getElementById(k).value=d.meta[k]; });
       // જૂના ડેટામાં વર્ષ નોંધાયેલું ન હોય તો આ વર્ગ-વર્ષનું જ નામ ગણો
       const _ct=document.getElementById('classTeacher'), _cty=document.getElementById('classTeacherYear');
@@ -10423,7 +10423,7 @@ addStudent=function(){
     #proBottomNav{display:none!important}
     header .tabs{position:fixed!important;left:0;top:0;bottom:0;width:228px;max-width:228px!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;background:linear-gradient(180deg,#0f2a5c,#123a7d);padding:82px 14px 54px!important;z-index:70;box-shadow:4px 0 20px rgba(15,42,92,.18)}
     header .tabs:before{content:'પરિણામ પત્રક';position:absolute;top:24px;left:20px;color:#fff;font-size:1.12rem;font-weight:950}
-    header .tabs:after{content:'28-12-2026 21:32';position:absolute;left:20px;bottom:18px;color:#9db8e8;font-size:.75rem;font-weight:700}
+    header .tabs:after{content:'31-12-2026 18:28';position:absolute;left:20px;bottom:18px;color:#9db8e8;font-size:.75rem;font-weight:700}
     header .tabs .tab{width:100%;text-align:left;color:#dbeafe!important;background:transparent!important;border:0!important;border-radius:12px!important;padding:13px 14px!important;margin:3px 0!important;font-size:.98rem}
     header .tabs .tab.active{background:#fff!important;color:#12306e!important;box-shadow:0 4px 14px rgba(0,0,0,.18)}
     .pro-overlay{align-items:center;padding:20px}
@@ -10461,7 +10461,7 @@ addStudent=function(){
       <button class="pro-action" id="proAdminBtn" onclick="proClickExisting('schoolAdminBtn')"><b>🏫 શાળા / Admin</b><small>શાળાઓનું સંચાલન</small></button>
       <button class="pro-action" id="proLogoutBtn" onclick="proClickExisting('logoutBtn')"><b>બહાર નીકળો</b><small>આ લોગિન બંધ કરો</small></button>
     </div>
-    <div class="pro-version">28-12-2026 21:32</div>
+    <div class="pro-version">31-12-2026 18:28</div>
   </div>
 </div>
 <div id="proPrintCenter" class="pro-overlay no-print" onclick="if(event.target===this)proCloseSheets()">
@@ -10489,7 +10489,7 @@ addStudent=function(){
 </div>
 <script>
 (function(){
-  var VER='28-12-2026 21:32';
+  var VER='31-12-2026 18:28';
   var tabNames={sheet:'📋 પરિણામ',entry:'✏️ માર્ક્સ એન્ટ્રી',summary:'📊 સારાંશ',hpc:'🌈 HPC કાર્ડ',nipun:'🎯 નિપુણ',patrakb:'🌟 પત્રક-B',swift:'🚀 SwiftChat / ત્રિમાસિક',subjects:'🧩 વિષય ગોઠવણ'};
   Object.keys(tabNames).forEach(function(k){var e=document.getElementById('tab-'+k);if(e)e.textContent=tabNames[k];});
   var badge=document.getElementById('appVersionBadge'); if(badge)badge.textContent=VER;
@@ -10635,12 +10635,44 @@ addStudent=function(){
     if(std===4)list.forEach(function(x){if(x.key==='hindi')x.sem1=false;});
     return list;
   }
-  function subjectsForStd(std){
-    if(std===currentStd&&activeSubjects&&activeSubjects.length)return clone(activeSubjects);
+  function cfgKey(std){return 'parinam_subcfg_'+(window.__schoolId||'home')+'_'+selectedAcadYear()+'_'+std;}
+  function savedCfg(std){
+    var keys=[cfgKey(std),'parinam_subcfg_home_'+selectedAcadYear()+'_'+std];
+    for(var i=0;i<keys.length;i++){
+      try{
+        var raw=localStorage.getItem(keys[i]);if(!raw)continue;
+        var d=JSON.parse(raw);
+        if(Array.isArray(d)&&d.length)return {subjects:d,savedAt:0,legacy:true};
+        if(d&&Array.isArray(d.subjects)&&d.subjects.length)return d;
+      }catch(e){}
+    }
+    return null;
+  }
+  function usableCfg(std){
+    var cfg=savedCfg(std);if(!cfg)return null;
+    if(cfg.legacy)return cfg;
+    var snapUpdated=0;
     try{
-      var raw=localStorage.getItem('parinam_subcfg_'+(window.__schoolId||'home')+'_'+selectedAcadYear()+'_'+std);
-      if(raw){var d=JSON.parse(raw);if(Array.isArray(d)&&d.length)return d;}
+      var snap=JSON.parse(localStorage.getItem(classKey(std+'-'+(std===currentStd?currentSection:'A')))||'null');
+      snapUpdated=(snap&&snap.updatedAt)||0;
     }catch(e){}
+    return snapUpdated>cfg.savedAt?null:cfg;
+  }
+  function applySavedCfg(){
+    var cfg=usableCfg(currentStd);if(!cfg)return false;
+    if(JSON.stringify(cfg.subjects)===JSON.stringify(activeSubjects))return false;
+    activeSubjects=clone(cfg.subjects);
+    var presetEl=document.getElementById('stdPreset');if(presetEl)presetEl.value='custom';
+    try{saveClass();}catch(e){}
+    if(window.cloudSaveClass){try{cloudSaveClass(currentStd+'-'+currentSection,snapshot()).catch(function(){});}catch(e){}}
+    if(cfg.legacy){try{localStorage.setItem(cfgKey(currentStd),JSON.stringify({subjects:cfg.subjects,savedAt:Date.now()}));}catch(e){}}
+    try{renderTable();}catch(e){}
+    noteHash='';refreshNote();
+    return true;
+  }
+  function subjectsForStd(std){
+    var cfg=usableCfg(std);if(cfg)return clone(cfg.subjects);
+    if(std===currentStd&&activeSubjects&&activeSubjects.length)return clone(activeSubjects);
     try{
       var snap=JSON.parse(localStorage.getItem(classKey(std+'-A'))||'null');
       if(snap&&Array.isArray(snap.activeSubjects)&&snap.activeSubjects.length)return clone(snap.activeSubjects);
@@ -10705,7 +10737,7 @@ addStudent=function(){
     noteHash='';refreshNote();
   }
   var draft=null,draftStd=null;
-  function loadDraft(){draft=clone(activeSubjects);draftStd=currentStd;}
+  function loadDraft(){var cfg=usableCfg(currentStd);draft=clone(cfg?cfg.subjects:activeSubjects);draftStd=currentStd;}
   window.renderSubjectConfig=function(){
     var body=document.getElementById('subjectConfigBody');if(!body)return;
     if(!isPrincipal()){body.innerHTML='<p style="font-weight:800;color:#b91c1c">આ સુવિધા ફક્ત આચાર્ય / એડમિન લોગિનમાં છે.</p>';return;}
@@ -10804,7 +10836,8 @@ addStudent=function(){
     if(warn.length&&!confirm('આમાં ભરેલા માર્ક્સ ગણતરીમાંથી બહાર રહેશે:\n• '+warn.join('\n• ')+'\n\nતો પણ સાચવવું છે?'))return;
     draft.forEach(function(x){x.cfg=1;if(x.sem1===undefined)x.sem1=true;if(x.sem2===undefined)x.sem2=true;});
     activeSubjects=clone(draft);
-    try{localStorage.setItem('parinam_subcfg_'+(window.__schoolId||'home')+'_'+selectedAcadYear()+'_'+currentStd,JSON.stringify(draft));}catch(e){}
+    var presetEl=document.getElementById('stdPreset');if(presetEl)presetEl.value='custom';
+    try{localStorage.setItem(cfgKey(currentStd),JSON.stringify({subjects:draft,savedAt:Date.now()}));}catch(e){}
     try{saveClass();}catch(e){}
     if(window.cloudSaveClass){try{cloudSaveClass(currentStd+'-'+currentSection,snapshot()).catch(function(){});}catch(e){}}
     var updated=[currentSection];
@@ -10815,6 +10848,7 @@ addStudent=function(){
         var snap=JSON.parse(localStorage.getItem(classKey(key))||'null');
         if(snap&&Array.isArray(snap.students)){
           snap.activeSubjects=clone(draft);
+          snap.meta=snap.meta||{};snap.meta.stdPreset='custom';
           localStorage.setItem(classKey(key),JSON.stringify(snap));
           if(window.cloudSaveClass)cloudSaveClass(key,snap).catch(function(){});
           updated.push(sec);
@@ -10855,6 +10889,7 @@ addStudent=function(){
     var view=document.getElementById('view-subjects');
     var wasSubjects=!!(view&&!view.classList.contains('hidden'));
     var r=_switchClassSubj(c);
+    applySavedCfg();
     if(wasSubjects)switchTab('subjects');
     return r;
   };
@@ -10863,6 +10898,7 @@ addStudent=function(){
     var tab=document.getElementById('tab-subjects');if(tab)tab.style.display=show?'':'none';
     var more=document.getElementById('proMoreSubjects');if(more)more.style.display=show?'':'none';
     applyDefaultStructure();
+    if(applySavedCfg()&&document.body.dataset.tab==='subjects'){draft=null;renderSubjectConfig();}
     refreshNote();
     if(document.body.dataset.tab==='subjects'&&draftStd!==null&&draftStd!==currentStd){draft=null;renderSubjectConfig();}
   },1500);
