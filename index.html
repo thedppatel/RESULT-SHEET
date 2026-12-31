@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>પરિણામ પત્રક | 31-12-2026 18:28</title>
-<meta name="app-version" content="2026-12-31-1828">
+<title>પરિણામ પત્રક | 31-12-2026 18:47</title>
+<meta name="app-version" content="2026-12-31-1847">
 <style id="loginGateStyle">
   body{visibility:hidden!important}
   #loginOverlay{visibility:visible!important}
@@ -860,7 +860,7 @@ header .tabs .tab{flex:0 0 auto !important;white-space:nowrap !important}
     <h1><img src="icon-192.png" alt="" class="app-icon"> પરિણામ પત્રક (પરિશિષ્ટ-ક) — વિષયો + પત્રક-B વ્યક્તિત્વ વિકાસ પત્રક</h1>
     <div class="header-sub" id="headerSubInfo">શાળા: ઝાણું પ્રાથમિક શાળા, તા. દસ્ક્રોઈ, જિ. અમદાવાદ | શૈક્ષણિક વર્ષ: 2026-27 | ધોરણ: 6-અ</div>
   </div>
-  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">31-12-2026 18:28</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
+  <div class="no-print" style="text-align:right;margin:2px 0 6px"><span id="appVersionBadge" style="display:inline-block;background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:999px;padding:2px 9px;font-weight:800;font-size:.78rem;margin-right:8px">31-12-2026 18:47</span><span id="cloudStatus" style="font-weight:700;color:#b45309;font-size:.85rem">☁️ Firebase જોડાયેલ નથી</span></div>
 <div class="tabs" style="padding:0; margin:0;">
     <div class="tab active" id="tab-sheet" onclick="switchTab('sheet')">૧. મુખ્ય પરિણામ પત્રક</div>
     <div class="tab" id="tab-entry" onclick="switchTab('entry')">✏️ ૨. માર્ક્સ એન્ટ્રી ફોર્મ</div>
@@ -3131,25 +3131,53 @@ const _renderSummaryHpc=renderSummary;
 renderSummary=function(){
   const head=document.getElementById('summaryHead');
   if(!isHpcClass()){
+    const _hn=document.getElementById('hpcSummaryNote');if(_hn)_hn.remove();
     if(head) head.innerHTML='<th>વિષય / પત્રક-B</th><th>A (80-100%)</th><th>B (65-79%)</th><th>C (50-64%)</th><th>D (35-49%)</th><th>E (0-34%)</th><th>કુલ</th>';
     _renderSummaryHpc(); return;
   }
-  if(head) head.innerHTML='<th>વિકાસ ક્ષેત્ર</th><th>~ પ્રારંભિક (ઝરણું)</th><th>Δ વિકાસશીલ (પર્વત)</th><th>☆ પ્રવીણ (આકાશ)</th><th>ભરાયું નથી</th><th>કુલ વિધાન</th>';
+  if(head) head.innerHTML='<th>વિકાસ ક્ષેત્ર</th><th>~ પ્રારંભિક<br>વિધાન</th><th>Δ વિકાસશીલ<br>વિધાન</th><th>☆ પ્રવીણ<br>વિધાન</th><th>ભરાયું નથી<br>વિધાન</th><th>ભરાયું</th><th>કુલ<br>વિધાન</th>';
   const named=students.filter(s=>s.name&&s.name.trim());
-  const tot={beginner:0,developing:0,proficient:0,blank:0};
-  document.getElementById('summaryTbody').innerHTML=HPC_DOMAINS.map(d=>{
-    return [1,2].map(sem=>{
+  const perStudent=HPC_DOMAINS.reduce((a,d)=>a+d.items.length,0); // એક સત્રમાં વિધાન
+  const pct=(a,b)=>b?Math.round(a*100/b):0;
+  const semTot=[null,{beginner:0,developing:0,proficient:0,blank:0},{beginner:0,developing:0,proficient:0,blank:0}];
+  const rowsBySem=[null,'',''];
+  HPC_DOMAINS.forEach(d=>{
+    [1,2].forEach(sem=>{
       const cnt={beginner:0,developing:0,proficient:0,blank:0};
       named.forEach(st=>{ const lv=hpcOf(st)['levels'+sem];
         d.items.forEach((_,i)=>{ const v=lv[d.key+'_'+i]; if(cnt[v]!==undefined)cnt[v]++; else cnt.blank++; }); });
-      Object.keys(tot).forEach(k=>tot[k]+=cnt[k]);
-      return '<tr><td style="text-align:left"><b>'+d.icon+' '+d.title+'</b> ('+(sem===1?'પ્રથમ સત્ર':'દ્વિતીય સત્ર')+')</td><td>'+cnt.beginner+'</td><td>'+cnt.developing+'</td><td>'+cnt.proficient+'</td><td>'+cnt.blank+'</td><td>'+(named.length*d.items.length)+'</td></tr>';
-    }).join('');
-  }).join('');
+      Object.keys(cnt).forEach(k=>semTot[sem][k]+=cnt[k]);
+      const total=named.length*d.items.length;
+      const filled=total-cnt.blank;
+      rowsBySem[sem]+='<tr><td style="text-align:left"><b>'+d.icon+' '+d.title+'</b><br><small style="color:#64748b">દરેક વિદ્યાર્થીના '+d.items.length+' વિધાન</small></td><td>'+cnt.beginner+'</td><td>'+cnt.developing+'</td><td>'+cnt.proficient+'</td><td>'+cnt.blank+'</td><td><b>'+filled+'</b> ('+pct(filled,total)+'%)</td><td>'+total+'</td></tr>';
+    });
+  });
+  const tot={beginner:semTot[1].beginner+semTot[2].beginner,developing:semTot[1].developing+semTot[2].developing,proficient:semTot[1].proficient+semTot[2].proficient,blank:semTot[1].blank+semTot[2].blank};
+  const grandTotal=named.length*perStudent*2;
+  const grandFilled=grandTotal-tot.blank;
+  const semRow=sem=>{
+    const t=semTot[sem], total=named.length*perStudent, filled=total-t.blank;
+    return '<tr style="background:#eef2ff"><td colspan="7" style="text-align:left"><b>'+(sem===1?'પ્રથમ સત્ર':'દ્વિતીય સત્ર')+'</b> — દરેક વિદ્યાર્થીના '+perStudent+' વિધાન, કુલ '+total+' વિધાનમાંથી <b>'+filled+' ભરાયા ('+pct(filled,total)+'%)</b>, '+t.blank+' બાકી</td></tr>'
+      +rowsBySem[sem]
+      +'<tr style="background:#fef3c7;font-weight:800"><td style="text-align:left">'+(sem===1?'પ્રથમ':'દ્વિતીય')+' સત્ર કુલ</td><td>'+t.beginner+'</td><td>'+t.developing+'</td><td>'+t.proficient+'</td><td>'+t.blank+'</td><td>'+filled+' ('+pct(filled,total)+'%)</td><td>'+total+'</td></tr>';
+  };
+  document.getElementById('summaryTbody').innerHTML=semRow(1)+semRow(2);
+  let note=document.getElementById('hpcSummaryNote');
+  if(!note){
+    note=document.createElement('div');note.id='hpcSummaryNote';
+    const title=document.getElementById('summaryTitle');
+    title.parentNode.insertBefore(note,title);
+  }
+  note.style.cssText='background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.7';
+  note.innerHTML='<b>આ આંકડા વિદ્યાર્થીની સંખ્યા નથી, વિધાનની સંખ્યા છે.</b><br>'
+    +'દરેક વિદ્યાર્થી માટે '+HPC_DOMAINS.length+' ક્ષેત્ર × 3 વિધાન × 2 સત્ર = <b>'+(perStudent*2)+' વિધાન</b>. '
+    +named.length+' વિદ્યાર્થી × '+(perStudent*2)+' = <b>'+grandTotal+' વિધાન</b>. '
+    +'એમાંથી <b>'+grandFilled+' ભરાયા છે ('+pct(grandFilled,grandTotal)+'%)</b> અને <b>'+tot.blank+' બાકી છે</b>.<br>'
+    +'નીચેના સ્તરના આંકડા ભરાયેલા '+grandFilled+' વિધાનમાંથી છે, '+named.length+' વિદ્યાર્થીમાંથી નથી.';
   document.getElementById('overallStats').innerHTML=
     '<div class="stat-box"><div class="val">'+named.length+'</div><div class="lbl">વિદ્યાર્થી</div></div>'+
-    HPC_LEVELS.map(l=>'<div class="stat-box"><div class="val">'+tot[l.key]+'</div><div class="lbl">'+l.label+'</div></div>').join('')+
-    '<div class="stat-box"><div class="val">'+tot.blank+'</div><div class="lbl">ભરાયું નથી</div></div>';
+    '<div class="stat-box"><div class="val">'+grandFilled+' / '+grandTotal+'</div><div class="lbl">ભરાયેલા વિધાન ('+pct(grandFilled,grandTotal)+'%)</div></div>'+
+    HPC_LEVELS.map(l=>'<div class="stat-box"><div class="val">'+tot[l.key]+'</div><div class="lbl">'+l.label+' વિધાન<br>ભરાયેલામાંથી '+pct(tot[l.key],grandFilled)+'%</div></div>').join('');
 };
 </script>
 
@@ -10423,7 +10451,7 @@ addStudent=function(){
     #proBottomNav{display:none!important}
     header .tabs{position:fixed!important;left:0;top:0;bottom:0;width:228px;max-width:228px!important;flex-direction:column!important;overflow-y:auto!important;overflow-x:hidden!important;background:linear-gradient(180deg,#0f2a5c,#123a7d);padding:82px 14px 54px!important;z-index:70;box-shadow:4px 0 20px rgba(15,42,92,.18)}
     header .tabs:before{content:'પરિણામ પત્રક';position:absolute;top:24px;left:20px;color:#fff;font-size:1.12rem;font-weight:950}
-    header .tabs:after{content:'31-12-2026 18:28';position:absolute;left:20px;bottom:18px;color:#9db8e8;font-size:.75rem;font-weight:700}
+    header .tabs:after{content:'31-12-2026 18:47';position:absolute;left:20px;bottom:18px;color:#9db8e8;font-size:.75rem;font-weight:700}
     header .tabs .tab{width:100%;text-align:left;color:#dbeafe!important;background:transparent!important;border:0!important;border-radius:12px!important;padding:13px 14px!important;margin:3px 0!important;font-size:.98rem}
     header .tabs .tab.active{background:#fff!important;color:#12306e!important;box-shadow:0 4px 14px rgba(0,0,0,.18)}
     .pro-overlay{align-items:center;padding:20px}
@@ -10461,7 +10489,7 @@ addStudent=function(){
       <button class="pro-action" id="proAdminBtn" onclick="proClickExisting('schoolAdminBtn')"><b>🏫 શાળા / Admin</b><small>શાળાઓનું સંચાલન</small></button>
       <button class="pro-action" id="proLogoutBtn" onclick="proClickExisting('logoutBtn')"><b>બહાર નીકળો</b><small>આ લોગિન બંધ કરો</small></button>
     </div>
-    <div class="pro-version">31-12-2026 18:28</div>
+    <div class="pro-version">31-12-2026 18:47</div>
   </div>
 </div>
 <div id="proPrintCenter" class="pro-overlay no-print" onclick="if(event.target===this)proCloseSheets()">
@@ -10489,7 +10517,7 @@ addStudent=function(){
 </div>
 <script>
 (function(){
-  var VER='31-12-2026 18:28';
+  var VER='31-12-2026 18:47';
   var tabNames={sheet:'📋 પરિણામ',entry:'✏️ માર્ક્સ એન્ટ્રી',summary:'📊 સારાંશ',hpc:'🌈 HPC કાર્ડ',nipun:'🎯 નિપુણ',patrakb:'🌟 પત્રક-B',swift:'🚀 SwiftChat / ત્રિમાસિક',subjects:'🧩 વિષય ગોઠવણ'};
   Object.keys(tabNames).forEach(function(k){var e=document.getElementById('tab-'+k);if(e)e.textContent=tabNames[k];});
   var badge=document.getElementById('appVersionBadge'); if(badge)badge.textContent=VER;
